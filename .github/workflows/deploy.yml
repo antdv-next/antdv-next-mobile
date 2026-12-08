@@ -1,7 +1,12 @@
 name: deploy-site
 
-# Both docs hosts serve TARGET_DIR/index and retain the previous site in index.bak.
-# Promotion requires Python 3 and Linux renameat2(RENAME_EXCHANGE) on that filesystem.
+# m.antdv-next.com is a static website in 1Panel, deployed through the panel's
+# API (https://github.com/aibayanyu20/deploy-1panel); its settings live in the
+# `production` environment (secrets ONEPANEL_BASE_URL, ONEPANEL_API_KEY;
+# variables ONEPANEL_SITE, ONEPANEL_SIGNATURE, ONEPANEL_VERIFY_URL).
+# The CN host still goes over SSH: it serves TARGET_DIR/index and retains the
+# previous site in index.bak. Promotion requires Python 3 and Linux
+# renameat2(RENAME_EXCHANGE) on that filesystem.
 on:
   workflow_run:
     workflows: [Test]
@@ -55,13 +60,43 @@ jobs:
 
   deploy:
     needs: build
+    environment: production
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-site-global
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: site-dist
+
+      - name: Unpack the verified site
+        run: |
+          sha256sum --check site.sha256
+          mkdir dist
+          tar -xzf site.tar.gz -C dist
+
+      - name: Deploy to 1Panel
+        uses: aibayanyu20/deploy-1panel@v1
+        with:
+          base-url: ${{ secrets.ONEPANEL_BASE_URL }}
+          api-key: ${{ secrets.ONEPANEL_API_KEY }}
+          site: ${{ vars.ONEPANEL_SITE }}
+          signature: ${{ vars.ONEPANEL_SIGNATURE }}
+          verify-url: ${{ vars.ONEPANEL_VERIFY_URL }}
+          dir: dist
+          keep: 5
+          # Under workflow_run, GITHUB_SHA is the branch head, not the tested commit.
+          sha: ${{ github.event.workflow_run.head_sha || github.sha }}
+          target: production
+
+  deploy-cn:
+    needs: build
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          - region: global
-            suffix: ''
           - region: cn
             suffix: _CN
     concurrency:
