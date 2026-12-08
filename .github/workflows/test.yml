@@ -148,9 +148,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Test documentation deployment
-        run: python3 -B -m unittest discover -s scripts/tests
-
       - name: Base layer guard
         run: pnpm check:base
 

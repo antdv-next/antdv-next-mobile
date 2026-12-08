@@ -1,12 +1,11 @@
 name: deploy-site
 
-# m.antdv-next.com is a static website in 1Panel, deployed through the panel's
-# API (https://github.com/aibayanyu20/deploy-1panel); its settings live in the
-# `production` environment (secrets ONEPANEL_BASE_URL, ONEPANEL_API_KEY;
-# variables ONEPANEL_SITE, ONEPANEL_SIGNATURE, ONEPANEL_VERIFY_URL).
-# The CN host still goes over SSH: it serves TARGET_DIR/index and retains the
-# previous site in index.bak. Promotion requires Python 3 and Linux
-# renameat2(RENAME_EXCHANGE) on that filesystem.
+# m.antdv-next.com and m.antdv-next.cn are static websites in 1Panel, deployed
+# through the panel's API (https://github.com/aibayanyu20/deploy-1panel): every
+# deploy is a new release directory and the site switches to it in one step.
+# Each server is a GitHub Environment with the same names: `production` (.com)
+# and `production-cn` (.cn) hold secrets ONEPANEL_BASE_URL, ONEPANEL_API_KEY
+# and variables ONEPANEL_SITE, ONEPANEL_SIGNATURE, ONEPANEL_VERIFY_URL.
 on:
   workflow_run:
     workflows: [Test]
@@ -48,7 +47,6 @@ jobs:
           pnpm build:site
           mkdir site-release
           tar -czf site-release/site.tar.gz -C docs/dist .
-          cp scripts/deploy_docs.py site-release/
           cd site-release
           sha256sum site.tar.gz > site.sha256
 
@@ -60,10 +58,15 @@ jobs:
 
   deploy:
     needs: build
-    environment: production
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [production, production-cn]
+    name: deploy (${{ matrix.environment }})
+    environment: ${{ matrix.environment }}
     concurrency:
-      group: deploy-site-global
+      group: deploy-site-${{ matrix.environment }}
       cancel-in-progress: false
     steps:
       - uses: actions/download-artifact@v8
@@ -88,55 +91,4 @@ jobs:
           keep: 5
           # Under workflow_run, GITHUB_SHA is the branch head, not the tested commit.
           sha: ${{ github.event.workflow_run.head_sha || github.sha }}
-          target: production
-
-  deploy-cn:
-    needs: build
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - region: cn
-            suffix: _CN
-    concurrency:
-      group: deploy-site-${{ matrix.region }}
-      cancel-in-progress: false
-    env:
-      TARGET_DIR: ${{ secrets[format('DEPLOY_TARGET_PATH{0}', matrix.suffix)] }}
-      RELEASE_ID: ${{ github.run_id }}-${{ github.run_attempt }}
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: site-dist
-
-      - name: Stage the verified revision
-        uses: appleboy/scp-action@v1
-        with:
-          host: ${{ secrets[format('DEPLOY_HOST{0}', matrix.suffix)] }}
-          username: ${{ secrets[format('DEPLOY_USERNAME{0}', matrix.suffix)] }}
-          password: ${{ secrets[format('DEPLOY_PASSWORD{0}', matrix.suffix)] }}
-          port: ${{ secrets[format('DEPLOY_PORT{0}', matrix.suffix)] }}
-          source: site.tar.gz,site.sha256,deploy_docs.py
-          target: ${{ env.TARGET_DIR }}/.deploy/${{ env.RELEASE_ID }}
-
-      - name: Verify and activate staged site
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets[format('DEPLOY_HOST{0}', matrix.suffix)] }}
-          username: ${{ secrets[format('DEPLOY_USERNAME{0}', matrix.suffix)] }}
-          password: ${{ secrets[format('DEPLOY_PASSWORD{0}', matrix.suffix)] }}
-          port: ${{ secrets[format('DEPLOY_PORT{0}', matrix.suffix)] }}
-          envs: TARGET_DIR,RELEASE_ID
-          script: |
-            set -eu
-            cd "${TARGET_DIR:?}"
-            target=$(pwd -P)
-            stage="$target/.deploy/${RELEASE_ID:?}"
-            cd "$stage"
-            sha256sum --check site.sha256
-            mkdir site
-            tar -xzf site.tar.gz -C site
-            python3 -B deploy_docs.py site "$target"
-            cd "$target"
-            rm -r -- "$stage"
+          target: ${{ matrix.environment }}
