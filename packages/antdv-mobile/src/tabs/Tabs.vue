@@ -32,13 +32,22 @@ const isRtl = computed(() => config.direction.value === 'rtl')
 
 const rootRef = ref<HTMLElement>()
 
-const [activeKey, setActiveKey] = useControlled<TabsProps, 'activeKey', Key | undefined>(props, 'activeKey', {
-  defaultValue: () => props.defaultActiveKey ?? props.items.find(item => !item.disabled)?.key,
-  onChange: (key) => {
-    emit('update:activeKey', key as Key)
-    emit('change', key as Key)
-  },
+const [activeKey, updateActiveKey] = useControlled<TabsProps, 'activeKey', Key | undefined>(props, 'activeKey', {
+  defaultValue: () => props.defaultActiveKey,
 })
+
+watch([() => props.activeKey, () => props.items.filter(item => !item.disabled).map(item => item.key)], ([controlled, keys]) => {
+  if (controlled !== undefined)
+    return
+  const preferred = activeKey.value ?? props.defaultActiveKey
+  updateActiveKey(preferred !== undefined && keys.includes(preferred) ? preferred : keys[0])
+}, { immediate: true })
+
+function setActiveKey(key: Key) {
+  updateActiveKey(key)
+  emit('update:activeKey', key)
+  emit('change', key)
+}
 
 const activeIndex = computed(() => props.items.findIndex(item => item.key === activeKey.value))
 const placement = computed(() => props.tabPlacement ?? props.tabPosition ?? 'top')
@@ -58,7 +67,7 @@ const extra = computed<TabsExtraContent>(() => {
   return { right: content as TabsExtraContent['right'] }
 })
 
-// ---------- keep a tab active when the item list changes ----------
+// ---------- controlled: ask the parent for a new key when the active tab was removed ----------
 let lastActiveIndex = -1
 watch(activeIndex, (index) => {
   if (index > -1)
@@ -69,7 +78,8 @@ watch(
   () => props.items.map(item => item.key).join('_'),
   () => {
     const { items } = props
-    if (!items.length || activeIndex.value > -1)
+    // uncontrolled tabs are reconciled silently by the watcher above
+    if (props.activeKey === undefined || !items.length || activeIndex.value > -1)
       return
     // only when the active tab was removed, or nothing could be selected yet (items arrived later)
     if (activeKey.value !== undefined && lastActiveIndex < 0)

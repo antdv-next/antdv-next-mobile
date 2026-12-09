@@ -18,7 +18,7 @@ import PickerTrigger from '../picker/PickerTrigger.vue'
 import { normalizePopupClasses, normalizePopupStyles, usePickerField } from '../picker/usePickerField'
 import DatePickerPresets from './DatePickerPresets.vue'
 import DatePickerView from './DatePickerView.vue'
-import { createDateContext, formatDate, getOpenDate, settleDate, toDayjs, toValue } from './util'
+import { createDateContext, formatDate, getOpenDate, isDateSelectable, settleDate, toDayjs, toValue } from './util'
 import '../style'
 import './style/index.css'
 
@@ -67,6 +67,8 @@ const label = computed(() => formatDate(ctx.value, valueDate.value))
 /** date of the wheels while the popup is open */
 const pending = shallowRef<Dayjs>()
 const initialDate = () => settleDate(ctx.value, valueDate.value ?? getOpenDate(props, fallbackFormat.value))
+const confirmDate = computed(() => pending.value && settleDate(ctx.value, pending.value))
+const canConfirm = computed(() => !!confirmDate.value && isDateSelectable(ctx.value, confirmDate.value))
 
 watch(open, (val) => {
   if (val)
@@ -106,7 +108,9 @@ function onPreset(index: number) {
 }
 
 function onConfirm() {
-  const date = settleDate(ctx.value, pending.value ?? initialDate())
+  const date = confirmDate.value
+  if (!date || !canConfirm.value)
+    return
   if (!valueDate.value || !valueDate.value.isSame(date))
     update(date)
   emit('ok', toValue(ctx.value, date))
@@ -167,6 +171,7 @@ defineExpose(expose)
   </PickerTrigger>
   <PickerPopup
     :open="open"
+    :confirm-disabled="!canConfirm"
     :title="title"
     :ok-text="okText"
     :cancel-text="cancelText"

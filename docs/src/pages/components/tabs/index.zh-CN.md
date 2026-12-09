@@ -73,7 +73,7 @@ API 与 Antdv Next 的 `Tabs` 对齐（`items`、`activeKey`、`type`、`size`�
 
 `class` / `style` 与 Antdv Next 一致，作用在标签页内容上（`0.2.0` 及之前作用在标签上）；定制单个标签请使用 `labelRender` 插槽。
 
-当前激活的标签从 `items` 中移除时，会自动激活同一位置上最近的未禁用标签，并触发 `update:activeKey` 与 `change`。
+当前激活的标签从 `items` 中移除时：非受控模式下静默激活第一个未禁用的标签（不触发事件，与 PC 一致）；使用 `v-model:activeKey` 时会通过 `update:activeKey` 与 `change` 请求同一位置上最近的未禁用标签。
 
 ### 事件 {#events}
 
@@ -131,7 +131,7 @@ API 与 Antdv Next 的 `Tabs` 对齐（`items`、`activeKey`、`type`、`size`�
 - 不支持 `renderTabBar`、`tabBarGutter`（使用 `--am-tabs-tab-padding-inline`）、`tabBarStyle`（使用 `styles.header`），以及已废弃的 `indicatorSize`、`destroyInactiveTabPane`。
 - 附加内容遵循本库「插槽优先」的约定：`leftExtra` / `rightExtra` 插槽优先于 `tabBarExtraContent`（PC 为属性优先）。
 - 不支持声明式的 `TabPane` 子组件，统一使用 `items`；`default` 插槽改为没有 `content` 的标签页的兜底内容。
-- `defaultActiveKey` 缺省时取第一个未禁用的标签（PC 取第一个标签）；激活标签被移除后重新选中时会跳过禁用项并触发 `change`。
+- `defaultActiveKey` 缺省时取第一个未禁用的标签（PC 取第一个标签）；激活标签被移除后重新选中时会跳过禁用项，仅受控模式下触发 `change`。
 - `key` 支持 `number`，`label` 可省略（由 `labelRender` 提供）；`TabsItem` 不接受任意额外字段的类型声明。
 - `animated` 为 `true` 时内容区域滑动切换（PC 为淡入淡出）。
 - `classes` / `styles` 只支持对象形式；`size` 为 `'small' \| 'middle' \| 'large'`；方向由 `ConfigProvider` 的 `direction` 决定，没有 `direction`、`prefixCls`、`locale` 属性。

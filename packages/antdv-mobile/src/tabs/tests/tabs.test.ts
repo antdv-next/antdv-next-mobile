@@ -56,6 +56,30 @@ describe('Tabs', () => {
     expect(wrapper.emitted('change')).toHaveLength(1)
   })
 
+  it('reconciles uncontrolled selection when available tabs change', async () => {
+    const wrapper = mount(Tabs, { props: { items: [], defaultActiveKey: '2' } })
+    await wrapper.setProps({ items })
+    const selected = () => wrapper.find('[aria-selected="true"]').text()
+    expect(selected()).toBe('Tab 2')
+    await wrapper.setProps({ items: [items[2], items[0]] })
+    expect(selected()).toBe('Tab 1')
+    await wrapper.setProps({ items })
+    expect(selected()).toBe('Tab 1')
+    await wrapper.setProps({ items: [items[2]] })
+    expect(wrapper.find('[aria-selected="true"]').exists()).toBe(false)
+    expect(wrapper.emitted('change')).toBeUndefined()
+  })
+
+  it('selects the first enabled async item and respects an absent controlled key', async () => {
+    const wrapper = mount(Tabs, { props: { items: [] } })
+    await wrapper.setProps({ items: [items[2], items[0]] })
+    expect(wrapper.get('[aria-selected="true"]').text()).toBe('Tab 1')
+    expect(wrapper.get('.am-tabs-tabpane-active').text()).toBe('Content 1')
+    await wrapper.setProps({ activeKey: 'elsewhere' })
+    expect(wrapper.find('[aria-selected="true"]').exists()).toBe(false)
+    expect(wrapper.emitted('update:activeKey')).toBeUndefined()
+  })
+
   it('works controlled', async () => {
     const wrapper = mount(Tabs, { props: { items, activeKey: '1' } })
     const tabs = wrapper.findAll('.am-tabs-tab')
@@ -331,34 +355,6 @@ describe('Tabs', () => {
       expect(ink()).toContain('translate3d(300px, 0, 0) translateX(-100%)')
       expect(ink()).not.toContain('width')
     })
-  })
-
-  it('activates the tab at the same index when the active one is removed', async () => {
-    const list: TabsItem[] = [
-      { key: 'a', label: 'A', content: 'A' },
-      { key: 'b', label: 'B', content: 'B' },
-      { key: 'c', label: 'C', content: 'C', disabled: true },
-      { key: 'd', label: 'D', content: 'D' },
-    ]
-    const wrapper = mount(Tabs, { props: { items: list, defaultActiveKey: 'b' } })
-    // c takes the index of b but is disabled -> d
-    await wrapper.setProps({ items: list.filter(item => item.key !== 'b') })
-    expect(wrapper.emitted('change')![0]).toEqual(['d'])
-    expect(wrapper.find('.am-tabs-tab-active').text()).toBe('D')
-    expect(wrapper.find('.am-tabs-tabpane-active').text()).toBe('D')
-    // last one removed -> falls back to the previous enabled tab
-    await wrapper.setProps({ items: list.slice(0, 1) })
-    expect(wrapper.emitted('change')![1]).toEqual(['a'])
-    // nothing to select
-    await wrapper.setProps({ items: [] })
-    expect(wrapper.emitted('change')).toHaveLength(2)
-  })
-
-  it('selects the first enabled tab when items arrive later', async () => {
-    const wrapper = mount(Tabs, { props: { items: [] as TabsItem[] } })
-    await wrapper.setProps({ items })
-    expect(wrapper.findAll('.am-tabs-tab')[0].classes()).toContain('am-tabs-tab-active')
-    expect(wrapper.emitted('update:activeKey')![0]).toEqual(['1'])
   })
 
   it('asks a controlled parent for a new key only when the active tab was removed', async () => {

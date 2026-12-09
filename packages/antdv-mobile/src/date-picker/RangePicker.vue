@@ -25,7 +25,7 @@ import { normalizePopupClasses, normalizePopupStyles, usePickerField } from '../
 import Segmented from '../segmented/Segmented.vue'
 import DatePickerPresets from './DatePickerPresets.vue'
 import DatePickerView from './DatePickerView.vue'
-import { applyTime, createDateContext, formatDate, getOpenDate, getOpenTime, settleDate, toDayjs, toValue } from './util'
+import { applyTime, createDateContext, formatDate, getOpenDate, getOpenTime, isDateSelectable, settleDate, toDayjs, toValue } from './util'
 import '../style'
 import './style/index.css'
 
@@ -200,6 +200,10 @@ const resolved = computed<[Dayjs | null, Dayjs | null]>(() => {
   return [side(0), side(1)]
 })
 const resolvedTexts = computed(() => resolved.value.map(date => formatDate(ctx.value, date ?? undefined)) as [string, string])
+const canConfirm = computed(() => SIDES.every((side) => {
+  const date = resolved.value[side]
+  return !date || isDateSelectable(side === 0 ? startCtx.value : endCtx.value, date)
+}))
 
 const toValues = (dates: [Dayjs | null, Dayjs | null]) => dates.map(date => (date ? toValue(ctx.value, markRaw(date)) : null)) as RangePickerValue
 const toStrings = (dates: [Dayjs | null, Dayjs | null]) => dates.map(date => formatDate(ctx.value, date ?? undefined)) as [string, string]
@@ -246,6 +250,8 @@ function onPreset(index: number) {
 }
 
 function onConfirm() {
+  if (!canConfirm.value)
+    return
   const dates = resolved.value
   const changed = SIDES.some((index) => {
     const prev = valueDates.value[index]
@@ -361,6 +367,7 @@ defineExpose<RangePickerExpose>(Object.assign(expose, { toggle }))
   </PickerTrigger>
   <PickerPopup
     :open="open"
+    :confirm-disabled="!canConfirm"
     :title="title"
     :ok-text="okText"
     :cancel-text="cancelText"
