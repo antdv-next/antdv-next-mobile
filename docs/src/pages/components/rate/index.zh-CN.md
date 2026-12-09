@@ -37,13 +37,15 @@ API 与 Antdv Next 的 `Rate` 对齐，移动端除了点击之外，还可以�
 | allowHalf | 是否允许半选 | `boolean` | `false` |
 | allowClear | 是否允许再次点击后清除（滑动到第一颗星之外同样会清除） | `boolean` | `true` |
 | disabled | 只读，无法进行交互 | `boolean` | `false` |
-| character | 自定义字符，同名插槽优先 | `VueNode \| ((ctx: { index: number, value: number }) => VueNode)` | `<StarFilled />` |
-| size | 星星尺寸 | `'small' \| 'middle' \| 'large'` | `'middle'` |
+| character | 自定义字符，同名插槽优先 | `VueNode \| ((ctx: RateCharacterContext) => VueNode)` | `<StarFilled />` |
+| size | 星星尺寸，`'medium'`（PC 端的写法）等同于 `'middle'` | `'small' \| 'middle' \| 'medium' \| 'large'` | `'middle'` |
 | keyboard | 支持使用键盘左右方向键操作 | `boolean` | `true` |
+| autoFocus | 挂载时自动获取焦点，禁用时无效 | `boolean` | `false` |
+| tabIndex | 根节点的 Tab 顺序，禁用时固定为 `-1` | `number \| string` | `0` |
 | id | 根节点 id，在 `Form.Item` 中自动设置 | `string` | - |
 | rootClass | 根节点类名 | `string` | - |
-| classes | 语义化结构类名 | `Record<'root' \| 'star', string>` | - |
-| styles | 语义化结构样式 | `Record<'root' \| 'star', CSSProperties>` | - |
+| classes | 语义化结构类名 | `Partial<Record<'root' \| 'star', string>>` | - |
+| styles | 语义化结构样式 | `Partial<Record<'root' \| 'star', CSSProperties>>` | - |
 
 ### 事件 {#events}
 
@@ -59,7 +61,9 @@ API 与 Antdv Next 的 `Rate` 对齐，移动端除了点击之外，还可以�
 
 | 插槽 | 说明 | 参数 |
 | --- | --- | --- |
-| character | 自定义字符，优先于 `character` 属性 | `{ index: number, value: number }` |
+| character | 自定义字符，优先于 `character` 属性 | `RateCharacterContext` |
+
+`RateCharacterContext`：`{ index: number, value: number, count: number, allowHalf: boolean, disabled: boolean }`，其中 `disabled` 为合并 `ConfigProvider` 后的禁用状态。
 
 ### 方法 {#methods}
 
@@ -81,9 +85,11 @@ API 与 Antdv Next 的 `Rate` 对齐，移动端除了点击之外，还可以�
 
 ## 与 PC 端的差异 {#diff}
 
-- 新增触摸滑动评分：按住并左右滑动即可连续改变分值，纵向滑动不会拦截页面滚动。
+- 新增触摸滑动评分：按住并左右滑动即可连续改变分值（过程中持续触发 `change`），纵向滑动不会拦截页面滚动。
 - 不支持 `tooltips`（移动端没有 hover），辅助文字请参考「辅助文字」示例自行渲染。
-- 没有 `hoverChange`、`mouseleave` 事件。
-- `character` 的函数参数为 `{ index, value }`，并新增同名 `character` 插槽。
-- `size` 取值与本库其他组件一致为 `'small' | 'middle' | 'large'`。
+- 没有 `hoverChange`、`mouseleave` 事件（没有 hover 预览状态）。
+- `character` 的函数参数为 `{ index, value, count, allowHalf, disabled }`：与 PC 端相比多了 `allowHalf`，没有内部字段 `prefixCls`；并新增同名 `character` 插槽。
+- 新增语义化 `classes` / `styles`（`root`、`star`），PC 端仅有 `rootClass`。
+- `size` 的默认值写作 `'middle'`（与本库其他组件一致），同时接受 PC 端的 `'medium'`。
+- `keyboard` 仅处理左右方向键；星星本身不可聚焦，也不响应 Enter（PC 端每颗星可通过 Tab 聚焦并按 Enter 选择）。
 - 默认星星尺寸更大（24px），并扩大了每颗星的触摸热区。

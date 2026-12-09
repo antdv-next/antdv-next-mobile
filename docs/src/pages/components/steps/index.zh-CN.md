@@ -23,6 +23,8 @@ API 与 Antdv Next 的 `Steps` 对齐（`items`、`current`、`status`、`orient
 <demo src="./demo/icon.vue">自定义图标</demo>
 <demo src="./demo/title-placement.vue">标题位置与尺寸</demo>
 <demo src="./demo/clickable.vue">可点击切换</demo>
+<demo src="./demo/max-count.vue">折叠步骤与文字省略</demo>
+<demo src="./demo/percent.vue">进度与描边风格</demo>
 
 ## API
 
@@ -37,18 +39,25 @@ API 与 Antdv Next 的 `Steps` 对齐（`items`、`current`、`status`、`orient
 | orientation | 步骤条方向 | `'horizontal' \| 'vertical'` | `'horizontal'` |
 | titlePlacement | 标题相对图标的位置，仅水平方向生效 | `'horizontal' \| 'vertical'` | `'vertical'` |
 | type | 步骤条类型 | `'default' \| 'dot'` | `'default'` |
-| size | 尺寸 | `'default' \| 'small'` | `'default'` |
+| variant | 形态变体 | `'filled' \| 'outlined'` | `'filled'` |
+| size | 尺寸，`medium` 等同于 `middle`；`large` 与 `middle` 外观一致。未设置时跟随 `ConfigProvider` 的 `componentSize` | `'small' \| 'middle' \| 'medium' \| 'large'` | `'middle'` |
+| maxCount | 最多展示的步骤数，超出的步骤折叠为省略号（首尾与当前步骤始终保留），不小于 `3` 时生效 | `number` | - |
+| ellipsis | 标题、子标题与描述超出时单行省略 | `boolean` | `false` |
+| percent | 进行中步骤的进度（0 - 100），在图标外绘制进度环，`type="dot"` 时无效 | `number` | - |
+| iconRender | 自定义图标渲染，同名插槽优先 | `(ctx: StepsIconRenderContext) => VNodeChild` | - |
 | rootClass | 根节点类名 | `string` | - |
 | classes | 语义化结构类名 | `Record<'root' \| 'item' \| 'itemIcon' \| 'itemSection' \| 'itemHeader' \| 'itemTitle' \| 'itemSubtitle' \| 'itemContent' \| 'itemRail', string>` | - |
 | styles | 语义化结构样式 | `Record<'root' \| 'item' \| 'itemIcon' \| 'itemSection' \| 'itemHeader' \| 'itemTitle' \| 'itemSubtitle' \| 'itemContent' \| 'itemRail', CSSProperties>` | - |
 | ~~direction~~ | 请使用 `orientation` | `'horizontal' \| 'vertical'` | - |
 | ~~labelPlacement~~ | 请使用 `titlePlacement` | `'horizontal' \| 'vertical'` | - |
 | ~~progressDot~~ | 请使用 `type="dot"` | `boolean` | `false` |
+| ~~size="default"~~ | 请使用 `size="middle"` | - | - |
 
 ### StepsItem
 
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
+| key | 唯一标识，默认使用索引 | `PropertyKey` | - |
 | title | 标题 | `VueNode` | - |
 | subTitle | 子标题 | `VueNode` | - |
 | content | 步骤的详情描述 | `VueNode` | - |
@@ -57,6 +66,9 @@ API 与 Antdv Next 的 `Steps` 对齐（`items`、`current`、`status`、`orient
 | disabled | 禁用点击 | `boolean` | `false` |
 | class | 步骤类名 | `string` | - |
 | style | 步骤样式 | `CSSProperties` | - |
+| classes | 该步骤的语义化结构类名，合并在组件的 `classes` 之后 | `Record<'root' \| 'icon' \| 'section' \| 'header' \| 'title' \| 'subtitle' \| 'content' \| 'rail', string>` | - |
+| styles | 该步骤的语义化结构样式，合并在组件的 `styles` 之后 | `Record<'root' \| 'icon' \| 'section' \| 'header' \| 'title' \| 'subtitle' \| 'content' \| 'rail', CSSProperties>` | - |
+| onClick | 点击步骤时触发（当前步骤同样触发），设置后无需监听 `change` 该步骤也可点击 | `(event: MouseEvent) => void` | - |
 | ~~description~~ | 请使用 `content` | `VueNode` | - |
 
 ### 事件 {#events}
@@ -70,7 +82,20 @@ API 与 Antdv Next 的 `Steps` 对齐（`items`、`current`、`status`、`orient
 
 | 插槽 | 说明 | 参数 |
 | --- | --- | --- |
-| iconRender | 自定义图标渲染，优先于 `item.icon` | `{ item: StepsItem, index: number, status: string, active: boolean }` |
+| iconRender | 自定义图标渲染，优先于 `iconRender` 属性与 `item.icon` | [StepsIconRenderContext](#stepsiconrendercontext) |
+
+### StepsIconRenderContext
+
+`iconRender` 属性与插槽的参数。`oriNode` 与 `info` 与 Antdv Next 一致，其余为移动端保留的快捷字段。折叠出的省略号步骤不会调用 `iconRender`。
+
+| 属性 | 说明 | 类型 |
+| --- | --- | --- |
+| oriNode | 默认图标（序号、对勾、叉号、圆点或 `item.icon`），可用来包裹而不是替换默认图标 | `VNodeChild` |
+| info | 步骤信息，`index` 为步骤序号（`initial + 下标`） | `{ index: number, active: boolean, item: StepsItem, status: StepsStatus }` |
+| item | 同 `info.item` | `StepsItem` |
+| index | 在 `items` 中的下标，从 0 开始（不含 `initial`） | `number` |
+| status | 同 `info.status` | `StepsStatus` |
+| active | 同 `info.active` | `boolean` |
 
 ## 主题变量 {#design-token}
 
@@ -82,6 +107,7 @@ API 与 Antdv Next 的 `Steps` 对齐（`items`、`current`、`status`、`orient
 | `--am-steps-icon-font-size` | 序号字号 | `var(--am-font-size)` |
 | `--am-steps-custom-icon-font-size` | 自定义图标字号 | `22px` |
 | `--am-steps-dot-size` | 点状步骤条的圆点尺寸 | `8px` |
+| `--am-steps-progress-size` | `percent` 进度环的直径 | `calc(var(--am-steps-icon-size) + 8px)` |
 | `--am-steps-title-font-size` | 标题字号 | `var(--am-font-size)` |
 | `--am-steps-title-line-height` | 标题行高 | `22px` |
 | `--am-steps-content-font-size` | 描述字号 | `var(--am-font-size-sm)` |
@@ -97,7 +123,11 @@ API 与 Antdv Next 的 `Steps` 对齐（`items`、`current`、`status`、`orient
 ## 与 PC 端的差异 {#diff}
 
 - 水平方向的 `titlePlacement` 默认为 `vertical`（标题在图标下方），更适合窄屏；PC 端默认为 `horizontal`。
-- `type` 只支持 `default` 和 `dot`，不支持 `navigation`、`inline`、`panel`。
-- 不支持 `variant`、`percent`、`responsive`、`ellipsis`、`maxCount`、`offset`；`progressDot` 只支持布尔值。
-- `iconRender` 只提供插槽，参数为 `{ item, index, status, active }`；步骤项不支持 `onClick`，请使用 `change` 事件。
-- 使用 `v-model:current` 时步骤同样可点击（PC 端需要监听 `change`）。
+- `type` 只支持 `default` 和 `dot`，不支持 `navigation`、`inline`、`panel`（依赖悬停提示或桌面宽度），因此也没有仅用于 `inline` 的 `offset`。
+- 不支持 `responsive`（手机始终低于断点）与 `prefixCls`；`progressDot` 只支持布尔值，自定义渲染请使用 `iconRender`。
+- `iconRender` 的参数在 PC 端的 `{ oriNode, info }` 之外保留了 `item`、`index`、`status`、`active` 快捷字段，`info` 多了 `status`、没有 `components`；`oriNode` 是图标容器内的内容，省略号步骤不调用 `iconRender`。
+- `classes` / `styles` 只支持对象，不支持函数形式；没有 `itemWrapper`，步骤节点本身（`item`）即图标与内容的容器。
+- `size` 额外接受 `large`（外观同 `middle`）。
+- `variant` 不读取 `ConfigProvider` 的全局配置，未设置时固定为 `filled`。
+- 不传 `current` 时组件内部维护当前步骤（非受控），PC 端只支持受控；可点击时当前步骤不带 `role="button"`（除非设置了 `onClick`）。
+- `change` 与 `update:current` 的触发顺序为先 `update:current` 后 `change`（PC 端相反）。

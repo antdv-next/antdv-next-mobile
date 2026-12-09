@@ -43,6 +43,7 @@ API 与 Antdv Next 的 `FloatButton` 对齐，并新增了移动端常见的拖�
 | htmlType | 原生 `button` 的 `type` | `'button' \| 'submit' \| 'reset'` | `'button'` |
 | badge | 带徽标的悬浮按钮 | `{ count?: number \| string, dot?: boolean, overflowCount?: number, showZero?: boolean, color?: string }` | - |
 | ariaLabel | 无障碍标签 | `string` | - |
+| disabled | 是否禁用，默认跟随表单 / `ConfigProvider` 的 `componentDisabled`。禁用后不可点击、不可拖拽，`href` 也不再生效 | `boolean` | - |
 | draggable | 是否可拖拽 | `boolean` | `false` |
 | axis | 可拖拽的方向 | `'x' \| 'y' \| 'xy'` | `'xy'` |
 | magnetic | 松手后自动吸附到该方向上最近的边缘 | `'x' \| 'y'` | - |
@@ -67,6 +68,14 @@ API 与 Antdv Next 的 `FloatButton` 对齐，并新增了移动端常见的拖�
 | default | 图标下方的文字，优先于 `content` 属性 |
 | icon | 自定义图标，优先于 `icon` 属性 |
 
+### FloatButton 方法 {#methods}
+
+`FloatButton`、`FloatButton.Group` 与 `FloatButton.BackTop` 的实例都暴露同一个成员，对应的类型为 `FloatButtonRef`、`FloatButtonGroupRef`、`BackTopRef`。
+
+| 名称 | 说明 | 类型 |
+| --- | --- | --- |
+| nativeElement | 根节点。`FloatButton` / `BackTop` 为按钮元素，`Group` 为容器元素 | `HTMLButtonElement \| HTMLAnchorElement \| HTMLDivElement \| null` |
+
 ### FloatButton.Group 属性 {#group-props}
 
 通过 `<am-float-button-group>` 使用。
@@ -75,7 +84,7 @@ API 与 Antdv Next 的 `FloatButton` 对齐，并新增了移动端常见的拖�
 | --- | --- | --- | --- |
 | shape | 组内所有按钮的形状 | `'circle' \| 'square'` | `'circle'` |
 | trigger | 触发方式，设置后为菜单模式 | `'click'` | - |
-| open | 菜单是否展开，需配合 `trigger` 使用，支持 `v-model:open` | `boolean` | - |
+| open | 菜单是否展开，需配合 `trigger` 使用，支持 `v-model:open`。点击按钮组以外的区域会收起菜单 | `boolean` | - |
 | defaultOpen | 菜单默认是否展开 | `boolean` | `false` |
 | placement | 菜单弹出的位置 | `'top' \| 'left' \| 'right' \| 'bottom'` | `'top'` |
 | icon | 触发按钮的图标，同名插槽优先 | `VueNode` | `<FileTextOutlined />` |
@@ -83,9 +92,11 @@ API 与 Antdv Next 的 `FloatButton` 对齐，并新增了移动端常见的拖�
 | content | 触发按钮的文字 | `VueNode` | - |
 | type | 触发按钮的类型 | `'default' \| 'primary'` | `'default'` |
 | badge | 触发按钮的徽标 | `FloatButtonBadgeProps` | - |
+| ariaLabel | 触发按钮的无障碍标签；没有触发按钮（未设置 `trigger`）时作用于根节点 | `string` | - |
+| disabled | 是否禁用触发按钮（禁用后点击按钮或外部区域都不会切换菜单，组内按钮不受影响），默认跟随表单 / `ConfigProvider` 的 `componentDisabled` | `boolean` | - |
 | rootClass | 根节点类名 | `string` | - |
-| classes | 语义化结构类名 | `Record<'root' \| 'list' \| 'trigger', string>` | - |
-| styles | 语义化结构样式 | `Record<'root' \| 'list' \| 'trigger', CSSProperties>` | - |
+| classes | 语义化结构类名。`item*` 作用于组内的每个按钮，`trigger*` 作用于触发按钮 | `Record<'root' \| 'list' \| 'item' \| 'itemIcon' \| 'itemContent' \| 'trigger' \| 'triggerIcon' \| 'triggerContent', string>` | - |
+| styles | 语义化结构样式，键同 `classes` | `Record<'root' \| 'list' \| 'item' \| 'itemIcon' \| 'itemContent' \| 'trigger' \| 'triggerIcon' \| 'triggerContent', CSSProperties>` | - |
 
 ### FloatButton.Group 事件 {#group-events}
 
@@ -110,14 +121,17 @@ API 与 Antdv Next 的 `FloatButton` 对齐，并新增了移动端常见的拖�
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | visibilityHeight | 滚动高度达到此参数值才出现 | `number` | `400` |
-| target | 设置需要监听其滚动事件的元素 | `() => HTMLElement \| Window` | `() => window` |
+| target | 设置需要监听其滚动事件的元素，返回 `document` 等同于 `window` | `() => HTMLElement \| Window \| Document` | `() => window` |
 | duration | 回到顶部所需时间（ms）；开启「减弱动态效果」时不生效 | `number` | `450` |
+| showProgress | 是否在按钮边缘显示滚动进度环 | `boolean` | `false` |
 | icon | 自定义图标，同名插槽优先 | `VueNode` | `<VerticalAlignTopOutlined />` |
 | content | 图标下方的文字，默认插槽优先 | `VueNode` | - |
 | type | 按钮类型 | `'default' \| 'primary'` | `'default'` |
 | shape | 按钮形状 | `'circle' \| 'square'` | `'circle'` |
+| htmlType | 原生 `button` 的 `type` | `'button' \| 'submit' \| 'reset'` | `'button'` |
 | badge | 徽标 | `FloatButtonBadgeProps` | - |
 | ariaLabel | 无障碍标签 | `string` | - |
+| disabled | 是否禁用，同 FloatButton | `boolean` | - |
 | rootClass | 根节点类名 | `string` | - |
 | classes | 语义化结构类名 | 同 FloatButton | - |
 | styles | 语义化结构样式 | 同 FloatButton | - |
@@ -127,6 +141,13 @@ API 与 Antdv Next 的 `FloatButton` 对齐，并新增了移动端常见的拖�
 | 事件 | 说明 | 类型 |
 | --- | --- | --- |
 | click | 点击按钮的回调函数 | `(event: MouseEvent) => void` |
+
+### FloatButton.BackTop 插槽 {#back-top-slots}
+
+| 插槽 | 说明 |
+| --- | --- |
+| default | 图标下方的文字，优先于 `content` 属性 |
+| icon | 自定义图标，优先于 `icon` 属性 |
 
 ## 主题变量 {#design-token}
 
@@ -147,12 +168,18 @@ API 与 Antdv Next 的 `FloatButton` 对齐，并新增了移动端常见的拖�
 | `--am-float-button-border-radius` | 方形按钮的圆角 | `var(--am-border-radius)` |
 | `--am-float-button-shadow` | 阴影 | `var(--am-box-shadow)` |
 | `--am-float-button-group-gap` | 组内按钮的间距 | `var(--am-margin-sm)` |
+| `--am-float-button-progress-width` | `BackTop` 进度环的宽度 | `2px` |
+| `--am-float-button-progress-color` | 进度环的颜色（主要类型下为 `--am-float-button-primary-color`） | `var(--am-color-primary)` |
+| `--am-float-button-progress-rail-color` | 进度环轨道的颜色 | `var(--am-color-border-secondary)` |
 
 ## 与 PC 端的差异 {#diff}
 
 - 新增拖拽能力：`draggable`、`axis`、`magnetic`、`offset`（`v-model:offset`）、`gap`，以及 `offsetChange` 事件。需要拖拽任意内容时使用 [Draggable](/components/draggable)。
 - 位置通过 `--am-float-button-inset-inline-end` / `--am-float-button-inset-block-end` 变量控制，并自动避开安全区。
-- 不支持 `tooltip`（移动端没有悬停）；`FloatButton.Group` 的 `trigger` 仅支持 `'click'`，不支持 `'hover'`。
-- `badge` 是内置的精简实现，仅支持 `count`、`dot`、`overflowCount`、`showZero`、`color`。
-- `BackTop` 不支持 `showProgress`；它对应的标签为 `<am-back-top>`，同时也可通过 `FloatButton.BackTop` 访问。
-- `classes` / `styles` 仅支持对象形式。
+- 移动端没有悬停：不支持 `tooltip`（属性与插槽），`FloatButton.Group` 的 `trigger` 仅支持 `'click'`，也不声明 `mouseenter` / `mouseleave` 事件。`focus` / `blur` 等原生事件可直接绑定在组件上（透传到根节点）。
+- `badge` 基于内置的精简徽标实现，仅支持 `count`（`number \| string`）、`dot`、`overflowCount`、`showZero`、`color`；徽标的类名与样式通过移动端新增的语义化键 `badge`（`classes.badge` / `styles.badge`）定制。
+- `classes` / `styles` 仅支持对象形式，不支持函数形式。
+- `FloatButton.Group` 只声明与触发按钮相关的属性，不继承 `href`、`target`、`htmlType`、`description`。
+- 菜单收起时列表、`BackTop` 隐藏时按钮都保留在 DOM 中（`v-show`），PC 端会卸载。
+- `BackTop` 对应的标签为 `<am-back-top>`（PC 为 `<a-float-back-top>`），同时也可通过 `FloatButton.BackTop` 访问；`target` 默认为 `window`。它只声明常用的 FloatButton 属性，其余属性（如 `href`）通过透传生效。
+- 不支持通过 `ConfigProvider` 的 `floatButton` / `floatButtonGroup` 全局配置 `backTopIcon`、`closeIcon`、`classes`、`styles`。

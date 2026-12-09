@@ -31,12 +31,7 @@ const mergedConfig = computed<AppConfig>(() => ({
 provideAppConfig(mergedConfig)
 
 // The instances read their config lazily on every call / render, so getters keep them in sync with the props.
-const messageConfig: MessageConfigOptions = {
-  get top() { return mergedConfig.value.message?.top },
-  get duration() { return mergedConfig.value.message?.duration },
-  get maxCount() { return mergedConfig.value.message?.maxCount },
-  get getContainer() { return mergedConfig.value.message?.getContainer },
-}
+const messageConfig = computed<MessageConfigOptions>(() => mergedConfig.value.message ?? {})
 const notificationConfig: NotificationConfig = {
   get top() { return mergedConfig.value.notification?.top },
   get bottom() { return mergedConfig.value.notification?.bottom },

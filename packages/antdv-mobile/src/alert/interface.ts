@@ -1,13 +1,22 @@
-import type { CSSProperties } from 'vue'
+import type { AriaAttributes, CSSProperties } from 'vue'
 import type { VueNode } from '../_util/type'
 
 export type AlertType = 'success' | 'info' | 'warning' | 'error'
 export type AlertVariant = 'filled' | 'outlined'
 
-export interface AlertClosableConfig {
+/**
+ * Every `aria-*` and `data-*` key is forwarded to the close button,
+ * `aria-label` falls back to the locale text.
+ */
+export interface AlertClosableConfig extends AriaAttributes {
+  /** Custom close icon, wins over the `closeIcon` prop */
   closeIcon?: VueNode
   disabled?: boolean
-  'aria-label'?: string
+  /** Called when the close button is tapped. Same as antdv-next: when set, the `close` event is not emitted */
+  onClose?: (event?: MouseEvent) => void
+  /** Called when the close animation ends. Same as antdv-next: when set, the `afterClose` event is not emitted */
+  afterClose?: () => void
+  [key: `data-${string}`]: unknown
 }
 
 export type AlertClosableType = boolean | AlertClosableConfig
@@ -35,7 +44,7 @@ export interface AlertSemanticStyles {
 export interface AlertProps {
   /** Type of Alert styles, `info` by default (`warning` in banner mode) */
   type?: AlertType
-  /** `filled` keeps the tinted background, `outlined` only draws the colored border */
+  /** `outlined` (default) draws the tinted background with a colored border, `filled` hides the border */
   variant?: AlertVariant
   /** Content of Alert */
   title?: VueNode
@@ -56,6 +65,11 @@ export interface AlertProps {
   rootClass?: string
   classes?: AlertSemanticClassNames
   styles?: AlertSemanticStyles
+}
+
+export interface AlertExpose {
+  /** The root element, `undefined` once the alert is closed */
+  nativeElement: HTMLElement | undefined
 }
 
 export interface AlertEmits {

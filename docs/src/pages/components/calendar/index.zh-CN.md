@@ -39,7 +39,7 @@ group:
 | minDate | 最小可选日期 | `Dayjs \| string` | 今天 |
 | maxDate | 最大可选日期 | `Dayjs \| string` | 六个月后 |
 | disabledDate | 不可选择的日期 | `(date: Dayjs) => boolean` | - |
-| virtual | 虚拟滚动：只渲染可视区域附近的月份，可选范围跨越多年时也保持流畅；`false` 时渲染全部月份 | `boolean` | `true` |
+| virtual | 虚拟滚动：只渲染可视区域附近的月份，可选范围跨越多年时也保持流畅；`false` 时渲染全部月份。未设置时跟随 `ConfigProvider` 的 `virtual` | `boolean` | `true` |
 | maxRange | 区间模式下最多可选天数；多选模式下最多可选个数 | `number` | - |
 | showRangePrompt | 超过 `maxRange` 时是否显示提示 | `boolean` | `true` |
 | rangePrompt | 超过 `maxRange` 时的提示文案 | `string` | `'最多选择 N 天'` |
@@ -52,14 +52,15 @@ group:
 | okText | 确认按钮文字 | `string` | `'确定'` |
 | rowHeight | 日期行高（px） | `number` | `64` |
 | formatter | 渲染前加工每个日期：修改文字、上下方信息、类名或类型 | `(day: CalendarDay) => CalendarDay` | - |
-| cellRender | 自定义日期单元格内容，同名插槽优先 | `(info: { date: Dayjs, day: CalendarDay }) => VueNode` | - |
+| cellRender | 自定义日期单元格内容，同名插槽优先。声明两个参数的函数与 PC 端一致，以 `(date, info)` 调用；只声明一个参数的函数收到 `{ date, info, day }` 对象（旧用法，已废弃） | `(date: Dayjs, info: CalendarCellRenderInfo) => VueNode` | - |
+| locale | 当前日历的文案，与 ConfigProvider 的语言包合并 | [CalendarLocale](#calendarlocale) | - |
 | poppable | 是否以底部弹层展示，`false` 为内嵌视图 | `boolean` | `true` |
 | open (v-model) | 弹层是否展开 | `boolean` | - |
 | defaultOpen | 默认是否展开 | `boolean` | `false` |
 | trigger | 是否渲染类输入框的触发器，显示格式化后的值（仅弹层模式） | `boolean` | `false` |
 | format | 触发器的展示格式 | `string \| ((value: Dayjs) => string)` | `'YYYY-MM-DD'` |
 | placeholder | 触发器占位文字 | `string` | `'日期选择'` |
-| disabled | 是否禁用 | `boolean` | `false` |
+| disabled | 是否禁用，未设置时继承 ConfigProvider / Form | `boolean` | - |
 | allowClear | 触发器有值时显示清除图标 | `boolean` | `false` |
 | status | 触发器校验状态 | `'error' \| 'warning'` | - |
 | variant | 触发器形态变体，表单内默认为 `borderless` | `'outlined' \| 'filled' \| 'borderless' \| 'underlined'` | `'outlined'` |
@@ -72,8 +73,8 @@ group:
 | destroyOnHidden | 关闭时销毁弹层内容 | `boolean` | `false` |
 | id | 触发器的 id，表单内默认取字段 id | `string` | - |
 | rootClass | 根节点类名（弹层模式下作用于弹层根节点与触发器） | `string` | - |
-| classes | 语义化结构类名 | `Record<'root' \| 'trigger' \| 'popup' \| 'header' \| 'body' \| 'month' \| 'day' \| 'footer', string>` | - |
-| styles | 语义化结构样式 | `Record<'root' \| 'trigger' \| 'popup' \| 'header' \| 'body' \| 'month' \| 'day' \| 'footer', CSSProperties>` | - |
+| classes | 语义化结构类名。`content` 为月份的日期网格，`item` 为日期单元格，`itemContent` 为单元格内容区（选中背景所在的元素）；`day` 是 `item` 的旧名称，已废弃 | `Record<'root' \| 'trigger' \| 'popup' \| 'header' \| 'body' \| 'month' \| 'content' \| 'item' \| 'itemContent' \| 'footer', string>` | - |
+| styles | 语义化结构样式，键与 `classes` 相同 | `Record<'root' \| 'trigger' \| 'popup' \| 'header' \| 'body' \| 'month' \| 'content' \| 'item' \| 'itemContent' \| 'footer', CSSProperties>` | - |
 
 ### CalendarDay
 
@@ -89,13 +90,40 @@ group:
 | className | 额外的类名 | `string` |
 | isToday | 是否为今天 | `boolean` |
 
+### CalendarCellRenderInfo
+
+`cellRender` 的第二个参数（插槽参数中的 `info`）。
+
+| 属性 | 说明 | 类型 |
+| --- | --- | --- |
+| originNode | 单元格的默认内容（上方信息、文字、下方信息），返回它即可在默认内容上追加标记 | `VNodeChild` |
+| today | 今天 | `Dayjs` |
+| type | 单元格类型，固定为 `'date'` | `'date'` |
+| range | 区间的两端 | `'start' \| 'end'` |
+| day | 经过 `formatter` 处理的日期对象 | [CalendarDay](#calendarday) |
+| date | 单元格的日期，与第一个参数相同（兼容 0.2.0 中该类型的 `{ date, day }`） | `Dayjs` |
+
+### CalendarLocale
+
+所有字段可选，未设置的字段使用 ConfigProvider 的语言包。
+
+| 属性 | 说明 | 类型 |
+| --- | --- | --- |
+| title | 标题与触发器占位文字 | `string` |
+| confirm | 确认按钮文字 | `string` |
+| today | 今天的上方信息 | `string` |
+| start / end / startEnd | 区间开始 / 结束 / 同一天的下方信息 | `string` |
+| weekdays | 星期名称，共 7 项，从周日开始 | `string[]` |
+| monthFormat | 月份标题的 dayjs 格式 | `string` |
+| rangePrompt | 超过 `maxRange` 时的提示 | `(maxRange: number) => string` |
+
 ### 事件 {#events}
 
 | 事件 | 说明 | 类型 |
 | --- | --- | --- |
 | change | 已提交的值变化时触发 | `(value, dateString: string \| string[]) => void` |
 | confirm | 点击确认按钮（或 `showConfirm=false` 时选择完成）触发 | `(value) => void` |
-| select | 点击任意可选日期时触发，此时值尚未提交，区间可能只有开始日期 | `(value) => void` |
+| select | 点击任意可选日期时触发，此时值尚未提交，区间可能只有开始日期。`value` 是待提交的选择，`selectInfo.date` 是被点击的日期 | `(value, selectInfo: { source: 'date', date: Dayjs }) => void` |
 | cancel | 弹层未确认即关闭时触发 | `() => void` |
 | openChange | 弹层展开 / 收起时触发 | `(open: boolean) => void` |
 | monthShow | 某个月份进入可视区域时触发 | `(info: { date: Dayjs, title: string }) => void` |
@@ -108,7 +136,7 @@ group:
 | --- | --- | --- |
 | default | 自定义触发器（弹层模式） | `{ open, value, label, disabled, toggle }` |
 | title | 自定义标题 | - |
-| cellRender | 自定义日期单元格内容，优先于 `cellRender` 属性 | `{ date: Dayjs, day: CalendarDay }` |
+| cellRender | 自定义日期单元格内容，优先于 `cellRender` 属性 | `{ date: Dayjs, info: CalendarCellRenderInfo, day: CalendarDay }` |
 | footer | 自定义底部区域，替换确认按钮 | `{ confirm: () => void, disabled: boolean }` |
 | suffixIcon | 触发器后缀图标 | - |
 
@@ -119,6 +147,7 @@ group:
 | scrollToDate | 滚动到指定日期所在的月份 | `(date: Dayjs \| string) => void` |
 | reset | 把未提交的选择重置为指定值（默认重置为已提交的值）并滚动到对应位置 | `(date?: CalendarValue \| null) => void` |
 | toggle | 切换弹层，可传入目标状态 | `(open?: boolean) => void` |
+| nativeElement | 日历面板的根元素（`.am-calendar`）；弹层尚未渲染时为 `null` | `HTMLElement \| null` |
 
 ## 主题变量 {#design-token}
 
@@ -150,8 +179,12 @@ group:
 
 PC 端的 `Calendar` 是一个**数据展示**组件（按月 / 年展示日程的日历面板）；移动端的 `Calendar` 是一个**日期选择**组件，对应 PC 端 `DatePicker` 面板与 `RangePicker` 的使用场景，两者 API 不通用：
 
-- 不支持 PC 端的 `mode`、`fullscreen`、`headerRender`、`fullCellRender`、`validRange`、`showWeek`，以及 `panelChange` 事件。
-- `value` 支持单个日期、区间与多个日期（`selectionMode`），并与 DatePicker 一样支持 `valueFormat`、`minDate`、`maxDate`、`disabledDate`。
-- `cellRender` 保留了 PC 端的命名，参数为 `{ date, day }`；附加信息更推荐使用 `formatter`。
-- 新增弹层相关 API（`poppable`、`open`、`showConfirm`、`confirm` / `cancel` 事件）、触发器相关 API（`trigger`、`format`、`placeholder` 等，用法与其他选择类表单域一致）以及 `scrollToDate`、`reset` 方法；月份列表默认虚拟滚动（`virtual`）。
+- 不支持 PC 端的 `mode`、`fullscreen`、`headerRender`、`fullCellRender`、`showWeek`、`prefixCls`、已废弃的 `dateCellRender` 等属性，以及 `panelChange` 事件和 `Calendar.generateCalendar`。月份纵向滚动，没有面板月份与年视图：标题用 `title` 定制，月份进入可视区域时触发 `monthShow`。
+- `validRange` 由 `minDate` / `maxDate` 代替（与 DatePicker 一致），它们同时决定可滚动的月份范围。
+- `value` 支持单个日期、区间与多个日期（`selectionMode`），并与 DatePicker 一样支持 `valueFormat` 和 `disabledDate`。
+- `change` 的参数为 `(value, dateString)`（与 DatePicker 一致），只在提交时触发；`select` 的第一个参数是待提交的选择而不是被点击的日期，被点击的日期在 `selectInfo.date` 中，`selectInfo.source` 固定为 `'date'`。
+- `cellRender` 与 PC 端一样以 `(date, info)` 调用（插槽为 `{ date, info }`），但它替换单元格的全部内容（相当于 PC 端的 `fullCellRender`），需要保留默认内容时返回 `info.originNode`；`info` 没有 `prefixCls` / `locale`，多了 `day`。只追加文字信息时更推荐 `formatter`。
+- `classes` / `styles` 只支持对象，不支持函数；除 PC 端的 `root`、`header`、`body`、`content`、`item`、`itemContent` 外，还有 `trigger`、`popup`、`month`、`footer`。
+- `locale` 是移动端 `Calendar` 语言包的一部分（见 [CalendarLocale](#calendarlocale)），而不是 PC 端的 DatePicker 语言包。
+- 新增弹层相关 API（`poppable`、`open`、`showConfirm`、`confirm` / `cancel` 事件）、触发器相关 API（`trigger`、`format`、`placeholder`、`disabled`、`status` 等，用法与其他选择类表单域一致）以及 `scrollToDate`、`reset`、`toggle` 方法；月份列表默认虚拟滚动（`virtual`）。
 - 需要在移动端展示日程月历时，可使用内嵌模式并通过 `formatter` / `cellRender` 渲染日程信息。

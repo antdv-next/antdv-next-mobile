@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { h, nextTick } from 'vue'
+import { defineComponent, h, KeepAlive, nextTick } from 'vue'
 import Statistic, { StatisticTimer } from '..'
 import { formatNumber, formatTimeStr, parseTime } from '../utils'
 
@@ -182,6 +182,22 @@ describe('Statistic animation', () => {
   })
 })
 
+describe('Statistic ref', () => {
+  it('exposes nativeElement', () => {
+    const wrapper = mount(Statistic, { props: { value: 1 } })
+    expect((wrapper.vm as any).nativeElement).toBe(wrapper.element)
+    const timer = mount(StatisticTimer, { props: { value: Date.now() + 1000 } })
+    expect((timer.vm as any).nativeElement).toBe(timer.element)
+  })
+
+  it('expands exponential notation', () => {
+    const big = mount(Statistic, { props: { value: 1e21 } })
+    expect(big.find('.am-statistic-content-value').text()).toBe('1,000,000,000,000,000,000,000')
+    const small = mount(Statistic, { props: { value: 1e-7 } })
+    expect(small.find('.am-statistic-content-value').text()).toBe('0.0000001')
+  })
+})
+
 describe('Statistic utils', () => {
   it('formatNumber', () => {
     expect(formatNumber(1234.5, {})).toEqual({ isNumber: true, int: '1,234', decimal: '.5' })
@@ -240,13 +256,60 @@ describe('StatisticTimer', () => {
     expect(onFinish).toHaveBeenCalledTimes(1)
   })
 
-  it('does not finish an already expired countdown', async () => {
+  it('finishes an already expired countdown once', async () => {
     const onFinish = vi.fn()
-    const wrapper = mount(StatisticTimer, { props: { value: now - 1000 }, attrs: { onFinish } })
+    const onChange = vi.fn()
+    const wrapper = mount(StatisticTimer, { props: { value: now - 1000 }, attrs: { onFinish, onChange } })
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith(0)
+    expect(onFinish).toHaveBeenCalledTimes(1)
     vi.advanceTimersByTime(1000)
     await nextTick()
     expect(wrapper.find('.am-statistic-content-value').text()).toBe('00:00:00')
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onFinish).toHaveBeenCalledTimes(1)
+    // another expired target finishes again
+    await wrapper.setProps({ value: now - 500 })
+    expect(onFinish).toHaveBeenCalledTimes(2)
+    // a countup never finishes
+    await wrapper.setProps({ type: 'countup' })
+    vi.advanceTimersByTime(100)
+    expect(onFinish).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not finish again when re-activated by KeepAlive', async () => {
+    const onFinish = vi.fn()
+    const Host = defineComponent({
+      props: { show: { type: Boolean, default: true }, value: { type: Number, required: true } },
+      setup: props => () => h(KeepAlive, null, {
+        default: () => (props.show ? h(StatisticTimer, { key: 'timer', value: props.value, onFinish }) : h('i', { key: 'other' })),
+      }),
+    })
+    // expired on mount
+    const expired = mount(Host, { props: { value: now - 1000 } })
+    expect(onFinish).toHaveBeenCalledTimes(1)
+    await expired.setProps({ show: false })
+    await expired.setProps({ show: true })
+    expect(onFinish).toHaveBeenCalledTimes(1)
+    expired.unmount()
+
+    // finished while running
+    onFinish.mockClear()
+    const running = mount(Host, { props: { value: now + 1000 } })
+    vi.advanceTimersByTime(1500)
+    expect(onFinish).toHaveBeenCalledTimes(1)
+    await running.setProps({ show: false })
+    await running.setProps({ show: true })
+    expect(onFinish).toHaveBeenCalledTimes(1)
+
+    // expired while deactivated
+    onFinish.mockClear()
+    await running.setProps({ value: Date.now() + 1000 })
+    await running.setProps({ show: false })
+    vi.advanceTimersByTime(5000)
     expect(onFinish).not.toHaveBeenCalled()
+    await running.setProps({ show: true })
+    expect(onFinish).toHaveBeenCalledTimes(1)
   })
 
   it('counts up', async () => {

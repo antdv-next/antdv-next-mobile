@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { CSSProperties } from 'vue'
-import type { AvatarEmits, AvatarProps, AvatarSlots } from './interface'
+import type { AvatarEmits, AvatarProps, AvatarRef, AvatarSlots } from './interface'
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watch } from 'vue'
 import { isRenderable, toDesignUnit } from '../_util'
 import RenderNode from '../_util/RenderNode'
@@ -29,7 +29,7 @@ const shape = computed(() => props.shape ?? group?.shape.value ?? 'circle')
 
 // ---------- image ----------
 const imageFailed = ref(false)
-watch(() => props.src, () => {
+watch(() => [props.src, props.srcSet], () => {
   imageFailed.value = false
 })
 
@@ -43,7 +43,7 @@ function handleImageError(event: Event) {
 }
 
 // ---------- text auto scale ----------
-const rootRef = ref<HTMLElement>()
+const rootRef = ref<HTMLSpanElement>()
 const textRef = ref<HTMLElement>()
 const scale = ref(1)
 let observer: ResizeObserver | undefined
@@ -101,6 +101,12 @@ const mergedStyle = computed<CSSProperties>(() => {
 })
 
 const textStyle = computed<CSSProperties | undefined>(() => (scale.value !== 1 ? { transform: `scale(${scale.value})` } : undefined))
+
+defineExpose<AvatarRef>({
+  get nativeElement() {
+    return rootRef.value
+  },
+})
 </script>
 
 <template>

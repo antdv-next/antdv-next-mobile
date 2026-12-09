@@ -37,6 +37,16 @@ export interface DrawerSemanticStyles {
   handle?: CSSProperties
 }
 
+/** Same shape as the PC `MaskType` object */
+export interface DrawerMaskConfig {
+  /** Show the mask, default `true` */
+  enabled?: boolean
+  /** Blur the page behind the mask, default `false` */
+  blur?: boolean
+  /** Close when the mask is clicked, wins over `maskClosable` */
+  closable?: boolean
+}
+
 export interface DrawerProps {
   /** Whether the drawer is visible. Supports `v-model:open`. */
   open?: boolean
@@ -48,15 +58,17 @@ export interface DrawerProps {
   placement?: DrawerPlacement
   closable?: boolean | DrawerClosableConfig
   closeIcon?: VueNode
-  mask?: boolean
+  /** Show the mask, or `{ enabled, blur, closable }` */
+  mask?: boolean | DrawerMaskConfig
+  /** Close when the mask is clicked. `mask.closable` wins. */
   maskClosable?: boolean
   /** Close on ESC */
   keyboard?: boolean
   /** `'default'` fits the content (top / bottom) or 80% (left / right); `'large'` is 90% / 100%; or a custom size */
   size?: DrawerSize
-  /** Width of a left / right drawer, wins over `size` */
+  /** Width of a left / right drawer, wins over `size` (PC deprecates it in favour of `size`) */
   width?: Numeric
-  /** Height of a top / bottom drawer, wins over `size` */
+  /** Height of a top / bottom drawer, wins over `size` (PC deprecates it in favour of `size`) */
   height?: Numeric
   destroyOnHidden?: boolean
   forceRender?: boolean

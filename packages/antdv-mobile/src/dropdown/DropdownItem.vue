@@ -20,7 +20,7 @@ const props = withDefaults(defineProps<DropdownItemProps>(), {
   title: undefined,
   options: () => [],
   highlight: false,
-  disabled: false,
+  disabled: undefined,
   closeOnSelect: true,
   showFooter: false,
   confirmText: undefined,
@@ -59,6 +59,7 @@ watch(active, (val) => {
     rendered.value = true
     visible.value = true
   }
+  emit('openChange', val)
 })
 
 useLockScroll(layerRef, () => active.value)
@@ -98,7 +99,7 @@ const registration = {
     return isRenderable(props.arrowIcon) ? () => h(RenderNode, { node: props.arrowIcon }) : undefined
   },
   highlight: () => props.highlight,
-  disabled: () => props.disabled,
+  disabled: () => props.disabled ?? dropdown?.disabled.value ?? false,
 }
 const unregister = dropdown?.register(registration)
 
@@ -193,16 +194,20 @@ function onAfterLeave() {
             </div>
             <div v-if="showFooter" class="am-dropdown-footer" :class="classes?.footer" :style="styles?.footer">
               <Button class="am-dropdown-footer-button" @click="emit('reset')">
-                <RenderNode v-if="isRenderable(resetText)" :node="resetText" />
-                <template v-else>
-                  {{ locale.reset }}
-                </template>
+                <slot name="resetText">
+                  <RenderNode v-if="isRenderable(resetText)" :node="resetText" />
+                  <template v-else>
+                    {{ locale.reset }}
+                  </template>
+                </slot>
               </Button>
               <Button class="am-dropdown-footer-button" type="primary" @click="onConfirm">
-                <RenderNode v-if="isRenderable(confirmText)" :node="confirmText" />
-                <template v-else>
-                  {{ locale.confirm }}
-                </template>
+                <slot name="confirmText">
+                  <RenderNode v-if="isRenderable(confirmText)" :node="confirmText" />
+                  <template v-else>
+                    {{ locale.confirm }}
+                  </template>
+                </slot>
               </Button>
             </div>
           </div>

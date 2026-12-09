@@ -32,8 +32,8 @@ group:
 | --- | --- | --- | --- |
 | color | 标签颜色，支持预设色名、状态色名与任意 CSS 颜色 | `string` | - |
 | variant | 标签变体 | `'filled' \| 'solid' \| 'outlined'` | `'filled'` |
-| bordered | 是否有边框，`false` 时移除 `outlined` 变体的边框 | `boolean` | `true` |
-| closable | 是否显示关闭按钮，也可通过对象配置关闭图标和无障碍标签 | `boolean \| { closeIcon?: VueNode, ariaLabel?: string }` | `false` |
+| bordered | 是否有边框，`false` 时移除所有变体的边框。遗留属性，推荐使用 `variant` | `boolean` | `true` |
+| closable | 是否显示关闭按钮。对象形式可配置关闭图标，其中的 `aria-*` / `data-*` 会透传到关闭按钮（`ariaLabel` 已废弃，请使用 `'aria-label'`） | `boolean \| ({ closeIcon?: VueNode } & AriaAttributes)` | `false` |
 | closeIcon | 自定义关闭图标；未设置 `closable` 时，设置它即显示关闭按钮。同名插槽优先 | `VueNode` | - |
 | icon | 设置图标，同名插槽优先 | `VueNode` | - |
 | href | 设置后渲染为 `<a>` | `string` | - |
@@ -52,7 +52,7 @@ group:
 
 | 事件 | 说明 | 类型 |
 | --- | --- | --- |
-| close | 点击关闭按钮时触发；调用 `event.preventDefault()` 可阻止标签自动隐藏，由外部数据控制 | `(event: MouseEvent) => void` |
+| close | 点击关闭按钮（或聚焦后按 Enter / 空格）时触发；调用 `event.preventDefault()` 可阻止标签自动隐藏，由外部数据控制。设置了 `href` 时关闭不会触发跳转 | `(event: MouseEvent) => void` |
 
 原生 `click` 事件会透传到根节点，可直接使用 `@click`。
 
@@ -85,6 +85,7 @@ group:
 | update:checked | 选中状态变化时触发 | `(checked: boolean) => void` |
 | change | 选中状态变化时触发 | `(checked: boolean) => void` |
 | click | 点击标签时触发，禁用时不触发 | `(event: MouseEvent) => void` |
+| keydown | 键盘按下时触发，先于内置的切换逻辑；调用 `event.preventDefault()` 可阻止本次切换 | `(event: KeyboardEvent) => void` |
 
 ### CheckableTag 插槽 {#checkable-slots}
 
@@ -110,7 +111,11 @@ group:
 
 - 新增 `size` 与 `round`，适配移动端常见的大号筛选标签与胶囊标签。
 - 自定义颜色（如 `#f50`）同样遵循 `variant`，浅色背景与边框由主色通过 `color-mix()` 派生，暗色模式下自动适配。
-- `CheckableTag` 支持非受控用法（`defaultChecked`），PC 端为完全受控组件；默认高度为 28px 以保证点击区域。
-- `closable` 对象中的无障碍标签使用 `ariaLabel` 字段，默认取自国际化文案 `common.close`。
-- 不提供 `CheckableTagGroup`，多选场景请使用 `Selector`。
-- 没有 hover 态，按压反馈使用 `:active`。
+- `bordered={false}` 会移除所有变体的边框；PC 端仅在未设置 `variant` 时把默认变体切换为 `filled`。推荐直接使用 `variant`。
+- 不支持 `*-inverse` 颜色，请使用 `variant="solid"`。
+- `classes` / `styles` 仅支持对象形式，不支持函数形式；不支持 `prefixCls`。
+- 不支持通过 ConfigProvider 的 `tag` 全局配置 `variant`、`closable`、`closeIcon` 等，仅跟随 `componentSize` 与 `componentDisabled`。
+- 关闭后的标签会被直接卸载，PC 端是保留节点并添加隐藏类名。
+- `CheckableTag` 支持非受控用法（`defaultChecked`），PC 端为完全受控组件；默认高度为 28px 以保证点击区域；除空格外 Enter 也可切换选中。
+- 不提供 `CheckableTagGroup`，多选场景请使用 `Selector`（其 `value` 始终为数组）。
+- 没有 hover 态与点击波纹，按压反馈使用 `:active`。

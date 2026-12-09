@@ -271,4 +271,116 @@ describe('Dropdown', () => {
       enUS.Dropdown.confirm,
     ])
   })
+
+  it('disables the whole bar, an item can opt out', async () => {
+    const wrapper = mount(Dropdown, {
+      props: { getContainer: false, disabled: true },
+      slots: {
+        default: () => [
+          h(DropdownItem, { key: 'a', title: 'A', options }),
+          h(DropdownItem, { key: 'b', title: 'B', options, disabled: false }),
+        ],
+      },
+      attachTo: document.body,
+    })
+    await nextTick()
+    expect(wrapper.classes()).toContain('am-dropdown-disabled')
+    const navItems = wrapper.findAll('.am-dropdown-nav-item')
+    expect(navItems[0].classes()).toContain('am-dropdown-nav-item-disabled')
+    expect(navItems[0].attributes('aria-disabled')).toBe('true')
+    expect(navItems[1].classes()).not.toContain('am-dropdown-nav-item-disabled')
+
+    await navItems[0].trigger('click')
+    expect(wrapper.emitted('change')).toBeUndefined()
+    await navItems[1].trigger('click')
+    expect(wrapper.emitted('change')![0]).toEqual(['b'])
+
+    await wrapper.setProps({ disabled: false })
+    expect(wrapper.classes()).not.toContain('am-dropdown-disabled')
+    await navItems[0].trigger('click')
+    expect(wrapper.emitted('change')![1]).toEqual(['a'])
+  })
+
+  it('collapses the open panel when the bar becomes disabled', async () => {
+    const wrapper = mountDropdown({ defaultActiveKey: 'sort' })
+    await nextTick()
+    await wrapper.setProps({ disabled: true })
+    expect(wrapper.emitted('change')![0]).toEqual([null])
+    expect(wrapper.classes()).not.toContain('am-dropdown-open')
+  })
+
+  it('keeps the panel of an item that opted out open when the bar becomes disabled', async () => {
+    const wrapper = mountDropdown({ defaultActiveKey: 'sort' }, { disabled: false })
+    await nextTick()
+    await wrapper.setProps({ disabled: true })
+    expect(wrapper.emitted('change')).toBeUndefined()
+    expect(wrapper.classes()).toContain('am-dropdown-open')
+    // the other items follow the bar
+    expect(wrapper.findAll('.am-dropdown-nav-item')[1].classes()).toContain('am-dropdown-nav-item-disabled')
+  })
+
+  it('follows the componentDisabled of ConfigProvider, the prop wins', async () => {
+    const disabled = ref<boolean | undefined>(undefined)
+    const Comp = defineComponent({
+      setup() {
+        return () => h(ConfigProvider, { componentDisabled: true }, {
+          default: () => h(Dropdown, { getContainer: false, disabled: disabled.value }, {
+            default: () => h(DropdownItem, { key: 'a', title: 'A', options }),
+          }),
+        })
+      },
+    })
+    const wrapper = mount(Comp, { attachTo: document.body })
+    await nextTick()
+    expect(wrapper.find('.am-dropdown').classes()).toContain('am-dropdown-disabled')
+    await wrapper.find('.am-dropdown-nav-item').trigger('click')
+    expect(wrapper.find('.am-dropdown').classes()).not.toContain('am-dropdown-open')
+
+    disabled.value = false
+    await nextTick()
+    expect(wrapper.find('.am-dropdown-nav-item').classes()).not.toContain('am-dropdown-nav-item-disabled')
+    await wrapper.find('.am-dropdown-nav-item').trigger('click')
+    expect(wrapper.find('.am-dropdown').classes()).toContain('am-dropdown-open')
+  })
+
+  it('emits openChange on the item when it expands, collapses or is replaced', async () => {
+    const wrapper = mountDropdown()
+    await nextTick()
+    const navItems = wrapper.findAll('.am-dropdown-nav-item')
+    const [sort, filter] = wrapper.findAllComponents(DropdownItem)
+    await navItems[0].trigger('click')
+    expect(sort.emitted('openChange')).toEqual([[true]])
+    expect(filter.emitted('openChange')).toBeUndefined()
+
+    // another item takes over
+    await navItems[1].trigger('click')
+    expect(sort.emitted('openChange')).toEqual([[true], [false]])
+    expect(filter.emitted('openChange')).toEqual([[true]])
+
+    await navItems[1].trigger('click')
+    expect(filter.emitted('openChange')).toEqual([[true], [false]])
+  })
+
+  it('renders the confirmText / resetText props, the slots win', async () => {
+    const wrapper = mount(Dropdown, {
+      props: { getContainer: false, defaultActiveKey: 'a' },
+      slots: {
+        default: () => [
+          h(DropdownItem, { key: 'a', title: 'A', showFooter: true, confirmText: 'Apply', resetText: 'Clear' }, { default: () => 'x' }),
+          h(DropdownItem, { key: 'b', title: 'B', showFooter: true, forceRender: true, confirmText: 'Apply', resetText: 'Clear' }, {
+            default: () => 'y',
+            confirmText: () => h('b', { class: 'slot-confirm' }, 'OK'),
+            resetText: () => h('b', { class: 'slot-reset' }, 'Undo'),
+          }),
+        ],
+      },
+      attachTo: document.body,
+    })
+    await nextTick()
+    const layers = wrapper.findAll('.am-dropdown-layer')
+    expect(layers[0].findAll('.am-dropdown-footer-button').map(b => b.text())).toEqual(['Clear', 'Apply'])
+    expect(layers[1].findAll('.am-dropdown-footer-button').map(b => b.text())).toEqual(['Undo', 'OK'])
+    expect(layers[1].find('.slot-confirm').exists()).toBe(true)
+    expect(layers[1].find('.slot-reset').exists()).toBe(true)
+  })
 })

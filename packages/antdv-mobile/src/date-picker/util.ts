@@ -31,6 +31,8 @@ export interface DateContext {
   hourStep: number
   minuteStep: number
   secondStep: number
+  /** drop the disabled time options instead of greying them out */
+  hideDisabledOptions: boolean
   /** display format */
   format: string | ((value: Dayjs) => string)
   valueFormat?: string
@@ -42,6 +44,8 @@ export interface DateContext {
 }
 
 const DEFAULT_TIME_FORMAT = 'HH:mm:ss'
+/** time strings accepted by `showTime.defaultOpenValue` (next to `showTime.format`) */
+const TIME_FORMATS = [DEFAULT_TIME_FORMAT, 'HH:mm']
 const DEFAULT_FORMATS: Record<Exclude<DatePickerMode, 'time'>, string> = {
   date: 'YYYY-MM-DD',
   month: 'YYYY-MM',
@@ -143,6 +147,7 @@ export function createDateContext(props: DatePickerBaseProps, locale: Locale['Da
     hourStep: Math.max(showTime?.hourStep ?? props.hourStep ?? 1, 1),
     minuteStep: Math.max(showTime?.minuteStep ?? props.minuteStep ?? 1, 1),
     secondStep: Math.max(showTime?.secondStep ?? props.secondStep ?? 1, 1),
+    hideDisabledOptions: !!(showTime?.hideDisabledOptions ?? props.hideDisabledOptions),
     format,
     valueFormat: props.valueFormat,
     disabledDate: props.disabledDate,
@@ -151,6 +156,44 @@ export function createDateContext(props: DatePickerBaseProps, locale: Locale['Da
     renderLabel: props.renderLabel,
     locale,
   }
+}
+
+/** One side of a value that may be given as `[start, end]`; a single value serves both sides. */
+export function pickSide<T>(value: T | [T, T] | null | undefined, index: 0 | 1): T | undefined {
+  return (Array.isArray(value) ? value[index] : value) ?? undefined
+}
+
+export interface OpenDateProps {
+  defaultPickerValue?: DatePickerValue | [DatePickerValue, DatePickerValue]
+  showTime?: boolean | DatePickerShowTime
+  valueFormat?: string
+}
+
+/** `showTime.defaultOpenValue` of one side */
+export function getOpenTime(props: OpenDateProps, index: 0 | 1 = 0): Dayjs | undefined {
+  const config = typeof props.showTime === 'object' ? props.showTime : undefined
+  const value = pickSide(config?.defaultOpenValue, index)
+  if (typeof value === 'string') {
+    // a bare time (`00:00:00`, `23:59`) is read strictly first: `valueFormat` could mistake it for a date
+    const time = dayjs(value, config?.format ? [config.format, ...TIME_FORMATS] : TIME_FORMATS, true)
+    if (time.isValid())
+      return time
+  }
+  return toDayjs(value, props.valueFormat)
+}
+
+/** Copies hour / minute / second of `time` onto `date`. */
+export function applyTime(date: Dayjs, time: Dayjs | undefined): Dayjs {
+  return time ? date.hour(time.hour()).minute(time.minute()).second(time.second()).millisecond(0) : date
+}
+
+/**
+ * The date the wheels show when there is no value: `defaultPickerValue` (or now) with the time of
+ * `showTime.defaultOpenValue`. Not settled yet.
+ */
+export function getOpenDate(props: OpenDateProps, fallbackFormat?: string, index: 0 | 1 = 0, now: Dayjs = dayjs()): Dayjs {
+  const date = toDayjs(pickSide(props.defaultPickerValue, index), props.valueFormat, fallbackFormat) ?? now
+  return applyTime(date, getOpenTime(props, index))
 }
 
 export function formatDate(ctx: DateContext, date: Dayjs | undefined): string {
@@ -267,11 +310,17 @@ function getColumn(ctx: DateContext, type: DatePickerColumnType, date: Dayjs): P
       break
   }
 
-  const options: PickerOption[] = values.map(value => ({
+  let options: PickerOption[] = values.map(value => ({
     label: ctx.renderLabel ? ctx.renderLabel(type, value) : defaultLabel(ctx, type, value),
     value,
     disabled: isDisabled?.(value) || undefined,
   }))
+  if (ctx.hideDisabledOptions && disabledTimes) {
+    const enabled = options.filter(option => !option.disabled)
+    // a wheel cannot be empty: when everything is disabled the options stay, greyed out
+    if (enabled.length)
+      options = enabled
+  }
   return ctx.filter ? ctx.filter(type, options) : options
 }
 

@@ -37,19 +37,21 @@ API 与 Antdv Next 的 `Popover` 对齐，并针对触屏做了适配：点击�
 | trigger | 触发方式。`manual` 时只能通过 `open` 或实例方法控制 | `'click' \| 'manual'` | `'click'` |
 | arrow | 是否显示箭头 | `boolean` | `true` |
 | mode | 颜色模式 | `'light' \| 'dark'` | `'light'` |
-| color | 自定义背景颜色 | `string` | - |
+| color | 自定义背景颜色（任意 CSS 颜色值）。文字颜色由 `mode` 决定 | `string` | - |
 | autoAdjustOverflow | 空间不足时自动翻转到对侧，并沿边缘偏移以保持在屏幕内 | `boolean` | `true` |
 | closeOnClickAway | 触摸气泡以外的区域时是否关闭 | `boolean` | `true` |
 | destroyOnHidden | 关闭后销毁内容 | `boolean` | `false` |
-| getPopupContainer | 浮层渲染的父节点，默认渲染到 `body` | `(triggerNode: HTMLElement) => HTMLElement` | `() => document.body` |
+| getPopupContainer | 浮层渲染的父节点。未设置时使用 `ConfigProvider` 的 `getPopupContainer`，再回退到 `body` | `(triggerNode: HTMLElement) => HTMLElement` | - |
 | zIndex | 层级 | `number` | 自动递增 |
 | actions | 菜单模式：渲染一组操作项，代替 `title` / `content` | [PopoverAction](#popoveraction)[] | - |
 | closeOnAction | 点击操作项后是否关闭 | `boolean` | `true` |
 | rootClass | 浮层根节点类名 | `string` | - |
-| classes | 语义化结构类名 | `Record<'root' \| 'container' \| 'arrow' \| 'title' \| 'content', string>` | - |
-| styles | 语义化结构样式 | `Record<'root' \| 'container' \| 'arrow' \| 'title' \| 'content', CSSProperties>` | - |
+| classes | 语义化结构类名 | `Partial<Record<'root' \| 'container' \| 'arrow' \| 'title' \| 'content', string>>` | - |
+| styles | 语义化结构样式 | `Partial<Record<'root' \| 'container' \| 'arrow' \| 'title' \| 'content', CSSProperties>>` | - |
 
 `class`、`style` 等透传属性作用于包裹触发元素的 `.am-popover-trigger` 节点。
+
+与 PC 端一致：`title`、`content`（含同名插槽）与 `actions` 均为空时不会弹出空气泡，点击触发元素或调用 `show()` 不改变状态，也不触发 `update:open` / `openChange`（受控与非受控均如此）；受控的 `open` 为 `true` 但内容为空时不渲染气泡，内容出现后再显示。
 
 ### 事件 {#events}
 
@@ -57,6 +59,7 @@ API 与 Antdv Next 的 `Popover` 对齐，并针对触屏做了适配：点击�
 | --- | --- | --- |
 | update:open | 显示状态变化 | `(open: boolean) => void` |
 | openChange | 显隐变化时回调 | `(open: boolean) => void` |
+| afterOpenChange | 显示 / 隐藏动画结束后触发 | `(open: boolean) => void` |
 | action | 点击菜单操作项时触发，禁用项不会触发 | `(action: PopoverAction, index: number) => void` |
 
 ### 插槽 {#slots}
@@ -73,7 +76,10 @@ API 与 Antdv Next 的 `Popover` 对齐，并针对触屏做了适配：点击�
 | --- | --- | --- |
 | show | 显示气泡 | `() => void` |
 | hide | 隐藏气泡 | `() => void` |
-| updatePosition | 重新计算位置（触发元素移动或内容尺寸变化后调用） | `() => void` |
+| forceAlign | 重新计算位置（触发元素移动或内容尺寸变化后调用） | `() => void` |
+| updatePosition | `forceAlign` 的别名 | `() => void` |
+| nativeElement | 包裹触发元素的 `.am-popover-trigger` 节点（不是子元素本身） | `HTMLElement \| undefined` |
+| popupElement | 浮层根节点 `.am-popover`，首次打开前（以及 `destroyOnHidden` 销毁后）为 `undefined` | `HTMLElement \| undefined` |
 
 ### PopoverAction
 
@@ -108,8 +114,13 @@ API 与 Antdv Next 的 `Popover` 对齐，并针对触屏做了适配：点击�
 
 ## 与 PC 端的差异 {#diff}
 
-- `trigger` 仅支持 `'click'`（默认）与 `'manual'`，不支持 `hover`、`focus`、`contextMenu`；触摸浮层以外的区域自动关闭。
-- 触发元素会被包裹在一个 `inline-block` 的 `.am-popover-trigger` 节点中（PC 端直接克隆子节点）。
-- `arrow` 仅支持布尔值，不支持 `{ pointAtCenter }`。
-- 新增 `mode`（深色模式）、`closeOnClickAway`、`actions` / `closeOnAction`（菜单模式）与 `action` 事件，以及 `show`、`hide`、`updatePosition` 实例方法。
-- 不支持 `mouseEnterDelay`、`mouseLeaveDelay`、`align`、`fresh`、`overlayClassName` 等 Tooltip 继承属性；`classes` / `styles` 仅支持对象形式。
+- `trigger` 仅支持 `'click'`（默认）与 `'manual'`，不支持 `hover`、`focus`、`contextMenu` 及数组形式；触摸浮层以外的区域自动关闭，不支持 ESC 键关闭，`openChange` 没有第二个事件参数。
+- 触发元素总是被包裹在一个 `inline-block` 的 `.am-popover-trigger` 节点中（PC 端直接克隆子节点），透传属性与 `nativeElement` 都指向该节点；打开时固定添加 `am-popover-trigger-open` 类名，不支持 `openClass`。
+- `arrow` 仅支持布尔值，箭头始终指向触发元素，不支持 `{ pointAtCenter }`。
+- `autoAdjustOverflow` 仅支持布尔值，不支持 `{ adjustX, adjustY }`。
+- `color` 只设置背景色，不支持预设色名（`pink`、`geekblue` 等），也不会自动调整文字颜色，请配合 `mode="dark"` 使用。
+- `classes` / `styles` 仅支持对象形式，不支持函数形式。
+- `afterOpenChange` 是事件而不是属性。
+- 新增 `mode`（深色模式）、`closeOnClickAway`、`actions` / `closeOnAction`（菜单模式）与 `action` 事件，以及 `show`、`hide`、`updatePosition`（`forceAlign` 的别名）实例方法；`actions` 不为空时同样视为有内容。
+- 不支持 `mouseEnterDelay`、`mouseLeaveDelay`、`align`、`builtinPlacements`、`fresh`、`motion`、`unique`、`prefixCls`、`getTooltipContainer`、`overlayClassName` 等 Tooltip 继承属性。
+- 不支持通过 `ConfigProvider` 的 `popover` 做全局配置，仅读取 `getPopupContainer` 与主题。

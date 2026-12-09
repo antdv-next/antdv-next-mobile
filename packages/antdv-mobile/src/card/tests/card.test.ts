@@ -15,6 +15,20 @@ describe('Card', () => {
     expect(wrapper.find('.am-card-actions').exists()).toBe(false)
   })
 
+  it('exposes nativeElement', () => {
+    const wrapper = mount(Card, { slots: { default: 'Content' } })
+    expect((wrapper.vm as any).nativeElement).toBe(wrapper.element)
+    expect((wrapper.vm as any).nativeElement.classList.contains('am-card')).toBe(true)
+  })
+
+  it('treats the deprecated size `default` as `middle`', () => {
+    const wrapper = mount(ConfigProvider, {
+      props: { componentSize: 'small' },
+      slots: { default: () => h(Card, { size: 'default' }, () => 'Content') },
+    })
+    expect(wrapper.find('.am-card').classes()).not.toContain('am-card-small')
+  })
+
   it('renders title / extra / cover / footer from props', () => {
     const wrapper = mount(Card, {
       props: { title: 'Title', extra: 'More', cover: () => h('img', { class: 'cover-img' }), footer: 'Footer' },
@@ -133,6 +147,11 @@ describe('Card.Meta', () => {
     expect(bySlot.find('.am-card-meta-title').text()).toBe('slot-title')
     expect(bySlot.find('.am-card-meta-description').text()).toBe('slot-desc')
     expect(bySlot.find('.am-card-meta-avatar').exists()).toBe(false)
+  })
+
+  it('exposes nativeElement', () => {
+    const wrapper = mount(CardMeta, { props: { title: 'Title' } })
+    expect((wrapper.vm as any).nativeElement).toBe(wrapper.element)
   })
 
   it('passes attrs, rootClass and classes', () => {

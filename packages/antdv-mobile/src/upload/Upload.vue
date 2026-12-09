@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import type { VNodeChild } from 'vue'
 import type {
   UploadEmits,
   UploadFile,
   UploadItemActions,
   UploadProps,
   UploadRawFile,
+  UploadRef,
   UploadRequestHandler,
   UploadRequestOption,
   UploadSlots,
@@ -12,6 +14,7 @@ import type {
 import { CloseOutlined, ExclamationCircleOutlined, FileOutlined, PaperClipOutlined, PlusOutlined, UploadOutlined } from '@antdv-next/icons'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { Spinner } from '../_base'
+import { isRenderable } from '../_util'
 import RenderNode from '../_util/RenderNode'
 import Button from '../button/Button.vue'
 import { useDisabled } from '../config-provider/context'
@@ -37,14 +40,17 @@ const props = withDefaults(defineProps<UploadProps>(), {
   capture: undefined,
   columns: 4,
   preview: true,
+  openFileDialogOnClick: true,
 })
 const emit = defineEmits<UploadEmits>()
 defineSlots<UploadSlots>()
 
-const locale = useLocale('Upload')
+const contextLocale = useLocale('Upload')
+const locale = computed(() => ({ ...contextLocale.value, ...props.locale }))
 const disabled = useDisabled(() => props.disabled)
 const formItem = useFormItemInputContext()
 
+const rootRef = ref<HTMLDivElement>()
 const inputRef = ref<HTMLInputElement>()
 
 // ---------- file list (controlled / uncontrolled) ----------
@@ -202,7 +208,20 @@ const hasRequest = computed(() => props.action !== undefined || !!props.customRe
 async function addFiles(picked: File[]) {
   if (disabled.value || !picked.length)
     return
-  let files = picked
+  // every picked file gets its `uid` first, so the hooks below receive the PC `VcFile` shape
+  let files = picked.map((file) => {
+    const raw = file as UploadRawFile
+    raw.uid = genUid()
+    return raw
+  })
+
+  // JS-side filter of `accept: { format, filter }`, rejected files are dropped silently (same as PC)
+  const filter = typeof props.accept === 'object' && props.accept ? props.accept.filter : undefined
+  if (typeof filter === 'function') {
+    files = files.filter(file => filter(file))
+    if (!files.length)
+      return
+  }
 
   if (props.maxSize !== undefined) {
     const oversize = files.filter(file => file.size > props.maxSize!)
@@ -221,11 +240,7 @@ async function addFiles(picked: File[]) {
   if (!files.length)
     return
 
-  const raws = files.map((file) => {
-    const raw = file as UploadRawFile
-    raw.uid = genUid()
-    return raw
-  })
+  const raws = files
 
   // `false`: keep in the list without uploading, `null`: ignored, Blob: the content to upload
   const parsed = await Promise.all(
@@ -303,6 +318,11 @@ function chooseFile() {
     inputRef.value?.click()
 }
 
+function onTriggerClick() {
+  if (props.openFileDialogOnClick)
+    chooseFile()
+}
+
 // ---------- item actions ----------
 async function removeFile(file: UploadFile) {
   if (disabled.value)
@@ -327,6 +347,18 @@ async function removeFile(file: UploadFile) {
 }
 
 const listConfig = computed(() => (typeof props.showUploadList === 'object' && props.showUploadList ? props.showUploadList : {}))
+
+/** `showPreviewIcon` / `showRemoveIcon`: a boolean for every file, or a function per file */
+function isShown(config: boolean | ((file: UploadFile) => boolean) | undefined, file: UploadFile) {
+  return typeof config === 'function' ? !!config(file) : config !== false
+}
+/** `removeIcon` / `extra`: a node for every file, or a function per file */
+function resolveNode(node: VNodeChild | ((file: UploadFile) => VNodeChild), file: UploadFile) {
+  return typeof node === 'function' ? node(file) : node
+}
+const canRemove = (file: UploadFile) => !disabled.value && isShown(listConfig.value.showRemoveIcon, file)
+const hasExtra = (file: UploadFile) => isRenderable(resolveNode(listConfig.value.extra, file))
+
 const previewOpen = ref(false)
 const previewCurrent = ref(0)
 const previewImages = computed(() =>
@@ -337,7 +369,7 @@ const previewImages = computed(() =>
 
 function previewItem(file: UploadFile) {
   emit('preview', file)
-  if (!props.preview || listConfig.value.showPreviewIcon === false)
+  if (!props.preview || !isShown(listConfig.value.showPreviewIcon, file))
     return
   const index = previewImages.value.findIndex(item => item.uid === file.uid)
   if (index >= 0) {
@@ -373,11 +405,12 @@ onBeforeUnmount(() => {
 
 // ---------- render ----------
 const showList = computed(() => props.showUploadList !== false)
-const showRemove = computed(() => !disabled.value && listConfig.value.showRemoveIcon !== false)
 const showTrigger = computed(() => props.maxCount === undefined || list.value.length < props.maxCount)
 
 /** `capture` is a plain attribute: `true` renders as `capture=""` (let the device choose the camera) */
 const captureAttr = computed<any>(() => (props.capture === true ? '' : props.capture || undefined))
+
+const acceptAttr = computed(() => (typeof props.accept === 'object' && props.accept ? props.accept.format : props.accept))
 
 const classNames = computed(() => [
   'am-upload',
@@ -387,17 +420,25 @@ const classNames = computed(() => [
   props.classes?.root,
 ])
 
-defineExpose({ chooseFile, upload, abort })
+const instance: UploadRef = {
+  chooseFile,
+  upload,
+  abort,
+  get nativeElement() {
+    return rootRef.value ?? null
+  },
+}
+defineExpose(instance)
 </script>
 
 <template>
-  <div v-bind="$attrs" :class="classNames" :style="[{ '--am-upload-columns': columns }, styles?.root]">
+  <div ref="rootRef" v-bind="$attrs" :class="classNames" :style="[{ '--am-upload-columns': columns }, styles?.root]">
     <input
       ref="inputRef"
       class="am-upload-input"
       type="file"
       tabindex="-1"
-      :accept="accept"
+      :accept="acceptAttr"
       :multiple="multiple"
       :capture="captureAttr"
       :disabled="disabled"
@@ -445,15 +486,23 @@ defineExpose({ chooseFile, upload, abort })
                 <span class="am-upload-item-name">{{ file.name }}</span>
                 <span v-if="file.status === 'uploading'" class="am-upload-item-extra">{{ file.percent ? `${Math.round(file.percent)}%` : locale.uploading }}</span>
                 <span v-else-if="file.status === 'error'" class="am-upload-item-extra">{{ locale.uploadError }}</span>
+                <span v-else-if="$slots.extra || hasExtra(file)" class="am-upload-item-extra">
+                  <slot name="extra" :file="file">
+                    <RenderNode :node="resolveNode(listConfig.extra, file)" />
+                  </slot>
+                </span>
               </template>
               <button
-                v-if="showRemove"
+                v-if="canRemove(file)"
                 type="button"
                 class="am-upload-item-remove"
                 :aria-label="locale.removeFile"
                 @click.stop="removeFile(file)"
               >
-                <CloseOutlined />
+                <slot name="removeIcon" :file="file">
+                  <RenderNode v-if="listConfig.removeIcon !== undefined" :node="resolveNode(listConfig.removeIcon, file)" />
+                  <CloseOutlined v-else />
+                </slot>
               </button>
             </div>
           </slot>
@@ -467,7 +516,7 @@ defineExpose({ chooseFile, upload, abort })
         :role="listType === 'picture-card' || $slots.default ? 'button' : undefined"
         :aria-label="locale.upload"
         :aria-disabled="disabled || undefined"
-        @click="chooseFile"
+        @click="onTriggerClick"
       >
         <slot>
           <PlusOutlined v-if="listType === 'picture-card'" class="am-upload-trigger-icon" />

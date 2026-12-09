@@ -30,7 +30,8 @@ group:
 | --- | --- | --- | --- |
 | open | 是否显示，支持 `v-model:open` | `boolean` | `false` |
 | defaultOpen | 默认是否显示（非受控） | `boolean` | `false` |
-| images | 图片列表 | `(string \| { src: string, alt?: string })[]` | `[]` |
+| images | 图片列表，对象的字段见 [ImagePreviewImage](#image-preview-image) | `(string \| ImagePreviewImage)[]` | `[]` |
+| fallback | 图片加载失败时使用的容错地址（每张图片只替换一次，容错图也失败时显示失败提示） | `string` | - |
 | current | 当前图片的索引，支持 `v-model:current` | `number` | - |
 | defaultCurrent | 默认展示的图片索引（非受控） | `number` | `0` |
 | loop | 是否循环切换 | `boolean` | `true` |
@@ -39,14 +40,29 @@ group:
 | closeIcon | 自定义关闭图标，同名插槽优先 | `VueNode` | - |
 | closeOnClick | 单击图片是否关闭 | `boolean` | `true` |
 | swipeToClose | 未缩放时是否可以下拉关闭 | `boolean` | `true` |
-| maxZoom | 最大缩放倍数 | `number` | `3` |
-| minZoom | 手势缩小时的最小倍数，松手后回弹到 1 | `number` | `1/3` |
+| maxScale | 最大缩放倍数 | `number` | `3` |
+| minScale | 手势缩小时的最小倍数，松手后回弹到 1 | `number` | `1/3` |
+| ~~maxZoom~~ | 已废弃，请使用 `maxScale` | `number` | - |
+| ~~minZoom~~ | 已废弃，请使用 `minScale` | `number` | - |
 | doubleTapZoom | 是否开启双击缩放，传入数字为双击放大的倍数（默认 2）。关闭后单击会立即关闭，没有等待双击的延迟 | `boolean \| number` | `true` |
 | getContainer | 挂载的节点，`false` 时渲染在当前位置 | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
 | zIndex | 层级 | `number` | - |
 | rootClass | 根节点类名 | `string` | - |
 | classes | 语义化结构类名 | `Record<'root' \| 'image' \| 'index' \| 'footer', string>` | - |
 | styles | 语义化结构样式 | `Record<'root' \| 'image' \| 'index' \| 'footer', CSSProperties>` | - |
+
+### ImagePreviewImage {#image-preview-image}
+
+`images` 的每一项可以是图片地址，也可以是下面的对象；原生属性会绑定到预览的 `<img>` 上。
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| src | 图片地址 | `string` | - |
+| alt | 图像描述 | `string` | - |
+| crossorigin | 同原生 `crossorigin` | `'anonymous' \| 'use-credentials' \| ''` | - |
+| referrerpolicy | 同原生 `referrerpolicy` | `ImgHTMLAttributes['referrerpolicy']` | - |
+| srcset | 同原生 `srcset` | `string` | - |
+| sizes | 同原生 `sizes` | `string` | - |
 
 ### 事件 {#events}
 
@@ -111,4 +127,5 @@ group:
 PC 端没有独立的 `ImagePreview` 组件，预览能力内置于 `Image` 的 `preview` 配置中。移动端将其独立出来，并提供函数式调用：
 
 - 没有工具栏（旋转、翻转、缩放按钮），改为手势操作：左右滑动切换、双指缩放、双击放大、放大后拖动、下拉关闭。
-- 属性命名沿用 PC 的 `open`、`current`、`getContainer`、`afterOpenChange` 等约定。
+- 属性命名沿用 PC 的 `open`、`current`、`getContainer`、`afterOpenChange`、`fallback`、`maxScale`、`minScale` 等约定。`maxScale` / `minScale` 默认为 `3` / `1/3`（PC 为 `50` / `1`），旧名称 `maxZoom` / `minZoom` 仍可使用但已废弃。
+- `images` 对应 PC `PreviewGroup` 的 `items`，每一项支持 `src`、`alt`、`crossorigin`、`referrerpolicy`、`srcset`、`sizes`（PC 可传入任意 `<img>` 属性）。

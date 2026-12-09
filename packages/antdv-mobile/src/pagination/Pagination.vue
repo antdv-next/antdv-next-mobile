@@ -29,6 +29,8 @@ const props = withDefaults(defineProps<PaginationProps>(), {
   hideOnSinglePage: false,
   prevIcon: undefined,
   nextIcon: undefined,
+  jumpPrevIcon: undefined,
+  jumpNextIcon: undefined,
 })
 const emit = defineEmits<PaginationEmits>()
 const slots = defineSlots<PaginationSlots>()
@@ -36,6 +38,8 @@ const slots = defineSlots<PaginationSlots>()
 const locale = useLocale('Pagination')
 const size = useSize(() => props.size)
 const disabled = useDisabled(() => props.disabled)
+
+const isSimple = computed(() => !!props.simple)
 
 const pageCount = computed(() => Math.max(Math.ceil(props.total / (props.pageSize > 0 ? props.pageSize : 10)), 1))
 
@@ -92,15 +96,24 @@ function getElement(item: PagerItem): VNodeChild {
         return slots.prevIcon()
       if (props.prevIcon !== undefined)
         return renderNode(props.prevIcon)
-      return props.simple ? locale.value.prev : h(LeftOutlined)
+      return isSimple.value ? locale.value.prev : h(LeftOutlined)
     case 'next':
       if (slots.nextIcon)
         return slots.nextIcon()
       if (props.nextIcon !== undefined)
         return renderNode(props.nextIcon)
-      return props.simple ? locale.value.next : h(RightOutlined)
+      return isSimple.value ? locale.value.next : h(RightOutlined)
     case 'jump-prev':
+      if (slots.jumpPrevIcon)
+        return slots.jumpPrevIcon()
+      if (props.jumpPrevIcon !== undefined)
+        return renderNode(props.jumpPrevIcon)
+      return h(EllipsisOutlined)
     case 'jump-next':
+      if (slots.jumpNextIcon)
+        return slots.jumpNextIcon()
+      if (props.jumpNextIcon !== undefined)
+        return renderNode(props.jumpNextIcon)
       return h(EllipsisOutlined)
     default:
       return String(item.page)
@@ -109,7 +122,7 @@ function getElement(item: PagerItem): VNodeChild {
 
 function renderItem(item: PagerItem): VNodeChild {
   const element = getElement(item)
-  return props.itemRender ? props.itemRender(item.page, item.type, element) : element
+  return props.itemRender ? renderNode(props.itemRender(item.page, item.type, element)) : element
 }
 
 function go(item: PagerItem) {
@@ -123,7 +136,8 @@ const ariaLabel = (item: PagerItem) => (item.type === 'prev' ? locale.value.prev
 const classNames = computed(() => [
   'am-pagination',
   {
-    'am-pagination-simple': props.simple,
+    'am-pagination-simple': isSimple.value,
+    [`am-pagination-${props.align}`]: !!props.align,
     'am-pagination-sm': size.value === 'small',
     'am-pagination-lg': size.value === 'large',
     'am-pagination-disabled': disabled.value,
@@ -132,7 +146,7 @@ const classNames = computed(() => [
   props.classes?.root,
 ])
 
-const list = computed(() => (props.simple ? [prevItem.value, nextItem.value] : [prevItem.value, ...pages.value, nextItem.value]))
+const list = computed(() => (isSimple.value ? [prevItem.value, nextItem.value] : [prevItem.value, ...pages.value, nextItem.value]))
 </script>
 
 <template>
@@ -173,7 +187,7 @@ const list = computed(() => (props.simple ? [prevItem.value, nextItem.value] : [
             <RenderNode :node="renderItem(item)" />
           </slot>
         </li>
-        <li v-if="simple && item.type === 'prev'" class="am-pagination-simple-pager">
+        <li v-if="isSimple && item.type === 'prev'" class="am-pagination-simple-pager">
           <span class="am-pagination-simple-current">{{ current }}</span>
           <span class="am-pagination-slash">/</span>
           <span>{{ pageCount }}</span>

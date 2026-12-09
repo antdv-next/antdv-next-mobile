@@ -31,8 +31,8 @@ export interface SpinProps {
   indicator?: VueNode
   /** Cover the whole viewport with a mask */
   fullscreen?: boolean
-  /** Progress (0 - 100) shown by the default indicator */
-  percent?: number
+  /** Progress (0 - 100) shown by the default indicator, `'auto'` simulates an estimated progress */
+  percent?: number | 'auto'
   rootClass?: string
   classes?: SpinSemanticClassNames
   styles?: SpinSemanticStyles
@@ -44,4 +44,9 @@ export interface SpinSlots {
   description?: () => any
   /** @deprecated Please use `description` instead */
   tip?: () => any
+}
+
+export interface SpinRef {
+  /** the root element */
+  nativeElement: HTMLElement | undefined
 }

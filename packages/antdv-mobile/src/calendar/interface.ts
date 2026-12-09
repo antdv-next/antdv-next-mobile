@@ -1,6 +1,6 @@
 import type { Dayjs } from 'dayjs'
-import type { CSSProperties } from 'vue'
-import type { GetContainer, RenderNodeFn, SizeType, ValidateStatus, VueNode } from '../_util/type'
+import type { CSSProperties, VNodeChild } from 'vue'
+import type { GetContainer, SizeType, ValidateStatus, VueNode } from '../_util/type'
 import type { Variant } from '../form/context'
 import type { PickerTriggerSlotProps } from '../picker/interface'
 
@@ -27,9 +27,62 @@ export interface CalendarDay {
   isToday: boolean
 }
 
+/** Second argument of `cellRender` (the PC `CellRenderInfo`, plus the mobile `day`). */
 export interface CalendarCellRenderInfo {
-  date: Dayjs
+  /** The default content of the cell (top info, text, bottom info): return it to decorate instead of replace */
+  originNode: VNodeChild
+  today: Dayjs
+  type: 'date'
+  /** Set on the two ends of a range */
+  range?: 'start' | 'end'
+  /** The day after `formatter` */
   day: CalendarDay
+  /** The date of the cell, same as the first argument (kept from 0.2.0, where this type was `{ date, day }`) */
+  date: Dayjs
+}
+
+/** Params of the `cellRender` slot. */
+export interface CalendarCellRenderContext {
+  date: Dayjs
+  info: CalendarCellRenderInfo
+  day: CalendarDay
+}
+
+/**
+ * First argument of the `cellRender` prop: the date for a `(date, info)` function, the
+ * `{ date, info, day, ...info }` object for a one-parameter function. Typed as both so that either
+ * form is inferred without annotations, and a 0.2.0 render annotated with `CalendarCellRenderInfo` still compiles.
+ */
+export type CalendarCellRenderDate = Dayjs & CalendarCellRenderContext & CalendarCellRenderInfo
+
+/**
+ * PC signature `(date, info)`, used when the function declares two parameters.
+ * A function that declares fewer is called with the single `{ date, info, day }` object (deprecated form).
+ */
+export type CalendarCellRender = (date: CalendarCellRenderDate, info: CalendarCellRenderInfo) => VNodeChild
+
+/** @deprecated Declare `(date, info)` instead. Used when the function declares fewer than two parameters. */
+export type CalendarLegacyCellRender = (ctx: CalendarCellRenderContext & CalendarCellRenderInfo) => VNodeChild
+
+export interface CalendarSelectInfo {
+  source: 'date'
+  /** The date that was tapped */
+  date: Dayjs
+}
+
+/** Per-instance texts, merged over the `Calendar` locale of ConfigProvider. */
+export interface CalendarLocale {
+  title?: string
+  confirm?: string
+  today?: string
+  start?: string
+  end?: string
+  startEnd?: string
+  /** Seven names, Sunday first */
+  weekdays?: string[]
+  /** dayjs format string for the month caption */
+  monthFormat?: string
+  rangePrompt?: (maxRange: number) => string
 }
 
 export interface CalendarSemanticClassNames {
@@ -39,6 +92,13 @@ export interface CalendarSemanticClassNames {
   header?: string
   body?: string
   month?: string
+  /** The grid of days of a month */
+  content?: string
+  /** A date cell */
+  item?: string
+  /** The content area inside a date cell (carries the selected background) */
+  itemContent?: string
+  /** @deprecated Use `item` */
   day?: string
   footer?: string
 }
@@ -50,6 +110,13 @@ export interface CalendarSemanticStyles {
   header?: CSSProperties
   body?: CSSProperties
   month?: CSSProperties
+  /** The grid of days of a month */
+  content?: CSSProperties
+  /** A date cell */
+  item?: CSSProperties
+  /** The content area inside a date cell (carries the selected background) */
+  itemContent?: CSSProperties
+  /** @deprecated Use `item` */
   day?: CSSProperties
   footer?: CSSProperties
 }
@@ -89,8 +156,14 @@ export interface CalendarProps {
   rowHeight?: number
   /** Tweak a day before it is rendered: texts, class name, type */
   formatter?: (day: CalendarDay) => CalendarDay
-  /** Custom content of a day cell, the `cellRender` slot wins */
-  cellRender?: RenderNodeFn<CalendarCellRenderInfo>
+  /**
+   * Custom content of a day cell, the `cellRender` slot wins.
+   * A function that declares two parameters is called like PC: `(date, info)`;
+   * one that declares fewer gets the single object `{ date, info, day }` (deprecated form).
+   */
+  cellRender?: CalendarCellRender | VNodeChild
+  /** Texts of this calendar, merged over the ConfigProvider locale */
+  locale?: CalendarLocale
   /** `true`: bottom popup controlled by `v-model:open`; `false`: inline view */
   poppable?: boolean
   /** Whether the popup is open. Supports `v-model:open`. */
@@ -127,7 +200,7 @@ export interface CalendarEmits {
   /** The committed value changed */
   'change': [value: CalendarValue | null, dateString: string | string[]]
   /** A day was tapped; the selection is not committed yet (range may be incomplete) */
-  'select': [value: CalendarValue | null]
+  'select': [value: CalendarValue | null, selectInfo: CalendarSelectInfo]
   'confirm': [value: CalendarValue | null]
   /** The popup was closed without confirming */
   'cancel': []
@@ -143,7 +216,7 @@ export interface CalendarSlots {
   default?: (props: PickerTriggerSlotProps<CalendarValue | null>) => any
   title?: () => any
   suffixIcon?: () => any
-  cellRender?: (info: CalendarCellRenderInfo) => any
+  cellRender?: (ctx: CalendarCellRenderContext) => any
   /** Replaces the confirm button */
   footer?: (props: { confirm: () => void, disabled: boolean }) => any
 }
@@ -154,4 +227,6 @@ export interface CalendarExpose {
   /** Reset the pending selection to `date` (default: the committed value) and scroll to it */
   reset: (date?: CalendarValue | null) => void
   toggle: (open?: boolean) => void
+  /** The `.am-calendar` element; `null` while the popup has not been rendered */
+  nativeElement: HTMLElement | null
 }

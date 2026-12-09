@@ -16,6 +16,7 @@ const props = withDefaults(defineProps<InputPasswordProps>(), {
   value: undefined,
   disabled: undefined,
   showCount: false,
+  spellcheck: undefined,
   allowClear: false,
   clearTrigger: 'focus',
   prefix: undefined,
@@ -46,6 +47,8 @@ defineExpose({
   focus: (options?: InputFocusOptions) => rootRef.value?.focus(options),
   blur: () => rootRef.value?.blur(),
   select: () => rootRef.value?.select(),
+  setSelectionRange: (start: number, end: number, direction?: 'forward' | 'backward' | 'none') =>
+    rootRef.value?.setSelectionRange(start, end, direction),
   get input() {
     return rootRef.value?.input
   },
@@ -78,10 +81,19 @@ defineExpose({
     :size="size"
     :status="status"
     :variant="variant"
-    :inputmode="inputmode"
+    :input-mode="inputMode ?? inputmode"
     :enterkeyhint="enterkeyhint"
-    :autofocus="autofocus"
-    :autocomplete="autocomplete"
+    :auto-focus="autoFocus || autofocus"
+    :auto-complete="autoComplete ?? autocomplete"
+    :minlength="minlength"
+    :pattern="pattern"
+    :autocapitalize="autocapitalize"
+    :autocorrect="autocorrect"
+    :spellcheck="spellcheck"
+    :tabindex="tabindex"
+    :change-on-composing="changeOnComposing"
+    :value-modifiers="valueModifiers"
+    :count="count"
     :name="name"
     :align="align"
     @update:value="emit('update:value', $event)"
@@ -91,6 +103,10 @@ defineExpose({
     @focus="emit('focus', $event)"
     @blur="emit('blur', $event)"
     @clear="emit('clear')"
+    @keydown="emit('keydown', $event)"
+    @keyup="emit('keyup', $event)"
+    @compositionstart="emit('compositionstart', $event)"
+    @compositionend="emit('compositionend', $event)"
   >
     <template v-if="$slots.prefix" #prefix>
       <slot name="prefix" />

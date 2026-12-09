@@ -63,6 +63,11 @@ export interface StatisticProps {
   styles?: StatisticSemanticStyles
 }
 
+export interface StatisticRef {
+  /** Root element */
+  nativeElement: HTMLDivElement | null
+}
+
 export interface StatisticEmits {
   /** The number animation reached the value */
   animationEnd: []
@@ -103,10 +108,18 @@ export interface StatisticTimerProps {
 }
 
 export interface StatisticTimerEmits {
-  /** Only fired when `type` is `countdown` */
+  /**
+   * Only fired when `type` is `countdown`: once when the time runs out, and once on mount /
+   * `value` change when the target time has already passed
+   */
   finish: []
   /** Fired on every tick with the remaining / elapsed milliseconds */
   change: [value: number]
+}
+
+export interface StatisticTimerRef {
+  /** Root element */
+  nativeElement: HTMLDivElement | null
 }
 
 export interface StatisticTimerSlots {

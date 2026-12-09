@@ -3,6 +3,7 @@ import type { CSSProperties } from 'vue'
 import type { SpaceProps, SpaceSize, SpaceSlots } from './interface'
 import { computed } from 'vue'
 import { addUnit } from '../_util'
+import { useOrientation } from '../_util/hooks'
 import RenderNode from '../_util/RenderNode'
 import { flattenChildren, mergeAttrsStyle } from '../_util/vnode'
 import '../style'
@@ -20,12 +21,15 @@ const slots = defineSlots<SpaceSlots>()
 
 const presetSizes = ['small', 'middle', 'large']
 const isPreset = (size: SpaceSize) => typeof size === 'string' && presetSizes.includes(size)
+/** antdv-next calls the 16px preset `medium` (`middle` is its deprecated name there). */
+const normalizeSize = (size: SpaceSize): SpaceSize => (size === 'medium' ? 'middle' : size ?? 'small')
 
-const isVertical = computed(() => props.vertical ?? (props.orientation ?? props.direction) === 'vertical')
+// antdv-next precedence: `orientation` > `vertical` > `direction`
+const [, isVertical] = useOrientation(() => props.orientation, () => props.vertical, () => props.direction)
 const mergedAlign = computed(() => props.align ?? (isVertical.value ? undefined : 'center'))
 const sizes = computed<[SpaceSize, SpaceSize]>(() => {
   const [h, v] = Array.isArray(props.size) ? props.size : [props.size, props.size]
-  return [h ?? 'small', v ?? 'small']
+  return [normalizeSize(h), normalizeSize(v)]
 })
 const hasSeparator = computed(() => !!slots.separator || (props.separator !== undefined && props.separator !== null && props.separator !== false))
 

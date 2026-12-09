@@ -3,6 +3,7 @@ import type { RenderNodeFn } from '../_util/type'
 
 export type CarouselEffect = 'scrollx' | 'fade'
 export type CarouselDotPlacement = 'top' | 'bottom' | 'start' | 'end'
+export type CarouselSwipeDirection = 'left' | 'right' | 'up' | 'down'
 
 export interface CarouselIndicatorInfo {
   /** index of the current slide */
@@ -41,13 +42,18 @@ export interface CarouselProps {
   infinite?: boolean
   /** Duration of the switch animation in ms */
   speed?: number
+  /** Index of the slide shown first. Changing it later goes to that slide (same as PC). */
   initialSlide?: number
   /** Slide vertically. Defaults to `true` when `dotPlacement` is `start` / `end` (same as PC). */
   vertical?: boolean
   /** Follow the finger and switch by swiping */
   draggable?: boolean
-  /** Temporarily enable / disable the touch gesture (e.g. while an inner element handles it) */
+  /** Enable / disable the swipe gesture, e.g. temporarily while an inner element handles it (same as PC) */
+  swipe?: boolean
+  /** @deprecated use `swipe` */
   allowTouchMove?: boolean
+  /** Mirror the carousel. Defaults to the `direction` of ConfigProvider; ignored when vertical (same as PC). */
+  rtl?: boolean
   effect?: CarouselEffect
   /** Size of one slide in percent of the carousel (use < 100 for peeking cards) */
   slideSize?: number
@@ -67,6 +73,10 @@ export interface CarouselProps {
 export interface CarouselEmits {
   beforeChange: [current: number, next: number]
   afterChange: [current: number]
+  /** after a swipe gesture that passed the switch threshold, with the direction of the finger */
+  swipe: [direction: CarouselSwipeDirection]
+  /** once per gesture when the finger drags past the first / last slide without `infinite` */
+  edge: [direction: CarouselSwipeDirection]
 }
 
 export interface CarouselSlots {
@@ -76,6 +86,8 @@ export interface CarouselSlots {
 }
 
 export interface CarouselRef {
+  /** root element */
+  nativeElement: HTMLElement | undefined
   goTo: (slide: number, dontAnimate?: boolean) => void
   next: () => void
   prev: () => void

@@ -56,9 +56,26 @@ describe('Switch', () => {
     const wrapper = mount(Switch, { props: { defaultChecked: 'on', checkedValue: 'on', unCheckedValue: 'off' } })
     expect(wrapper.classes()).toContain('am-switch-checked')
     await wrapper.trigger('click')
-    expect(wrapper.emitted('change')![0][0]).toBe('off')
+    expect(wrapper.classes()).not.toContain('am-switch-checked')
     await wrapper.trigger('click')
-    expect(wrapper.emitted('change')![1][0]).toBe('on')
+    expect(wrapper.classes()).toContain('am-switch-checked')
+    // v-model carries the mapped value
+    expect(wrapper.emitted('update:checked')).toEqual([['off'], ['on']])
+    expect(wrapper.emitted('update:value')).toEqual([['off'], ['on']])
+  })
+
+  it('change / click always carry the boolean state, like antdv-next', async () => {
+    const beforeChange = vi.fn()
+    const wrapper = mount(Switch, {
+      props: { defaultChecked: 'on', checkedValue: 'on', unCheckedValue: 'off', beforeChange },
+    })
+    await wrapper.trigger('click')
+    await wrapper.trigger('click')
+    expect(wrapper.emitted('change')!.map(args => args[0])).toEqual([false, true])
+    expect(wrapper.emitted('click')!.map(args => args[0])).toEqual([false, true])
+    expect(wrapper.emitted('change')![0][1]).toBeInstanceOf(MouseEvent)
+    // the mobile-only guard receives the mapped value
+    expect(beforeChange.mock.calls.map(args => args[0])).toEqual(['off', 'on'])
   })
 
   it('does not toggle when disabled or loading', async () => {
@@ -88,12 +105,21 @@ describe('Switch', () => {
 
   it('supports size and ConfigProvider componentSize / componentDisabled', () => {
     expect(mount(Switch, { props: { size: 'small' } }).classes()).toContain('am-switch-small')
-    expect(mount(Switch, { props: { size: 'default' } }).classes()).not.toContain('am-switch-small')
+    for (const size of ['middle', 'medium', 'default'] as const)
+      expect(mount(Switch, { props: { size } }).classes()).not.toContain('am-switch-small')
     const wrapper = mount(ConfigProvider, {
       props: { componentSize: 'small', componentDisabled: true },
       slots: { default: () => h(Switch) },
     })
     expect(wrapper.find('.am-switch').classes()).toEqual(expect.arrayContaining(['am-switch-small', 'am-switch-disabled']))
+    // the prop wins over ConfigProvider, whatever alias of the normal size is used
+    for (const size of ['middle', 'medium', 'default'] as const) {
+      const own = mount(ConfigProvider, {
+        props: { componentSize: 'small' },
+        slots: { default: () => h(Switch, { size }) },
+      })
+      expect(own.find('.am-switch').classes()).not.toContain('am-switch-small')
+    }
     const byForm = mount(Switch, { global: { provide: { [disabledContextKey as symbol]: computed(() => true) } } })
     expect(byForm.classes()).toContain('am-switch-disabled')
   })

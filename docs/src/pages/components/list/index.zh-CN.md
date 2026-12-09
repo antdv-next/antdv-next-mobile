@@ -42,10 +42,10 @@ group:
 | renderItem | 渲染数据源中的每一项 | `(item: any, index: number) => VueNode` | - |
 | rowKey | 数据项的 `key`：字段名或函数 | `string \| ((item: any, index: number) => string \| number)` | 下标 |
 | loading | 是否加载中，在列表底部显示加载指示 | `boolean` | `false` |
-| virtual | 数据模式下开启虚拟滚动：列表项通过 [VirtualList](/components/virtual-list) 渲染，只挂载可视区域附近的项。开启后列表自身滚动，需要设置 `height` | `boolean` | `false` |
+| virtual | 数据模式下开启虚拟滚动：列表项通过 [VirtualList](/components/virtual-list) 渲染，只挂载可视区域附近的项。开启后列表自身滚动，需要设置 `height`。未设置时跟随 `ConfigProvider` 的 `virtual` | `boolean` | `false` |
 | height | 虚拟滚动时滚动区域的高度 | `number \| string` | - |
 | itemHeight | 虚拟滚动时列表项的预估高度（px），实际高度会在渲染后测量 | `number` | 列表项最小高度（`40` / `48` / `56`） |
-| locale | 文案，`emptyText` 为数据为空时的提示 | `{ emptyText?: VueNode }` | - |
+| locale | 文案，`emptyText` 为数据为空时的提示；未设置时使用 `ConfigProvider` 的 `renderEmpty('List')`，再回退到语言包的「暂无数据」 | `{ emptyText?: VueNode }` | - |
 | rootClass | 根节点类名 | `string` | - |
 | classes | 语义化结构类名 | `Record<'root' \| 'header' \| 'body' \| 'footer', string>` | - |
 | styles | 语义化结构样式 | `Record<'root' \| 'header' \| 'body' \| 'footer', CSSProperties>` | - |

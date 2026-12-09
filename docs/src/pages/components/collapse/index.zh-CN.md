@@ -38,13 +38,15 @@ API 与 Antdv Next 的 `Collapse` 对齐（`items`、`activeKey`、`accordion`�
 | ghost | 幽灵模式，背景透明且无细线 | `boolean` | `false` |
 | size | 尺寸 | `'small' \| 'middle' \| 'large'` | `'middle'` |
 | collapsible | 所有面板的可折叠触发区域 | `'header' \| 'icon' \| 'disabled'` | - |
-| expandIcon | 自定义展开图标 | `(panelProps: CollapsePanelInfo) => VueNode` | - |
+| expandIcon | 自定义展开图标 | (panelProps: [CollapsePanelInfo](#collapsepanelinfo)) => VNodeChild | - |
 | expandIconPlacement | 展开图标的位置 | `'start' \| 'end'` | `'end'` |
 | destroyOnHidden | 收起时是否销毁面板内容 | `boolean` | `false` |
+| labelRender | 自定义 `items` 的标题 | `(ctx: { item: CollapseItemType, index: number }) => VNodeChild` | - |
+| contentRender | 自定义 `items` 的内容 | `(ctx: { item: CollapseItemType, index: number }) => VNodeChild` | - |
 | rootClass | 根节点类名 | `string` | - |
 | classes | 语义化结构类名 | `Record<'root' \| 'header' \| 'title' \| 'body' \| 'icon', string>` | - |
 | styles | 语义化结构样式 | `Record<'root' \| 'header' \| 'title' \| 'body' \| 'icon', CSSProperties>` | - |
-| ~~expandIconPosition~~ | 请使用 `expandIconPlacement` | `'start' \| 'end'` | - |
+| ~~expandIconPosition~~ | 已废弃，请使用 `expandIconPlacement` | `'start' \| 'end'` | - |
 
 面板内容默认懒渲染：首次展开时才渲染，之后保持挂载。
 
@@ -60,10 +62,25 @@ API 与 Antdv Next 的 `Collapse` 对齐（`items`、`activeKey`、`accordion`�
 | showArrow | 是否显示展开图标 | `boolean` | `true` |
 | collapsible | 该面板的可折叠触发区域，优先于 `Collapse` 的同名属性 | `'header' \| 'icon' \| 'disabled'` | - |
 | forceRender | 未展开过时也渲染内容 | `boolean` | `false` |
+| destroyOnHidden | 收起时是否销毁该面板的内容，优先于 `Collapse` 的同名属性 | `boolean` | - |
 | class | 面板类名 | `string` | - |
 | style | 面板样式 | `CSSProperties` | - |
 | classes | 面板的语义化结构类名 | `Record<'header' \| 'title' \| 'body' \| 'icon', string>` | - |
 | styles | 面板的语义化结构样式 | `Record<'header' \| 'title' \| 'body' \| 'icon', CSSProperties>` | - |
+
+### CollapsePanelInfo
+
+`expandIcon` 属性与插槽收到的面板信息。
+
+| 属性 | 说明 | 类型 |
+| --- | --- | --- |
+| panelKey | 面板的 `key` | `string \| number` |
+| isActive | 面板是否展开 | `boolean` |
+| header | 面板标题 | `VueNode` |
+| extra | 附加内容 | `VueNode` |
+| showArrow | 是否显示展开图标 | `boolean` |
+| forceRender | 是否强制渲染内容 | `boolean` |
+| collapsible | 生效的可折叠触发区域 | `'header' \| 'icon' \| 'disabled'` |
 
 ### Collapse 事件 {#events}
 
@@ -77,9 +94,9 @@ API 与 Antdv Next 的 `Collapse` 对齐（`items`、`activeKey`、`accordion`�
 | 插槽 | 说明 | 参数 |
 | --- | --- | --- |
 | default | 声明式的 `<am-collapse-panel>`，渲染在 `items` 之后 | - |
-| expandIcon | 自定义展开图标，优先于 `expandIcon` 属性 | `{ panelKey, isActive, header, extra, showArrow, forceRender, collapsible }` |
-| labelRender | 自定义 `items` 的标题 | `{ item: CollapseItemType, index: number }` |
-| contentRender | 自定义 `items` 的内容 | `{ item: CollapseItemType, index: number }` |
+| expandIcon | 自定义展开图标，优先于 `expandIcon` 属性 | [CollapsePanelInfo](#collapsepanelinfo) |
+| labelRender | 自定义 `items` 的标题，优先于 `labelRender` 属性 | `{ item: CollapseItemType, index: number }` |
+| contentRender | 自定义 `items` 的内容，优先于 `contentRender` 属性 | `{ item: CollapseItemType, index: number }` |
 
 ### CollapsePanel
 
@@ -93,6 +110,7 @@ API 与 Antdv Next 的 `Collapse` 对齐（`items`、`activeKey`、`accordion`�
 | showArrow | 是否显示展开图标 | `boolean` | `true` |
 | collapsible | 可折叠触发区域 | `'header' \| 'icon' \| 'disabled'` | - |
 | forceRender | 未展开过时也渲染内容 | `boolean` | `false` |
+| destroyOnHidden | 收起时是否销毁内容，优先于 `Collapse` 的同名属性 | `boolean` | - |
 | classes | 语义化结构类名 | `Record<'header' \| 'title' \| 'body' \| 'icon', string>` | - |
 | styles | 语义化结构样式 | `Record<'header' \| 'title' \| 'body' \| 'icon', CSSProperties>` | - |
 
@@ -126,5 +144,9 @@ API 与 Antdv Next 的 `Collapse` 对齐（`items`、`activeKey`、`accordion`�
 - 外观为通栏列表样式：`bordered` 表现为 0.5px 细线而不是带圆角的边框，标题与内容默认同为容器背景色。
 - `expandIconPlacement` 默认为 `end`（箭头在右侧），符合移动端习惯；PC 端默认为 `start`。
 - `change` / `update:activeKey` 返回的 `key` 保留原始类型（`string | number`），不会统一转成字符串。
+- `expandIcon` 收到的是 [CollapsePanelInfo](#collapsepanelinfo)（含 `panelKey`），不包含面板的 `className` / `style`。
+- `classes` / `styles` 只支持对象形式，不支持函数形式。
+- 不支持 `prefixCls`，也不支持通过 `ConfigProvider` 全局配置 `expandIcon` / `classes` / `styles`。
+- `items[]` 不支持 rc-collapse 透传的 `headerClass` / `onItemClick` / `id` / `ref` / `role`：请使用 `classes.header` 与 `change` 事件。
 - `CollapsePanel` 单独使用（不在 `Collapse` 内）时会自行维护展开状态。
-- 新增 `items[].children` 作为 `content` 的别名。
+- 新增 `items[].children` 作为 `content` 的别名；保留已废弃的 `expandIconPosition` 作为 `expandIconPlacement` 的别名（PC 端没有）。

@@ -8,10 +8,21 @@ export interface FormattedNumber {
   decimal: string
 }
 
+/** `String(number)` uses exponential notation for very small or very large numbers. */
+let plainNumberFormat: Intl.NumberFormat | undefined
+
+function toPlainString(value: StatisticValueType) {
+  const raw = String(value)
+  if (typeof value !== 'number' || !Number.isFinite(value) || !raw.includes('e'))
+    return raw
+  plainNumberFormat ||= new Intl.NumberFormat('en-US', { notation: 'standard', useGrouping: false, maximumSignificantDigits: 21 })
+  return plainNumberFormat.format(value)
+}
+
 /** Same algorithm as antdv-next `Statistic` (`Number.tsx`). */
 export function formatNumber(value: StatisticValueType, config: StatisticFormatConfig): FormattedNumber {
   const { groupSeparator = ',', decimalSeparator = '.', precision } = config
-  const val = String(value)
+  const val = toPlainString(value)
   const cells = val.match(/^(-?)(\d*)(\.(\d+))?$/)
   if (!cells || val === '-')
     return { isNumber: false, int: val, decimal: '' }

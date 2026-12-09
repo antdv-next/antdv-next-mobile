@@ -136,4 +136,86 @@ describe('Pagination', () => {
     expect(wrapper.find('.am-pagination-item').classes()).toContain('item-cls')
     expect(wrapper.find('.am-pagination-item').attributes('style')).toContain('color: red')
   })
+
+  it('aligns the pager', async () => {
+    const wrapper = mount(Pagination, { props: { total: 50 } })
+    expect(wrapper.classes().some(c => /^am-pagination-(?:start|center|end)$/.test(c))).toBe(false)
+    for (const align of ['start', 'center', 'end'] as const) {
+      await wrapper.setProps({ align })
+      expect(wrapper.classes()).toContain(`am-pagination-${align}`)
+    }
+    expect(wrapper.classes()).not.toContain('am-pagination-start')
+  })
+
+  it('customizes the jump icons, slots win over props', () => {
+    const props = { total: 200, current: 10, jumpPrevIcon: '<<', jumpNextIcon: () => h('i', { class: 'jump-next-prop' }) }
+    const wrapper = mount(Pagination, { props })
+    expect(wrapper.find('.am-pagination-jump-prev').text()).toBe('<<')
+    expect(wrapper.find('.am-pagination-jump-prev .anticon').exists()).toBe(false)
+    expect(wrapper.find('.am-pagination-jump-next .jump-next-prop').exists()).toBe(true)
+
+    const slotted = mount(Pagination, {
+      props,
+      slots: { jumpPrevIcon: () => h('i', { class: 'jump-prev-slot' }), jumpNextIcon: () => 'more' },
+    })
+    expect(slotted.find('.am-pagination-jump-prev .jump-prev-slot').exists()).toBe(true)
+    expect(slotted.find('.am-pagination-jump-prev').text()).toBe('')
+    expect(slotted.find('.am-pagination-jump-next').text()).toBe('more')
+    expect(slotted.find('.jump-next-prop').exists()).toBe(false)
+  })
+
+  it('passes the custom jump icon to itemRender and keeps the default ellipsis', () => {
+    const wrapper = mount(Pagination, {
+      props: {
+        total: 200,
+        current: 10,
+        jumpPrevIcon: 'back',
+        itemRender: (_page: number, type: string, element: any) => (type === 'jump-prev' ? h('b', { class: 'wrapped' }, [element]) : element),
+      },
+    })
+    expect(wrapper.find('.am-pagination-jump-prev .wrapped').text()).toBe('back')
+    expect(wrapper.find('.am-pagination-jump-next .anticon').exists()).toBe(true)
+  })
+
+  it('accepts the PC object form of simple (always read-only)', () => {
+    const wrapper = mount(Pagination, { props: { total: 86, current: 2, simple: { readOnly: false } } })
+    expect(wrapper.classes()).toContain('am-pagination-simple')
+    expect(wrapper.findAll('.am-pagination-item')).toHaveLength(2)
+    expect(wrapper.find('.am-pagination-simple-pager').text().replace(/\s/g, '')).toBe('2/9')
+    expect(wrapper.find('input').exists()).toBe(false)
+  })
+
+  it('renders a function returned by itemRender / showTotal and a boolean icon as nothing', () => {
+    const wrapper = mount(Pagination, {
+      props: {
+        total: 200,
+        current: 10,
+        jumpNextIcon: false,
+        showTotal: (total: number) => () => h('em', { class: 'total-fn' }, `${total} items`),
+        itemRender: (page: number, type: string, element: any) => (type === 'page' ? () => h('i', { class: 'page-fn' }, `#${page}`) : element),
+      },
+    })
+    expect(wrapper.find('.am-pagination-total .total-fn').text()).toBe('200 items')
+    expect(wrapper.find('.am-pagination-item-active .page-fn').text()).toBe('#10')
+    expect(wrapper.find('.am-pagination-jump-next').text()).toBe('')
+    expect(wrapper.find('.am-pagination-jump-next .anticon').exists()).toBe(false)
+    expect(wrapper.find('.am-pagination-jump-prev .anticon').exists()).toBe(true)
+  })
+
+  it('still jumps when a custom jump icon is tapped', async () => {
+    const wrapper = mount(Pagination, { props: { total: 200, defaultCurrent: 10, jumpPrevIcon: 'back', jumpNextIcon: 'more' } })
+    await wrapper.find('.am-pagination-jump-next').trigger('click')
+    expect(wrapper.emitted('change')![0]).toEqual([15, 10])
+    await wrapper.find('.am-pagination-jump-prev').trigger('click')
+    expect(wrapper.emitted('update:current')![1]).toEqual([10])
+  })
+
+  it('keeps align next to simple mode and ConfigProvider disabled', () => {
+    const wrapper = mount(ConfigProvider, {
+      props: { componentDisabled: true },
+      slots: { default: () => h(Pagination, { total: 50, simple: true, align: 'end' }) },
+    })
+    const root = wrapper.find('.am-pagination')
+    expect(root.classes()).toEqual(expect.arrayContaining(['am-pagination-simple', 'am-pagination-end', 'am-pagination-disabled']))
+  })
 })

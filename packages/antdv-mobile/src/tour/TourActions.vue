@@ -32,6 +32,16 @@ const info = computed<TourButtonInfo>(() => ({
   isLast: props.current === props.total - 1,
 }))
 
+/** like PC: everything but the text, the handler and class / style is handed to the Button */
+function getButtonRest(buttonProps?: TourButtonProps) {
+  if (!buttonProps)
+    return undefined
+  const { children, onClick, class: _class, style, ...rest } = buttonProps
+  return rest
+}
+const prevRest = computed(() => getButtonRest(props.prevButtonProps))
+const nextRest = computed(() => getButtonRest(props.nextButtonProps))
+
 const prevText = computed(() => (isRenderable(props.prevButtonProps?.children) ? props.prevButtonProps!.children : locale.value.prev))
 const nextText = computed(() => {
   if (isRenderable(props.nextButtonProps?.children))
@@ -46,6 +56,7 @@ const nextText = computed(() => {
     size="small"
     type="default"
     :ghost="type === 'primary'"
+    v-bind="prevRest"
     class="am-tour-prev-btn"
     :class="prevButtonProps?.class"
     :style="prevButtonProps?.style"
@@ -58,6 +69,7 @@ const nextText = computed(() => {
   <Button
     size="small"
     type="primary"
+    v-bind="nextRest"
     class="am-tour-next-btn"
     :class="nextButtonProps?.class"
     :style="nextButtonProps?.style"

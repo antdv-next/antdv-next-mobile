@@ -17,7 +17,7 @@ import './style/index.css'
 defineOptions({ name: 'AmAlert', inheritAttrs: false })
 
 const props = withDefaults(defineProps<AlertProps>(), {
-  variant: 'filled',
+  variant: 'outlined',
   showIcon: undefined,
   closable: undefined,
   role: 'alert',
@@ -34,6 +34,7 @@ const iconMap = {
 
 const commonLocale = useLocale('common')
 const closed = ref(false)
+const rootRef = ref<HTMLElement>()
 
 const mergedType = computed(() => props.type ?? (props.banner ? 'warning' : 'info'))
 const mergedShowIcon = computed(() => props.showIcon ?? !!props.banner)
@@ -43,7 +44,23 @@ const hasDescription = computed(() => !!slots.description || isRenderable(props.
 const hasAction = computed(() => !!slots.action || isRenderable(props.action))
 
 const closableConfig = computed(() => (typeof props.closable === 'object' && props.closable ? props.closable : undefined))
-const mergedCloseIcon = computed(() => (isRenderable(props.closeIcon) ? props.closeIcon : closableConfig.value?.closeIcon))
+// same order as antdv-next: `closable.closeIcon` wins over the `closeIcon` prop
+const mergedCloseIcon = computed(() => {
+  const configIcon = closableConfig.value?.closeIcon
+  return isRenderable(configIcon) ? configIcon : props.closeIcon
+})
+// `aria-*` / `data-*` keys of the closable config land on the close button
+const closeAttrs = computed(() => {
+  const attrs: Record<string, unknown> = { 'aria-label': commonLocale.value.close }
+  const config = closableConfig.value as Record<string, unknown> | undefined
+  if (config) {
+    for (const key of Object.keys(config)) {
+      if ((key.startsWith('aria-') || key.startsWith('data-')) && config[key] !== undefined)
+        attrs[key] = config[key]
+    }
+  }
+  return attrs
+})
 const mergedClosable = computed(() => {
   if (props.closable === false)
     return false
@@ -67,7 +84,20 @@ function handleClose(event: MouseEvent) {
   if (closableConfig.value?.disabled)
     return
   closed.value = true
-  emit('close', event)
+  // same as antdv-next: a callback in the closable config replaces the event
+  const onClose = closableConfig.value?.onClose
+  if (onClose)
+    onClose(event)
+  else
+    emit('close', event)
+}
+
+function handleAfterClose() {
+  const afterClose = closableConfig.value?.afterClose
+  if (afterClose)
+    afterClose()
+  else
+    emit('afterClose')
 }
 
 // ---------- collapse motion ----------
@@ -82,6 +112,11 @@ function onLeave(el: Element) {
   void node.offsetHeight
   node.style.height = '0px'
 }
+
+defineExpose({
+  /** the root element */
+  nativeElement: rootRef,
+})
 </script>
 
 <template>
@@ -89,10 +124,11 @@ function onLeave(el: Element) {
     name="am-alert-motion"
     @before-leave="onBeforeLeave"
     @leave="onLeave"
-    @after-leave="emit('afterClose')"
+    @after-leave="handleAfterClose"
   >
     <div
       v-if="!closed"
+      ref="rootRef"
       v-bind="$attrs"
       :class="classNames"
       :style="styles?.root"
@@ -128,12 +164,12 @@ function onLeave(el: Element) {
       </div>
       <button
         v-if="mergedClosable"
+        v-bind="closeAttrs"
         type="button"
         class="am-alert-close"
         :class="classes?.close"
         :style="styles?.close"
         :disabled="closableConfig?.disabled || undefined"
-        :aria-label="closableConfig?.['aria-label'] ?? commonLocale.close"
         @click="handleClose"
       >
         <slot name="closeIcon">

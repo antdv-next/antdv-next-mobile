@@ -84,16 +84,20 @@ const classNames = computed(() => [
       :show-arrow="item.showArrow"
       :collapsible="item.collapsible"
       :force-render="item.forceRender"
+      :destroy-on-hidden="item.destroyOnHidden"
       :classes="item.classes"
       :styles="item.styles"
       :class="item.class"
       :style="item.style"
     >
-      <template v-if="slots.labelRender" #header>
-        <slot name="labelRender" :item="item" :index="index" />
+      <template v-if="slots.labelRender || labelRender" #header>
+        <slot name="labelRender" :item="item" :index="index">
+          <RenderNode :node="labelRender" :params="{ item, index }" />
+        </slot>
       </template>
       <slot name="contentRender" :item="item" :index="index">
-        <RenderNode :node="item.content ?? item.children" />
+        <RenderNode v-if="contentRender" :node="contentRender" :params="{ item, index }" />
+        <RenderNode v-else :node="item.content ?? item.children" />
       </slot>
     </CollapsePanel>
     <slot />

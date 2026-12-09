@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { StatisticEmits, StatisticProps, StatisticSlots } from './interface'
-import { computed } from 'vue'
+import type { StatisticEmits, StatisticProps, StatisticRef, StatisticSlots } from './interface'
+import { computed, ref } from 'vue'
 import { isNumeric, isRenderable } from '../_util'
 import RenderNode from '../_util/RenderNode'
 import { useCountTo } from '../hooks/timer'
@@ -49,10 +49,18 @@ const displayText = computed(() => (animating.value ? counter.current.value.toFi
 /** what `formatter` receives: stays a number when `value` is one */
 const displayValue = computed(() => (animating.value && typeof props.value === 'number' ? Number(displayText.value) : displayText.value))
 const formatted = computed(() => formatNumber(displayText.value, formatConfig.value))
+
+const rootRef = ref<HTMLDivElement | null>(null)
+
+defineExpose<StatisticRef>({
+  get nativeElement() {
+    return rootRef.value
+  },
+})
 </script>
 
 <template>
-  <div v-bind="$attrs" class="am-statistic" :class="[rootClass, classes?.root]" :style="styles?.root">
+  <div v-bind="$attrs" ref="rootRef" class="am-statistic" :class="[rootClass, classes?.root]" :style="styles?.root">
     <div v-if="hasTitle" class="am-statistic-header" :class="classes?.header" :style="styles?.header">
       <div class="am-statistic-title" :class="classes?.title" :style="styles?.title">
         <slot name="title">

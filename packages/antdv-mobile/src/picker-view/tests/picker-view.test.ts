@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import PickerView from '..'
+import ConfigProvider from '../../config-provider'
 import { findEnabledIndex, resolvePicker } from '../util'
 
 const columns = [
@@ -250,5 +251,30 @@ describe('PickerView virtual', () => {
     expect(items[0].attributes('aria-setsize')).toBeUndefined()
     expect(wrapper.find('.am-picker-view-item-selected').text()).toBe('Item 4000')
     expect(wrapper.find('.am-picker-view-column-wrapper').attributes('style')).not.toContain('padding-top')
+  })
+})
+
+describe('PickerView in ConfigProvider', () => {
+  const big = [Array.from({ length: 500 }, (_, i) => ({ label: `Item ${i}`, value: i }))]
+
+  it('virtual: own prop > ConfigProvider > on', () => {
+    const off = mount(ConfigProvider, {
+      props: { virtual: false },
+      slots: { default: () => h(PickerView, { columns: big }) },
+    })
+    expect(off.findAll('.am-picker-view-item')).toHaveLength(500)
+    expect(off.find('.am-picker-view-item').attributes('aria-setsize')).toBeUndefined()
+    const on = mount(ConfigProvider, {
+      props: { virtual: false },
+      slots: { default: () => h(PickerView, { columns: big, virtual: true }) },
+    })
+    expect(on.findAll('.am-picker-view-item').length).toBeLessThan(30)
+    expect(on.find('.am-picker-view-item').attributes('aria-setsize')).toBe('500')
+    // nested providers: the nearest one that sets `virtual` wins
+    const nested = mount(ConfigProvider, {
+      props: { virtual: false },
+      slots: { default: () => h(ConfigProvider, { virtual: true }, () => h(PickerView, { columns: big })) },
+    })
+    expect(nested.findAll('.am-picker-view-item').length).toBeLessThan(30)
   })
 })

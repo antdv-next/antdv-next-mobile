@@ -81,6 +81,42 @@ describe('Collapse', () => {
     expect(itemsOf(wrapper)[0].find('.am-collapse-panel').exists()).toBe(false)
   })
 
+  it('lets an item / panel override destroyOnHidden', async () => {
+    const wrapper = mount(Collapse, {
+      props: {
+        defaultActiveKey: ['a', 'b'],
+        items: [{ key: 'a', label: 'A', content: 'A', destroyOnHidden: true }, { key: 'b', label: 'B', content: 'B' }],
+      },
+    })
+    await headers(wrapper)[0].trigger('click')
+    await headers(wrapper)[1].trigger('click')
+    await flushMotion()
+    expect(itemsOf(wrapper)[0].find('.am-collapse-panel').exists()).toBe(false)
+    expect(itemsOf(wrapper)[1].find('.am-collapse-panel').exists()).toBe(true)
+
+    const keep = mount(Collapse, {
+      props: { destroyOnHidden: true, defaultActiveKey: ['a', 'b'] },
+      slots: {
+        default: () => [
+          h(CollapsePanel, { key: 'a', header: 'A', destroyOnHidden: false }, () => 'A'),
+          h(CollapsePanel, { key: 'b', header: 'B' }, () => 'B'),
+        ],
+      },
+    })
+    await headers(keep)[0].trigger('click')
+    await headers(keep)[1].trigger('click')
+    await flushMotion()
+    expect(itemsOf(keep)[0].find('.am-collapse-panel').exists()).toBe(true)
+    expect(itemsOf(keep)[1].find('.am-collapse-panel').exists()).toBe(false)
+
+    const alone = mount(CollapsePanel, { props: { header: 'Alone', destroyOnHidden: true }, slots: { default: 'Body' } })
+    await alone.find('.am-collapse-header').trigger('click')
+    expect(alone.find('.am-collapse-panel').exists()).toBe(true)
+    await alone.find('.am-collapse-header').trigger('click')
+    await flushMotion()
+    expect(alone.find('.am-collapse-panel').exists()).toBe(false)
+  })
+
   it('supports collapsible: header / icon / disabled', async () => {
     const wrapper = mount(Collapse, {
       props: {
@@ -107,6 +143,60 @@ describe('Collapse', () => {
     const all = mount(Collapse, { props: { items, collapsible: 'disabled' } })
     await headers(all)[0].trigger('click')
     expect(all.emitted('change')).toBeUndefined()
+  })
+
+  it('puts the button semantics and Enter handling on the real trigger', async () => {
+    const wrapper = mount(Collapse, {
+      props: {
+        items: [
+          { key: 'n', label: 'Normal', content: 'x' },
+          { key: 'h', label: 'Header', content: 'x', collapsible: 'header' },
+          { key: 'i', label: 'Icon', content: 'x', collapsible: 'icon' },
+          { key: 'd', label: 'Disabled', content: 'x', collapsible: 'disabled' },
+        ],
+      },
+    })
+    const [n1, h1, i1, d1] = itemsOf(wrapper)
+    const parts = (item: typeof n1) => ({
+      header: item.find('.am-collapse-header'),
+      title: item.find('.am-collapse-title'),
+      icon: item.find('.am-collapse-expand-icon'),
+    })
+
+    const normal = parts(n1)
+    expect(normal.header.attributes()).toMatchObject({ 'role': 'button', 'tabindex': '0', 'aria-expanded': 'false' })
+    expect(normal.title.attributes('role')).toBeUndefined()
+    expect(normal.icon.attributes('role')).toBeUndefined()
+    await normal.title.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('change')).toHaveLength(1)
+    expect(wrapper.emitted('change')![0]).toEqual([['n']])
+    expect(normal.header.attributes('aria-expanded')).toBe('true')
+    expect(normal.header.attributes('aria-controls')).toBe(n1.find('.am-collapse-panel').attributes('id'))
+
+    const byTitle = parts(h1)
+    expect(byTitle.header.attributes('role')).toBeUndefined()
+    expect(byTitle.header.attributes('tabindex')).toBeUndefined()
+    expect(byTitle.header.attributes('aria-expanded')).toBeUndefined()
+    expect(byTitle.title.attributes()).toMatchObject({ 'role': 'button', 'tabindex': '0', 'aria-expanded': 'false' })
+    await byTitle.icon.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('change')).toHaveLength(1)
+    await byTitle.title.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('change')![1]).toEqual([['n', 'h']])
+    expect(byTitle.title.attributes('aria-expanded')).toBe('true')
+
+    const byIcon = parts(i1)
+    expect(byIcon.header.attributes('role')).toBeUndefined()
+    expect(byIcon.title.attributes('role')).toBeUndefined()
+    expect(byIcon.icon.attributes()).toMatchObject({ 'role': 'button', 'tabindex': '0', 'aria-expanded': 'false' })
+    await byIcon.title.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('change')).toHaveLength(2)
+    await byIcon.icon.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('change')![2]).toEqual([['n', 'h', 'i']])
+
+    const off = parts(d1)
+    expect(off.header.attributes()).toMatchObject({ 'role': 'button', 'tabindex': '-1', 'aria-disabled': 'true' })
+    await off.header.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('change')).toHaveLength(3)
   })
 
   it('supports bordered, ghost, size and expandIconPlacement', async () => {
@@ -146,6 +236,27 @@ describe('Collapse', () => {
     })
     expect(wrapper.findAll('.am-collapse-title').map(e => e.text())).toEqual(['0:Panel 1', '1:Panel 2', '2:Panel 3'])
     expect(wrapper.find('.am-collapse-body').text()).toBe('slot content 2')
+  })
+
+  it('renders labelRender / contentRender props (slots win)', () => {
+    const labelRender = ({ item, index }: any) => h('b', { class: 'prop-label' }, `${index}-${item.label}`)
+    const contentRender = ({ item, index }: any) => h('p', { class: 'prop-content' }, `${index}-${item.key}`)
+    const byProp = mount(Collapse, { props: { items, defaultActiveKey: ['2'], labelRender, contentRender } })
+    expect(byProp.findAll('.prop-label').map(e => e.text())).toEqual(['0-Panel 1', '1-Panel 2', '2-Panel 3'])
+    expect(byProp.find('.am-collapse-body').text()).toBe('1-2')
+    expect(byProp.find('.am-collapse-body .prop-content').exists()).toBe(true)
+
+    const bySlot = mount(Collapse, {
+      props: { items, defaultActiveKey: ['2'], labelRender, contentRender },
+      slots: {
+        labelRender: ({ item }: any) => `slot ${item.label}`,
+        contentRender: ({ item }: any) => `slot content ${item.key}`,
+      },
+    })
+    expect(bySlot.find('.prop-label').exists()).toBe(false)
+    expect(bySlot.find('.prop-content').exists()).toBe(false)
+    expect(bySlot.findAll('.am-collapse-title')[0].text()).toBe('slot Panel 1')
+    expect(bySlot.find('.am-collapse-body').text()).toBe('slot content 2')
   })
 
   it('supports declarative panels with header / extra slots', async () => {

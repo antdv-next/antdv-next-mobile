@@ -41,14 +41,15 @@ group:
 | --- | --- | --- | --- |
 | activeKey | 当前展开项的 `key`，`null` 表示全部收起，支持 `v-model:activeKey` | `string \| number \| null` | - |
 | defaultActiveKey | 默认展开项的 `key` | `string \| number \| null` | `null` |
+| disabled | 是否禁用整条菜单栏，`DropdownItem` 上的 `disabled` 优先。未设置时跟随 `ConfigProvider` / 表单的禁用状态 | `boolean` | - |
 | closeOnMaskClick | 点击遮罩后是否收起 | `boolean` | `true` |
 | closeOnClickAway | 触摸菜单栏与面板以外的区域时是否收起 | `boolean` | `true` |
 | arrowIcon | 自定义箭头图标，同名插槽优先 | `VueNode` | `<CaretDownOutlined />` |
 | getContainer | 面板的挂载节点，`false` 为挂载在当前位置 | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
 | zIndex | 面板层级 | `number` | 自动递增 |
 | rootClass | 根节点类名 | `string` | - |
-| classes | 语义化结构类名 | `Record<'root' \| 'nav' \| 'item' \| 'title' \| 'arrow', string>` | - |
-| styles | 语义化结构样式 | `Record<'root' \| 'nav' \| 'item' \| 'title' \| 'arrow', CSSProperties>` | - |
+| classes | 语义化结构类名 | `Partial<Record<'root' \| 'nav' \| 'item' \| 'title' \| 'arrow', string>>` | - |
+| styles | 语义化结构样式 | `Partial<Record<'root' \| 'nav' \| 'item' \| 'title' \| 'arrow', CSSProperties>>` | - |
 
 ### Dropdown 事件 {#events}
 
@@ -79,17 +80,17 @@ group:
 | value | 已选中的选项值，支持 `v-model:value` | `string \| number` | - |
 | defaultValue | 默认选中的选项值 | `string \| number` | - |
 | highlight | 是否高亮标题（例如已应用了筛选条件） | `boolean` | `false` |
-| disabled | 是否禁用 | `boolean` | `false` |
+| disabled | 是否禁用，未设置时跟随 `Dropdown` 的 `disabled` | `boolean` | - |
 | closeOnSelect | 选择选项后是否收起面板 | `boolean` | `true` |
 | showFooter | 是否显示「重置 / 确定」页脚，用于自定义面板 | `boolean` | `false` |
-| confirmText | 确定按钮文字 | `VueNode` | `确定` |
-| resetText | 重置按钮文字 | `VueNode` | `重置` |
+| confirmText | 确定按钮文字，同名插槽优先 | `VueNode` | `确定` |
+| resetText | 重置按钮文字，同名插槽优先 | `VueNode` | `重置` |
 | arrowIcon | 自定义箭头图标，优先于 `Dropdown` 的 `arrowIcon` | `VueNode` | - |
 | forceRender | 首次展开前预渲染面板 | `boolean` | `false` |
 | destroyOnHidden | 收起后销毁面板内容 | `boolean` | `false` |
 | rootClass | 面板层根节点类名 | `string` | - |
-| classes | 语义化结构类名 | `Record<'root' \| 'mask' \| 'panel' \| 'body' \| 'option' \| 'footer', string>` | - |
-| styles | 语义化结构样式 | `Record<'root' \| 'mask' \| 'panel' \| 'body' \| 'option' \| 'footer', CSSProperties>` | - |
+| classes | 语义化结构类名 | `Partial<Record<'root' \| 'mask' \| 'panel' \| 'body' \| 'option' \| 'footer', string>>` | - |
+| styles | 语义化结构样式 | `Partial<Record<'root' \| 'mask' \| 'panel' \| 'body' \| 'option' \| 'footer', CSSProperties>>` | - |
 
 ### DropdownItem 事件 {#item-events}
 
@@ -99,6 +100,7 @@ group:
 | change | 选中的选项变化时触发 | `(value: string \| number, option: DropdownOption) => void` |
 | confirm | 点击页脚的确定按钮时触发，随后面板收起 | `() => void` |
 | reset | 点击页脚的重置按钮时触发，面板不会收起 | `() => void` |
+| openChange | 面板开始展开 / 收起时触发 | `(open: boolean) => void` |
 | afterOpenChange | 展开 / 收起动画结束后触发 | `(open: boolean) => void` |
 
 ### DropdownItem 插槽 {#item-slots}
@@ -108,6 +110,8 @@ group:
 | default | 自定义面板内容，替代选项列表 | `{ close }` |
 | title | 菜单栏上的标题 | - |
 | arrowIcon | 自定义箭头图标 | - |
+| confirmText | 确定按钮内容，优先于 `confirmText` 属性 | - |
+| resetText | 重置按钮内容，优先于 `resetText` 属性 | - |
 
 ## 主题变量 {#design-token}
 
@@ -131,6 +135,11 @@ group:
 
 ## 与 PC 端的差异 {#diff}
 
-- **交互形态完全不同**：PC 端 `Dropdown` 是包裹触发元素的悬浮操作菜单（`menu`、`trigger`、`placement`……）；移动端 `Dropdown` 是一条筛选菜单栏，子项为 `DropdownItem`，面板从菜单栏下方滑出并带有遮罩。因此 PC 端的 `menu`、`trigger`、`placement`、`arrow`、`popupRender`、`Dropdown.Button` 等均不适用。
-- 展开状态使用 `activeKey`（而不是 `open`），因为同一时间只展开其中一项。
-- 移动端的操作菜单场景请使用 [ActionSheet](/components/action-sheet) 或 [Popover](/components/popover) 的 `actions`。
+- **交互形态完全不同**：PC 端 `Dropdown` 是包裹触发元素的悬浮操作菜单；移动端 `Dropdown` 是一条筛选菜单栏，子项为 `DropdownItem`，面板从菜单栏下方滑出并带有遮罩。移动端的操作菜单场景请使用 [ActionSheet](/components/action-sheet) 或 [Popover](/components/popover) 的 `actions`。
+- 因此 PC 端与悬浮菜单相关的 API 均不适用：`menu`、`menuClick` 及 Menu 插槽透传（由 `DropdownItem` 的 `options` / `value` / `change` 与默认插槽替代）、`trigger`、`placement`、`arrow`、`align`、`autoAdjustOverflow`、`popupRender`、`autoFocus`、`mouseEnterDelay`、`mouseLeaveDelay`、`openClassName`、`transitionName`、`prefixCls`。
+- 展开状态使用 `activeKey` / `defaultActiveKey` / `change`（而不是 `open` / `openChange`），因为同一时间只展开其中一项；单个面板的开合通过 `DropdownItem` 的 `openChange(open)`（没有 PC 的 `info.source` 参数）与 `afterOpenChange` 监听。
+- `disabled` 与 PC 同名：`Dropdown` 上禁用整条菜单栏，另外可在 `DropdownItem` 上单独设置。
+- `destroyOnHidden`、`forceRender` 位于 `DropdownItem` 上，因为每一项拥有自己的面板。
+- 挂载节点使用 `getContainer`（与 Popup 一致）而不是 `getPopupContainer`，面板没有可传入回调的触发节点。
+- `classes` / `styles` 的语义化节点与 PC 不同（`Dropdown`：`root` / `nav` / `item` / `title` / `arrow`；`DropdownItem`：`root` / `mask` / `panel` / `body` / `option` / `footer`），且只支持对象形式。
+- 移动端新增：`closeOnMaskClick`、`closeOnClickAway`、`arrowIcon`、`zIndex`、`close()` 方法，以及 `DropdownItem` 的 `highlight`、`closeOnSelect`、`showFooter`、`confirmText`、`resetText`、`confirm` / `reset` 事件。

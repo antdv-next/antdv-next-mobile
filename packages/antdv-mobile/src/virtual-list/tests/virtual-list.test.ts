@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { h, nextTick } from 'vue'
 import VirtualList from '..'
+import ConfigProvider from '../../config-provider'
 
 const data = Array.from({ length: 1000 }, (_, i) => ({ id: `k${i}`, text: `Item ${i}` }))
 const slots = { default: ({ item }: any) => h('span', { class: 'row' }, item.text) }
@@ -94,5 +95,28 @@ describe('VirtualList', () => {
     expect(wrapper.find('.am-virtual-list-item').classes()).toContain('i')
     expect(wrapper.find('.am-virtual-list-header').text()).toBe('H')
     expect(wrapper.find('.am-virtual-list-footer').text()).toBe('F')
+  })
+})
+
+describe('VirtualList in ConfigProvider', () => {
+  it('virtual: own prop > ConfigProvider > on', () => {
+    const props = { data: data.slice(0, 200), height: 200, itemHeight: 40, fixed: true }
+    const off = mount(ConfigProvider, {
+      props: { virtual: false },
+      slots: { default: () => h(VirtualList, props, slots) },
+    })
+    expect(off.findAll('.am-virtual-list-item')).toHaveLength(200)
+    expect(off.find('.am-virtual-list-holder').attributes('style')).toBeUndefined()
+    const on = mount(ConfigProvider, {
+      props: { virtual: false },
+      slots: { default: () => h(VirtualList, { ...props, virtual: true }, slots) },
+    })
+    expect(on.findAll('.am-virtual-list-item').length).toBeLessThan(30)
+    expect(on.find('.am-virtual-list-holder').attributes('style')).toContain('height: 8000px')
+    const inherit = mount(ConfigProvider, {
+      props: { virtual: true },
+      slots: { default: () => h(VirtualList, props, slots) },
+    })
+    expect(inherit.findAll('.am-virtual-list-item').length).toBeLessThan(30)
   })
 })

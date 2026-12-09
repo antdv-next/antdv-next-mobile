@@ -28,7 +28,7 @@ API 与 Antdv Next 的 `Watermark` 对齐：基于 Canvas 绘制，支持文字 
 
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| content | 水印文字内容，数组表示多行 | `string \| string[]` | - |
+| content | 水印文字内容，数组表示多行；传入 [WatermarkText](#watermarktext) 对象可为每行单独设置字体样式 | `string \| WatermarkText \| (string \| WatermarkText)[]` | - |
 | image | 图片源，建议使用 2 倍或 3 倍图，优先级高于 `content`（加载失败时回退到文字） | `string` | - |
 | width | 水印的宽度，默认为 `content` 自身的宽度 | `number` | `120`（图片） |
 | height | 水印的高度，默认为 `content` 自身的高度 | `number` | `64`（图片） |
@@ -36,20 +36,29 @@ API 与 Antdv Next 的 `Watermark` 对齐：基于 Canvas 绘制，支持文字 
 | zIndex | 水印层的 `z-index` | `number` | `9` |
 | gap | 水印之间的间距 `[水平, 垂直]` | `[number, number]` | `[100, 100]` |
 | offset | 水印距离容器左上角的偏移量，默认为 `gap / 2` | `[number, number]` | `[gap[0] / 2, gap[1] / 2]` |
-| font | 文字样式 | `WatermarkFont` | - |
+| font | 文字样式 | [WatermarkFont](#watermarkfont) | - |
 | fullPage | 是否覆盖整个视口（`position: fixed`） | `boolean` | `false` |
 | rootClass | 根节点类名 | `string` | - |
 
-### WatermarkFont
+### WatermarkFont {#watermarkfont}
 
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| color | 字体颜色，默认跟随主题（`--am-watermark-color`） | `string` | `var(--am-color-fill)` |
+| color | 字体颜色，默认跟随主题（`--am-watermark-color`） | `string \| CanvasGradient \| CanvasPattern` | `var(--am-color-fill)` |
 | fontSize | 字体大小 | `number \| string` | `16` |
-| fontWeight | 字体粗细 | `'normal' \| 'lighter' \| 'bold' \| 'bolder' \| number` | `'normal'` |
+| fontWeight | 字体粗细 | `'normal' \| 'lighter' \| 'bold' \| 'bolder' \| number` | `'normal'`（即 `400`） |
 | fontFamily | 字体类型 | `string` | `'sans-serif'` |
 | fontStyle | 字体样式 | `'none' \| 'normal' \| 'italic' \| 'oblique'` | `'normal'` |
 | textAlign | 文本对齐方向 | `'left' \| 'right' \| 'center' \| 'start' \| 'end'` | `'center'` |
+
+### WatermarkText {#watermarktext}
+
+用于为多行水印的每一行单独配置字体样式。
+
+| 属性 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| text | 该行文字内容 | `string` | - |
+| font | 该行字体样式，会与组件级 `font` 合并 | [WatermarkFont](#watermarkfont) | - |
 
 ### 事件 {#events}
 
@@ -67,6 +76,7 @@ API 与 Antdv Next 的 `Watermark` 对齐：基于 Canvas 绘制，支持文字 
 
 | 方法 | 说明 | 类型 |
 | --- | --- | --- |
+| nativeElement | 根节点 | `HTMLDivElement` |
 | render | 手动重绘水印，例如通过 `<html>` 上的类名切换暗色模式之后 | `() => void` |
 
 ## 主题变量 {#design-token}
@@ -78,6 +88,8 @@ API 与 Antdv Next 的 `Watermark` 对齐：基于 Canvas 绘制，支持文字 
 ## 与 PC 端的差异 {#diff}
 
 - 新增 `fullPage`，一个属性即可覆盖整个移动端页面。
-- 默认文字颜色来自 CSS 变量，经由 `ConfigProvider` 切换主题时自动重绘；使用其他方式切换主题时可调用 `render()`。
-- 不支持 `inherit`（PC 端用于把水印透传给 Modal / Drawer）：移动端弹层请使用 `fullPage` 水印覆盖。
-- `remove` 以事件形式提供（PC 端为 `onRemove` 属性）。
+- 不支持 `inherit`（PC 端用于把水印透传给 Modal / Drawer）：移动端弹层请使用 `fullPage` 水印覆盖，并把 `zIndex` 调到弹层之上（默认 `9` 位于弹层之下）。
+- 默认文字颜色来自 CSS 变量 `--am-watermark-color`（PC 端为主题 token），经由 `ConfigProvider` 切换主题时自动重绘；使用其他方式切换主题时可调用新增的 `render()` 方法。
+- `remove` 在水印节点被删除**或其 `style` / `class` / `hidden` 被篡改**时都会触发（PC 端仅在节点被移除时触发，篡改时静默重绘）。
+- 文字的水平位置跟随 `textAlign`（`left` 贴左、`right` 贴右），PC 端始终以水印中线为锚点。
+- 没有文字内容也没有图片时不渲染水印层（PC 端保留一个空白层）。

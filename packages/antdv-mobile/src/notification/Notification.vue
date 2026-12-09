@@ -255,6 +255,7 @@ defineExpose({
       :class="classes?.close"
       :style="styles?.close"
       :aria-label="locale.close"
+      v-bind="closeProps"
       :disabled="closeDisabled"
       @click.stop="close"
     >

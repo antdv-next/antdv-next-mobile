@@ -124,8 +124,8 @@ describe('ImagePreview', () => {
     expect(wrapper.emitted('close')).toBeUndefined()
   })
 
-  it('pinch zooms within minZoom / maxZoom and snaps back', async () => {
-    const wrapper = mount(ImagePreview, { props: { images, open: true, getContainer: false, maxZoom: 3 } })
+  it('pinch zooms within minScale / maxScale and snaps back', async () => {
+    const wrapper = mount(ImagePreview, { props: { images, open: true, getContainer: false, maxScale: 3 } })
     await nextTick()
     const item = wrapper.find('.am-image-preview-item')
     const image = item.find('.am-image-preview-image')
@@ -276,6 +276,97 @@ describe('ImagePreview', () => {
     expect(wrapper.find('.am-image-preview-status-text').text()).toBe('加载失败')
   })
 
+  async function pinchOut(wrapper: ReturnType<typeof mount>) {
+    const item = wrapper.find('.am-image-preview-item')
+    loadImage(item.find('img').element as HTMLImageElement)
+    fire(item.element, 'touchstart', [[140, 300], [160, 300]])
+    fire(item.element, 'touchmove', [[0, 300], [2000, 300]])
+    fire(item.element, 'touchend', [])
+    await nextTick()
+    return item.find('.am-image-preview-image').attributes('style')
+  }
+
+  async function pinchIn(wrapper: ReturnType<typeof mount>) {
+    const item = wrapper.find('.am-image-preview-item')
+    loadImage(item.find('img').element as HTMLImageElement)
+    fire(item.element, 'touchstart', [[0, 300], [300, 300]])
+    fire(item.element, 'touchmove', [[149, 300], [151, 300]])
+    await nextTick()
+    return item.find('.am-image-preview-image').attributes('style')
+  }
+
+  it('maxScale / minScale limit the pinch, defaults are 3 and 1/3', async () => {
+    const defaults = mount(ImagePreview, { props: { images, open: true, getContainer: false } })
+    await nextTick()
+    expect(await pinchOut(defaults)).toContain('scale(3)')
+    expect(await pinchIn(defaults)).toContain(`scale(${1 / 3})`)
+
+    const custom = mount(ImagePreview, { props: { images, open: true, getContainer: false, maxScale: 5, minScale: 0.5 } })
+    await nextTick()
+    expect(await pinchOut(custom)).toContain('scale(5)')
+    expect(await pinchIn(custom)).toContain('scale(0.5)')
+  })
+
+  it('maxZoom / minZoom still work as deprecated aliases, maxScale / minScale win', async () => {
+    const alias = mount(ImagePreview, { props: { images, open: true, getContainer: false, maxZoom: 4, minZoom: 0.8 } })
+    await nextTick()
+    expect(await pinchOut(alias)).toContain('scale(4)')
+    expect(await pinchIn(alias)).toContain('scale(0.8)')
+
+    const both = mount(ImagePreview, { props: { images, open: true, getContainer: false, maxZoom: 4, minZoom: 0.8, maxScale: 2, minScale: 0.6 } })
+    await nextTick()
+    expect(await pinchOut(both)).toContain('scale(2)')
+    expect(await pinchIn(both)).toContain('scale(0.6)')
+  })
+
+  it('binds crossorigin / referrerpolicy / srcset / sizes of an image on its img', async () => {
+    const wrapper = mount(ImagePreview, {
+      props: {
+        images: ['a.png', { src: 'b.png', crossorigin: 'anonymous' as const, referrerpolicy: 'no-referrer' as const, srcset: 'b@2x.png 2x', sizes: '100vw' }],
+        open: true,
+        getContainer: false,
+      },
+    })
+    await nextTick()
+    const [first, second] = wrapper.findAll('.am-image-preview-img')
+    expect(first.attributes('crossorigin')).toBeUndefined()
+    expect(first.attributes('srcset')).toBeUndefined()
+    expect(second.attributes('crossorigin')).toBe('anonymous')
+    expect(second.attributes('referrerpolicy')).toBe('no-referrer')
+    expect(second.attributes('srcset')).toBe('b@2x.png 2x')
+    expect(second.attributes('sizes')).toBe('100vw')
+  })
+
+  it('fallback replaces a failed image once, then shows the failure placeholder', async () => {
+    const wrapper = mount(ImagePreview, {
+      props: { images: [{ src: 'a.png', srcset: 'a@2x.png 2x', sizes: '100vw' }, 'b.png'], fallback: 'fallback.png', open: true, getContainer: false },
+    })
+    await nextTick()
+    const img = wrapper.find('img')
+    await img.trigger('error')
+    expect(img.attributes('src')).toBe('fallback.png')
+    // srcset would win over the fallback url
+    expect(img.attributes('srcset')).toBeUndefined()
+    expect(img.attributes('sizes')).toBeUndefined()
+    expect(wrapper.find('.am-image-preview-status-text').exists()).toBe(false)
+    expect(wrapper.findAll('img')[1].attributes('src')).toBe('b.png')
+
+    await img.trigger('error')
+    expect(wrapper.find('.am-image-preview-status-text').exists()).toBe(true)
+
+    // a new src starts over
+    await wrapper.setProps({ images: ['c.png', 'b.png'] })
+    expect(wrapper.find('img').attributes('src')).toBe('c.png')
+    expect(wrapper.find('.am-image-preview-status-text').exists()).toBe(false)
+  })
+
+  it('fallback equal to the failed src goes straight to the failure placeholder', async () => {
+    const wrapper = mount(ImagePreview, { props: { images: ['a.png'], fallback: 'a.png', open: true, getContainer: false } })
+    await nextTick()
+    await wrapper.find('img').trigger('error')
+    expect(wrapper.find('.am-image-preview-status-text').exists()).toBe(true)
+  })
+
   it('locks page scroll while open', async () => {
     const wrapper = mount(ImagePreview, { props: { images, open: true } })
     await nextTick()
@@ -303,6 +394,33 @@ describe('ImagePreview', () => {
     handler.close()
     await nextTick()
     expect(qa('.am-image-preview-index').filter(el => !el.closest('.am-fade-leave-active'))).toHaveLength(0)
+  })
+
+  it('ImagePreview.show accepts fallback, maxScale and the deprecated maxZoom', async () => {
+    ImagePreview.show({ images: ['a.png'], fallback: 'fallback.png', maxScale: 4, doubleTapZoom: 10 })
+    await nextTick()
+    const item = q('.am-image-preview-item')!
+    const img = q<HTMLImageElement>('.am-image-preview-img')!
+    img.dispatchEvent(new Event('error'))
+    await nextTick()
+    expect(img.getAttribute('src')).toBe('fallback.png')
+    loadImage(img)
+    await tap(item, 150, 300)
+    await tap(item, 150, 300)
+    expect(q('.am-image-preview-image')!.getAttribute('style')).toContain('scale(4)')
+    ImagePreview.clear()
+    await nextTick()
+    vi.advanceTimersByTime(1000)
+    await nextTick()
+
+    ImagePreview.show({ images: ['a.png'], maxZoom: 2.5, doubleTapZoom: 10 })
+    await nextTick()
+    const items = qa('.am-image-preview-item')
+    const legacy = items[items.length - 1]
+    loadImage(legacy.querySelector('img')!)
+    await tap(legacy, 150, 300)
+    await tap(legacy, 150, 300)
+    expect(legacy.querySelector('.am-image-preview-image')!.getAttribute('style')).toContain('scale(2.5)')
   })
 
   it('carries the theme of ConfigProvider when teleported', () => {

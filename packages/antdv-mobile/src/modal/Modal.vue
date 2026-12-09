@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { ButtonColorType } from '../button/interface'
-import type { ModalAction, ModalEmits, ModalProps, ModalSlots } from './interface'
+import type { ModalAction, ModalClosableConfig, ModalEmits, ModalProps, ModalSlots } from './interface'
 import { CloseOutlined } from '@antdv-next/icons'
 import { computed, reactive } from 'vue'
+import { Spinner } from '../_base'
 import { cls, isPromise, isRenderable } from '../_util'
 import RenderNode from '../_util/RenderNode'
 import Button from '../button/Button.vue'
@@ -26,13 +27,14 @@ const props = withDefaults(defineProps<ModalProps>(), {
   okCancel: true,
   closable: false,
   mask: true,
-  maskClosable: true,
+  maskClosable: undefined,
   centered: true,
   keyboard: true,
   destroyOnHidden: false,
   forceRender: false,
   getContainer: undefined,
   scrollLock: true,
+  loading: false,
   closeOnAction: false,
 })
 const emit = defineEmits<ModalEmits>()
@@ -42,12 +44,30 @@ const locale = useLocale('Modal')
 const commonLocale = useLocale('common')
 
 const hasTitle = computed(() => !!slots.title || isRenderable(props.title))
-const hasBody = computed(() => !!slots.default || isRenderable(props.content))
+const hasBody = computed(() => props.loading || !!slots.default || isRenderable(props.content))
 const hasHeader = computed(() => !!slots.header || !!props.image)
-const showClose = computed(() => props.closable && props.closeIcon !== null && props.closeIcon !== false)
+
+/** `closable: true` is `{}`; `null` when there is no close button */
+const closableConfig = computed<ModalClosableConfig | null>(() => {
+  if (!props.closable)
+    return null
+  return typeof props.closable === 'object' ? props.closable : {}
+})
+const mergedCloseIcon = computed(() => closableConfig.value?.closeIcon ?? props.closeIcon)
+const showClose = computed(() => !!closableConfig.value && mergedCloseIcon.value !== null && mergedCloseIcon.value !== false)
+
+// same precedence as the PC `useMergedMask`: mask.closable > maskClosable > true
+const maskConfig = computed(() => (props.mask !== null && typeof props.mask === 'object' ? props.mask : undefined))
+const mergedMask = computed(() => (maskConfig.value ? maskConfig.value.enabled !== false : !!props.mask))
+const mergedMaskClosable = computed(() => maskConfig.value?.closable ?? props.maskClosable ?? true)
+const maskClass = computed(() => cls({ 'am-modal-mask-blur': !!maskConfig.value?.blur }, props.classes?.mask))
+
 const hasActions = computed(() => Array.isArray(props.actions) && props.actions.length > 0)
 /** `footer: null | false` removes the footer; `undefined` renders the default buttons */
 const footerMode = computed<'none' | 'custom' | 'actions' | 'default'>(() => {
+  // same as PC: no footer while the content is loading
+  if (props.loading)
+    return 'none'
   if (slots.footer)
     return 'custom'
   if (props.footer === null || props.footer === false)
@@ -65,12 +85,22 @@ const okColor = computed<ButtonColorType>(() => {
 })
 
 function handleCancel(event?: Event) {
+  // same as PC: the dialog can not be dismissed while the ok request is in flight
+  if (props.confirmLoading)
+    return
   emit('cancel', event)
   emit('update:open', false)
+  closableConfig.value?.onClose?.()
+}
+
+function handleClose(event: MouseEvent) {
+  if (!closableConfig.value?.disabled)
+    handleCancel(event)
 }
 
 function handleOk(event: MouseEvent) {
   emit('ok', event)
+  closableConfig.value?.onClose?.()
 }
 
 // ---------- actions ----------
@@ -111,8 +141,10 @@ function getActionColor(action: ModalAction): ButtonColorType {
 
 function onAfterOpenChange(open: boolean) {
   emit('afterOpenChange', open)
-  if (!open)
+  if (!open) {
     emit('afterClose')
+    closableConfig.value?.afterClose?.()
+  }
 }
 </script>
 
@@ -121,8 +153,8 @@ function onAfterOpenChange(open: boolean) {
     v-bind="$attrs"
     :open="open"
     placement="center"
-    :mask="mask"
-    :mask-closable="maskClosable"
+    :mask="mergedMask"
+    :mask-closable="mergedMaskClosable"
     :keyboard="keyboard"
     :lock-scroll="scrollLock"
     :destroy-on-hidden="destroyOnHidden"
@@ -131,7 +163,7 @@ function onAfterOpenChange(open: boolean) {
     :z-index="zIndex"
     :width="width"
     :root-class="cls('am-modal-root', rootClass)"
-    :classes="{ root: classes?.root, mask: classes?.mask, body: cls('am-modal', classes?.container) }"
+    :classes="{ root: classes?.root, mask: maskClass, body: cls('am-modal', classes?.container) }"
     :styles="{ root: { ...rootStyle, ...styles?.root }, mask: styles?.mask, body: styles?.container }"
     @close="handleCancel"
     @after-open-change="onAfterOpenChange"
@@ -140,13 +172,14 @@ function onAfterOpenChange(open: boolean) {
       v-if="showClose"
       type="button"
       class="am-modal-close"
-      :class="classes?.close"
+      :class="[classes?.close, { 'am-modal-close-disabled': closableConfig?.disabled }]"
       :style="styles?.close"
       :aria-label="commonLocale.close"
-      @click="handleCancel"
+      :disabled="closableConfig?.disabled || undefined"
+      @click="handleClose"
     >
       <slot name="closeIcon">
-        <RenderNode v-if="isRenderable(closeIcon)" :node="closeIcon" />
+        <RenderNode v-if="isRenderable(mergedCloseIcon)" :node="mergedCloseIcon" />
         <CloseOutlined v-else />
       </slot>
     </button>
@@ -162,7 +195,10 @@ function onAfterOpenChange(open: boolean) {
         </slot>
       </div>
       <div v-if="hasBody" class="am-modal-body" :class="classes?.body" :style="styles?.body">
-        <slot>
+        <div v-if="loading" class="am-modal-loading" role="status" :aria-label="commonLocale.loading">
+          <Spinner />
+        </div>
+        <slot v-else>
           <RenderNode :node="content" />
         </slot>
       </div>

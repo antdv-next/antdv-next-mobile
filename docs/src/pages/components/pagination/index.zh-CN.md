@@ -33,18 +33,21 @@ API 与 Antdv Next 的 `Pagination` 对齐（`current`、`total`、`pageSize`、
 | defaultCurrent | 默认的当前页码 | `number` | `1` |
 | total | 数据总数 | `number` | `0` |
 | pageSize | 每页条数 | `number` | `10` |
-| simple | 简洁模式：上一页 / 下一页按钮，中间显示 `当前页 / 总页数` | `boolean` | `false` |
-| disabled | 禁用分页 | `boolean` | `false` |
+| simple | 简洁模式：上一页 / 下一页按钮，中间显示 `当前页 / 总页数`。为兼容 PC 可传 `{ readOnly }`，移动端始终只读 | `boolean \| { readOnly?: boolean }` | `false` |
+| disabled | 禁用分页，未设置时继承 `ConfigProvider` 的 `disabled` | `boolean` | - |
 | size | 尺寸 | `'small' \| 'middle' \| 'large'` | `'middle'` |
+| align | 对齐方式，未设置时居中；`simple` 模式下按钮始终两端分布，只影响总数文案 | `'start' \| 'center' \| 'end'` | - |
 | showLessItems | 显示较少的页码（当前页两侧不显示相邻页） | `boolean` | `false` |
 | hideOnSinglePage | 只有一页时是否隐藏分页器 | `boolean` | `false` |
 | showTotal | 用于显示数据总量和当前数据范围 | `(total: number, range: [number, number]) => VueNode` | - |
 | itemRender | 自定义页码、上一页、下一页的内容 | `(page: number, type: 'page' \| 'prev' \| 'next' \| 'jump-prev' \| 'jump-next', element: VueNode) => VueNode` | - |
 | prevIcon | 自定义上一页图标 | `VueNode` | - |
 | nextIcon | 自定义下一页图标 | `VueNode` | - |
+| jumpPrevIcon | 自定义向前跳页（省略号）图标 | `VueNode` | - |
+| jumpNextIcon | 自定义向后跳页（省略号）图标 | `VueNode` | - |
 | rootClass | 根节点类名 | `string` | - |
-| classes | 语义化结构类名 | `Record<'root' \| 'item', string>` | - |
-| styles | 语义化结构样式 | `Record<'root' \| 'item', CSSProperties>` | - |
+| classes | 语义化结构类名 | `PaginationSemanticClassNames`（`{ root?: string, item?: string }`） | - |
+| styles | 语义化结构样式 | `PaginationSemanticStyles`（`{ root?: CSSProperties, item?: CSSProperties }`） | - |
 
 ### 事件 {#events}
 
@@ -59,8 +62,10 @@ API 与 Antdv Next 的 `Pagination` 对齐（`current`、`total`、`pageSize`、
 | --- | --- | --- |
 | itemRender | 自定义页码内容，优先于 `itemRender` 属性 | `{ page: number, type: 'page' \| 'prev' \| 'next' \| 'jump-prev' \| 'jump-next', element: VueNode }` |
 | showTotal | 自定义总数展示，优先于 `showTotal` 属性 | `{ total: number, range: [number, number] }` |
-| prevIcon | 自定义上一页图标 | - |
-| nextIcon | 自定义下一页图标 | - |
+| prevIcon | 自定义上一页图标，优先于 `prevIcon` 属性 | - |
+| nextIcon | 自定义下一页图标，优先于 `nextIcon` 属性 | - |
+| jumpPrevIcon | 自定义向前跳页图标，优先于 `jumpPrevIcon` 属性 | - |
+| jumpNextIcon | 自定义向后跳页图标，优先于 `jumpNextIcon` 属性 | - |
 
 ## 主题变量 {#design-token}
 
@@ -81,7 +86,10 @@ API 与 Antdv Next 的 `Pagination` 对齐（`current`、`total`、`pageSize`、
 
 ## 与 PC 端的差异 {#diff}
 
-- 页码最多同时显示 7 项（含省略号），省略号点击后向前 / 向后跳 5 页（`showLessItems` 时为 3 页）。
-- `simple` 模式为「上一页 / 当前页 / 总页数 / 下一页」的按钮布局，文案来自 `locale.Pagination`，不提供输入框跳页。
-- 不支持 `showSizeChanger`、`pageSizeOptions`、`showQuickJumper`、`showTitle`、`responsive`、`align`、`components`，以及 `showSizeChange`、`update:pageSize` 事件。
-- 不支持 `jumpPrevIcon` / `jumpNextIcon`、`defaultPageSize`；当前页使用实底样式，没有 hover 态。
+- 页码最多同时显示 7 项（含省略号），省略号点击后向前 / 向后跳 5 页（`showLessItems` 时为 3 页）；省略号没有 hover 时切换为双箭头的效果，当前页使用实底样式。
+- 未设置 `align` 时页码居中（PC 为起始对齐）。
+- `simple` 模式为「上一页 / 当前页 / 总页数 / 下一页」的按钮布局，始终只读：`{ readOnly }` 可以传入但不生效，不提供输入框跳页。
+- 不提供每页条数切换（窄屏没有位置，移动端列表通常固定条数或加载更多）：不支持 `showSizeChanger`、`pageSizeOptions`、`totalBoundaryShowSizeChanger`、`components`、`selectComponentClass`、`defaultPageSize`（直接使用 `pageSize`），以及 `showSizeChange`、`update:pageSize` 事件；`change` 没有第三个参数 `info`。
+- 不支持 `showQuickJumper`、`showTitle`（原生 title 提示依赖 hover）、`responsive`（始终是窄屏布局）。
+- 不支持 `locale` 属性，文案来自 `ConfigProvider` 语言包的 `Pagination.prev` / `Pagination.next`，也可用 `prevIcon` / `nextIcon` 单独替换。
+- `classes` / `styles` 仅支持对象形式，不支持函数形式；`size` 使用 `'small' | 'middle' | 'large'`（PC 为 `medium`）。

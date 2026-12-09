@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import { h, nextTick } from 'vue'
+import { h, nextTick, ref } from 'vue'
 import Avatar, { AvatarGroup } from '..'
 import ConfigProvider from '../../config-provider'
 
@@ -92,6 +92,15 @@ describe('Avatar', () => {
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 
+  it('retries the image when srcSet changes and exposes nativeElement', async () => {
+    const wrapper = mount(Avatar, { props: { src: 'a.png', srcSet: 'broken@2x.png 2x' }, slots: { default: 'U' } })
+    await wrapper.find('img').trigger('error')
+    expect(wrapper.find('img').exists()).toBe(false)
+    await wrapper.setProps({ srcSet: 'ok@2x.png 2x' })
+    expect(wrapper.find('img').attributes('srcset')).toBe('ok@2x.png 2x')
+    expect((wrapper.vm as any).nativeElement).toBe(wrapper.element)
+  })
+
   it('follows ConfigProvider componentSize', () => {
     const wrapper = mount(ConfigProvider, {
       props: { componentSize: 'large' },
@@ -144,5 +153,96 @@ describe('AvatarGroup', () => {
     expect(wrapper.find('.am-avatar-group-overflow').text()).toBe('more 2')
     expect(wrapper.classes()).toEqual(expect.arrayContaining(['custom', 'root-cls']))
     expect(wrapper.attributes('data-id')).toBe('x')
+  })
+
+  it('shows every avatar when max.count is 0', () => {
+    const wrapper = mount(AvatarGroup, { props: { max: { count: 0 } }, slots: { default: avatars(3) } })
+    expect(wrapper.findAll('.am-avatar')).toHaveLength(3)
+    expect(wrapper.find('.am-avatar-group-overflow').exists()).toBe(false)
+  })
+
+  it('exposes nativeElement, supports classes and styles', () => {
+    const wrapper = mount(AvatarGroup, {
+      props: { classes: { root: 'r' }, styles: { root: { color: 'red' } } },
+      attrs: { style: 'margin: 1px' },
+      slots: { default: avatars(2) },
+    })
+    expect((wrapper.vm as any).nativeElement).toBe(wrapper.element)
+    expect(wrapper.classes()).toContain('r')
+    expect(wrapper.attributes('style')).toContain('color: red')
+    expect(wrapper.attributes('style')).toContain('margin: 1px')
+  })
+
+  it('opens a popover with the folded avatars when +N is tapped', async () => {
+    const wrapper = mount(AvatarGroup, {
+      props: { size: 'small', shape: 'square', max: { count: 1, popover: { rootClass: 'custom-pop' } } },
+      slots: { default: avatars(3) },
+      attachTo: document.body,
+    })
+    expect(document.querySelector('.am-avatar-group-popover')).toBeNull()
+    await wrapper.find('.am-avatar-group-overflow').trigger('click')
+    await nextTick()
+    const popup = document.querySelector('.am-avatar-group-popover')!
+    expect(popup.classList.contains('custom-pop')).toBe(true)
+    const folded = popup.querySelectorAll('.am-avatar-group-popover-content .am-avatar')
+    expect(folded).toHaveLength(2)
+    expect(folded[0].textContent).toBe('U1')
+    // the group context still reaches the teleported avatars
+    expect(folded[0].classList.contains('am-avatar-sm')).toBe(true)
+    expect(folded[0].classList.contains('am-avatar-square')).toBe(true)
+  })
+
+  it('keeps the overflow slot and max.style on the popover trigger, and destroys the popup when hidden', async () => {
+    const wrapper = mount(AvatarGroup, {
+      props: { max: { count: 1, style: { color: 'red' }, popover: { destroyOnHidden: undefined } } },
+      slots: { default: avatars(3), overflow: ({ count }: { count: number }) => `${count} more` },
+      attachTo: document.body,
+    })
+    const overflow = wrapper.find('.am-popover-trigger > .am-avatar-group-overflow')
+    expect(overflow.text()).toBe('2 more')
+    expect(overflow.attributes('style')).toContain('color: red')
+    // only the shown avatar and the trigger are children of the group
+    expect(wrapper.element.children).toHaveLength(2)
+    await overflow.trigger('click')
+    await nextTick()
+    expect(document.querySelectorAll('.am-avatar-group-popover .am-avatar')).toHaveLength(2)
+    await overflow.trigger('click')
+    await nextTick()
+    await new Promise(resolve => setTimeout(resolve, 80))
+    expect(document.querySelector('.am-avatar-group-popover')).toBeNull()
+  })
+
+  it('the folded avatars follow the slot content while the popover is open', async () => {
+    const count = ref(3)
+    const wrapper = mount(() => h(AvatarGroup, { max: { count: 1 } }, () => avatars(count.value)()), { attachTo: document.body })
+    await wrapper.find('.am-avatar-group-overflow').trigger('click')
+    await nextTick()
+    expect(document.querySelectorAll('.am-avatar-group-popover .am-avatar')).toHaveLength(2)
+    count.value = 5
+    await nextTick()
+    expect(wrapper.find('.am-avatar-group-overflow').text()).toBe('+4')
+    expect(document.querySelectorAll('.am-avatar-group-popover .am-avatar')).toHaveLength(4)
+  })
+
+  it('max.popover: manual trigger keeps it closed, content replaces the avatars', async () => {
+    const manual = mount(AvatarGroup, {
+      props: { max: { count: 1, popover: { trigger: 'manual' } } },
+      slots: { default: avatars(3) },
+      attachTo: document.body,
+    })
+    await manual.find('.am-avatar-group-overflow').trigger('click')
+    await nextTick()
+    expect(document.querySelector('.am-avatar-group-popover')).toBeNull()
+
+    const custom = mount(AvatarGroup, {
+      props: { max: { count: 1, popover: { content: 'two more', placement: 'bottom' } } },
+      slots: { default: avatars(3) },
+      attachTo: document.body,
+    })
+    await custom.find('.am-avatar-group-overflow').trigger('click')
+    await nextTick()
+    const popup = document.querySelector('.am-avatar-group-popover')!
+    expect(popup.querySelector('.am-popover-content')!.textContent).toBe('two more')
+    expect(popup.querySelector('.am-avatar')).toBeNull()
   })
 })

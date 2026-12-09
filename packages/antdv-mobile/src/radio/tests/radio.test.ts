@@ -248,6 +248,36 @@ describe('RadioGroup', () => {
     expect(block.find('.am-radio').classes()).toContain('am-radio-block')
   })
 
+  it('orientation takes precedence over vertical (PC parity)', () => {
+    const a = mount(RadioGroup, { props: { options: ['a'], vertical: false, orientation: 'vertical' } })
+    expect(a.classes()).toContain('am-radio-group-vertical')
+    expect(a.attributes('aria-orientation')).toBe('vertical')
+    const b = mount(RadioGroup, { props: { options: ['a'], vertical: true, orientation: 'horizontal' } })
+    expect(b.classes()).not.toContain('am-radio-group-vertical')
+    const c = mount(RadioGroup, { props: { options: ['a'], vertical: true } })
+    expect(c.classes()).toContain('am-radio-group-vertical')
+  })
+
+  it('calls option.onChange before the group change event', async () => {
+    const calls: string[] = []
+    const onA = vi.fn(() => calls.push('option-a'))
+    const onB = vi.fn(() => calls.push('option-b'))
+    const wrapper = mount(RadioGroup, {
+      props: {
+        options: [
+          { label: 'A', value: 'a', onChange: onA },
+          { label: 'B', value: 'b', onChange: onB },
+        ],
+      },
+      attrs: { onChange: () => calls.push('group') },
+    })
+    await wrapper.findAll('input')[1].trigger('change')
+    expect(calls).toEqual(['option-b', 'group'])
+    expect(onA).not.toHaveBeenCalled()
+    expect((onB.mock.calls[0] as any[])[0].target.value).toBe('b')
+    expect((onB.mock.calls[0] as any[])[0].target.checked).toBe(true)
+  })
+
   it('disables every item, an item can opt out', async () => {
     const wrapper = mount(RadioGroup, {
       props: { disabled: true },

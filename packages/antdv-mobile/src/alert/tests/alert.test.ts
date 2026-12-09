@@ -11,7 +11,7 @@ describe('Alert', () => {
   it('renders title with default classes', () => {
     const wrapper = mount(Alert, { props: { title: 'Hello' } })
     const root = wrapper.find('.am-alert')
-    expect(root.classes()).toEqual(expect.arrayContaining(['am-alert-info', 'am-alert-filled', 'am-alert-no-icon']))
+    expect(root.classes()).toEqual(expect.arrayContaining(['am-alert-info', 'am-alert-outlined', 'am-alert-no-icon']))
     expect(root.attributes('role')).toBe('alert')
     expect(wrapper.find('.am-alert-title').text()).toBe('Hello')
     expect(wrapper.find('.am-alert-icon').exists()).toBe(false)
@@ -31,8 +31,9 @@ describe('Alert', () => {
   })
 
   it('renders description and variant', () => {
-    const wrapper = mount(Alert, { props: { title: 't', description: 'desc', variant: 'outlined' } })
-    expect(wrapper.find('.am-alert').classes()).toEqual(expect.arrayContaining(['am-alert-with-description', 'am-alert-outlined']))
+    const wrapper = mount(Alert, { props: { title: 't', description: 'desc', variant: 'filled' } })
+    expect(wrapper.find('.am-alert').classes()).toEqual(expect.arrayContaining(['am-alert-with-description', 'am-alert-filled']))
+    expect(wrapper.find('.am-alert').classes()).not.toContain('am-alert-outlined')
     expect(wrapper.find('.am-alert-description').text()).toBe('desc')
   })
 
@@ -128,8 +129,79 @@ describe('Alert', () => {
     expect(onClose).not.toHaveBeenCalled()
     expect(wrapper.find('.am-alert').exists()).toBe(true)
 
+    // a bare `closable` attribute is still cast to `true`
+    const bare = mount({ components: { Alert }, template: '<Alert closable />' })
+    expect(bare.find('.am-alert-close').exists()).toBe(true)
+
     const forced = mount(Alert, { props: { closable: false, closeIcon: 'x' } })
     expect(forced.find('.am-alert-close').exists()).toBe(false)
+  })
+
+  it('closable.closeIcon wins over the closeIcon prop, the slot wins over both', () => {
+    const props = {
+      closable: { closeIcon: () => h('i', { class: 'cfg-close' }) },
+      closeIcon: () => h('i', { class: 'prop-close' }),
+    }
+    const wrapper = mount(Alert, { props })
+    expect(wrapper.find('.am-alert-close .cfg-close').exists()).toBe(true)
+    expect(wrapper.find('.prop-close').exists()).toBe(false)
+
+    const slotted = mount(Alert, { props, slots: { closeIcon: () => h('i', { class: 'slot-close' }) } })
+    expect(slotted.find('.am-alert-close .slot-close').exists()).toBe(true)
+    expect(slotted.find('.cfg-close').exists()).toBe(false)
+
+    // an empty config icon falls back to the prop
+    const fallback = mount(Alert, { props: { closable: { disabled: false }, closeIcon: props.closeIcon } })
+    expect(fallback.find('.am-alert-close .prop-close').exists()).toBe(true)
+  })
+
+  it('forwards aria-* and data-* of the closable config to the close button', () => {
+    const wrapper = mount(Alert, {
+      props: {
+        closable: { 'aria-describedby': 'desc', 'aria-controls': 'panel', 'data-testid': 'close', 'disabled': false },
+      },
+    })
+    const close = wrapper.find('.am-alert-close')
+    expect(close.attributes('aria-describedby')).toBe('desc')
+    expect(close.attributes('aria-controls')).toBe('panel')
+    expect(close.attributes('data-testid')).toBe('close')
+    // not an attribute of the button
+    expect(close.attributes('closeicon')).toBeUndefined()
+    // the locale label stays as the fallback
+    expect(close.attributes('aria-label')).toBeTruthy()
+    expect(close.classes()).toContain('am-alert-close')
+    expect(close.attributes('type')).toBe('button')
+  })
+
+  it('closable.onClose / closable.afterClose replace the events', async () => {
+    const onClose = vi.fn()
+    const afterClose = vi.fn()
+    const stubbed = { global: { stubs: { transition: true } } }
+    const wrapper = mount(Alert, { props: { title: 't', closable: { onClose, afterClose } }, ...stubbed })
+    await wrapper.find('.am-alert-close').trigger('click')
+    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(onClose.mock.calls[0]![0]).toBeInstanceOf(MouseEvent)
+    expect(wrapper.find('.am-alert').exists()).toBe(false)
+    expect(afterClose).not.toHaveBeenCalled()
+    wrapper.findComponent({ name: 'Transition' }).vm.$emit('after-leave')
+    expect(afterClose).toHaveBeenCalledTimes(1)
+    expect(wrapper.emitted('close')).toBeUndefined()
+    expect(wrapper.emitted('afterClose')).toBeUndefined()
+
+    // only the given callback replaces its event
+    const partial = mount(Alert, { props: { title: 't', closable: { afterClose } }, ...stubbed })
+    await partial.find('.am-alert-close').trigger('click')
+    partial.findComponent({ name: 'Transition' }).vm.$emit('after-leave')
+    expect(partial.emitted('close')).toHaveLength(1)
+    expect(partial.emitted('afterClose')).toBeUndefined()
+    expect(afterClose).toHaveBeenCalledTimes(2)
+  })
+
+  it('exposes nativeElement', async () => {
+    const wrapper = mount(Alert, { props: { title: 't', closable: true }, ...noTransition })
+    expect((wrapper.vm as any).nativeElement).toBe(wrapper.find('.am-alert').element)
+    await wrapper.find('.am-alert-close').trigger('click')
+    expect((wrapper.vm as any).nativeElement).toBeFalsy()
   })
 
   it('uses locale for the close label', () => {

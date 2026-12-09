@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { VNode } from 'vue'
-import type { CarouselDotPlacement, CarouselEmits, CarouselProps, CarouselSlots } from './interface'
+import type { CarouselDotPlacement, CarouselEmits, CarouselProps, CarouselSlots, CarouselSwipeDirection } from './interface'
 import { Comment, computed, createTextVNode, Fragment, onActivated, onBeforeUnmount, onDeactivated, onMounted, onUpdated, reactive, ref, Text, watch } from 'vue'
 import { clamp, doubleRaf, inBrowser, preventDefault } from '../_util'
 import { useEventListener, useTouch } from '../_util/hooks'
@@ -20,7 +20,9 @@ const props = withDefaults(defineProps<CarouselProps>(), {
   initialSlide: 0,
   vertical: undefined,
   draggable: true,
+  swipe: true,
   allowTouchMove: true,
+  rtl: undefined,
   effect: 'scrollx',
   slideSize: 100,
   trackOffset: 0,
@@ -63,9 +65,9 @@ const placement = computed<CarouselDotPlacement>(() => {
 })
 const isVertical = computed(() => props.vertical ?? (placement.value === 'start' || placement.value === 'end'))
 const isFade = computed(() => props.effect === 'fade')
-const isRtl = computed(() => config.direction.value === 'rtl' && !isVertical.value)
+const isRtl = computed(() => (props.rtl ?? config.direction.value === 'rtl') && !isVertical.value)
 const loop = computed(() => props.infinite && count.value > 1)
-const touchable = computed(() => props.draggable && props.allowTouchMove && count.value > 1)
+const touchable = computed(() => props.draggable && props.swipe && props.allowTouchMove && count.value > 1)
 /** offset of the track when the last slide touches the end of the carousel */
 const minOffset = computed(() => 100 - count.value * props.slideSize)
 const maxIndex = computed(() => {
@@ -292,13 +294,33 @@ watch(
   () => [props.slideSize, props.trackOffset, props.infinite, props.stuckAtBoundary, props.effect, isVertical.value],
   () => reset(),
 )
+// same as PC: a changed `initialSlide` (e.g. restored from async data) moves the carousel there.
+// `post`: when the slides arrive in the same update the new count has to be known first.
+watch(
+  () => props.initialSlide,
+  (value = 0) => {
+    if (renderedCount !== count.value)
+      reset(value)
+    else
+      goTo(value)
+  },
+  { flush: 'post' },
+)
 
 // ---------- touch ----------
 let touchStartTime = 0
 let dragging = false
+/** `edge` is emitted once per gesture */
+let edgeDragged = false
 
 const delta = computed(() => (isVertical.value ? touch.deltaY.value : touch.deltaX.value * (isRtl.value ? -1 : 1)))
 const isCorrectDirection = () => (isVertical.value ? touch.isVertical() : touch.isHorizontal())
+/** physical direction of the finger (not mirrored in rtl), same as slick */
+function getSwipeDirection(): CarouselSwipeDirection {
+  if (isVertical.value)
+    return touch.deltaY.value < 0 ? 'up' : 'down'
+  return touch.deltaX.value < 0 ? 'left' : 'right'
+}
 
 function onTouchStart(event: TouchEvent) {
   if (!touchable.value)
@@ -307,6 +329,7 @@ function onTouchStart(event: TouchEvent) {
   touchStartTime = Date.now()
   touching = true
   dragging = true
+  edgeDragged = false
   stopAutoplay()
   resize()
   if (!isFade.value) {
@@ -322,8 +345,13 @@ function onTouchMove(event: TouchEvent) {
   if (!isCorrectDirection())
     return
   const atEdge = !loop.value && ((current.value === 0 && delta.value > 0) || (current.value >= maxIndex.value && delta.value < 0))
-  if (!atEdge)
+  if (!atEdge) {
     preventDefault(event, props.stopPropagation)
+  }
+  else if (!edgeDragged) {
+    edgeDragged = true
+    emit('edge', getSwipeDirection())
+  }
   if (!isFade.value && state.rootSize) {
     const max = loop.value ? props.slideSize : Number.POSITIVE_INFINITY
     move(0, clamp(delta.value / state.rootSize * 100, -max, max))
@@ -341,6 +369,7 @@ function onTouchEnd() {
   const velocity = distance / duration
   const shouldSwipe = Math.abs(velocity) > 0.25 || (size > 0 && Math.abs(distance) > size / 2)
   if (shouldSwipe && isCorrectDirection() && distance) {
+    emit('swipe', getSwipeDirection())
     let pace = distance > 0 ? -1 : 1
     if (!loop.value && !isFade.value && size > 0)
       pace = -Math[distance > 0 ? 'ceil' : 'floor'](distance / size)
@@ -396,7 +425,7 @@ const classNames = computed(() => [
 
 const indicatorInfo = computed(() => ({ current: current.value, total: count.value }))
 
-defineExpose({ goTo, next, prev, resize })
+defineExpose({ goTo, next, prev, resize, nativeElement: rootRef })
 </script>
 
 <template>

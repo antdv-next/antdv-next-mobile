@@ -25,15 +25,20 @@ const props = withDefaults(defineProps<ImagePreviewProps>(), {
   closeIcon: undefined,
   closeOnClick: true,
   swipeToClose: true,
-  maxZoom: 3,
-  minZoom: 1 / 3,
   doubleTapZoom: true,
   getContainer: undefined,
 })
 const emit = defineEmits<ImagePreviewEmits>()
 defineSlots<ImagePreviewSlots>()
 
+const DEFAULT_MAX_SCALE = 3
+const DEFAULT_MIN_SCALE = 1 / 3
+
 const commonLocale = useLocale('common')
+
+// `maxZoom` / `minZoom` are the deprecated names of `maxScale` / `minScale`
+const mergedMaxScale = computed(() => props.maxScale ?? props.maxZoom ?? DEFAULT_MAX_SCALE)
+const mergedMinScale = computed(() => props.minScale ?? props.minZoom ?? DEFAULT_MIN_SCALE)
 
 const rootRef = ref<HTMLElement>()
 const carouselRef = ref<InstanceType<typeof Carousel>>()
@@ -162,10 +167,15 @@ defineExpose({
             :key="index"
             :src="image.src"
             :alt="image.alt"
+            :crossorigin="image.crossorigin"
+            :referrerpolicy="image.referrerpolicy"
+            :srcset="image.srcset"
+            :sizes="image.sizes"
+            :fallback="fallback"
             :index="index"
             :active="index === safeCurrent"
-            :max-zoom="maxZoom"
-            :min-zoom="minZoom"
+            :max-scale="mergedMaxScale"
+            :min-scale="mergedMinScale"
             :double-tap-zoom="doubleTapZoom"
             :swipe-to-close="swipeToClose"
             :root-width="rootSize.width"

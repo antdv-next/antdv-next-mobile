@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import type { FloatButtonEmits, FloatButtonProps, FloatButtonSlots } from './interface'
+import type { FloatButtonElement, FloatButtonEmits, FloatButtonProps, FloatButtonSlots } from './interface'
 import { FileTextOutlined } from '@antdv-next/icons'
 import { computed, inject, ref } from 'vue'
 import { BaseBadge } from '../_base'
 import { isRenderable } from '../_util'
 import { useDraggable } from '../_util/hooks'
 import RenderNode from '../_util/RenderNode'
+import { useDisabled } from '../config-provider/context'
 import { floatButtonGroupContextKey } from './context'
 import '../style'
 import './style/index.css'
@@ -18,6 +19,7 @@ const props = withDefaults(defineProps<FloatButtonProps>(), {
   description: undefined,
   type: 'default',
   htmlType: 'button',
+  disabled: undefined,
   draggable: false,
   axis: 'xy',
   gap: 16,
@@ -27,12 +29,18 @@ const slots = defineSlots<FloatButtonSlots>()
 
 const group = inject(floatButtonGroupContextKey, null)
 const rootRef = ref<HTMLElement>()
+const mergedDisabled = useDisabled(() => props.disabled)
+const isLink = computed(() => props.href !== undefined)
 
 const mergedShape = computed(() => group?.shape.value ?? props.shape ?? 'circle')
 const mergedContent = computed(() => (isRenderable(props.content) ? props.content : props.description))
 const hasContent = computed(() => !!slots.default || isRenderable(mergedContent.value))
 const hasIcon = computed(() => !!slots.icon || isRenderable(props.icon))
-const canDrag = computed(() => props.draggable && !group)
+const canDrag = computed(() => props.draggable && !group && !mergedDisabled.value)
+
+// the group hands down `item*` (or `trigger*`) semantics, the button's own ones are added on top
+const groupClasses = computed(() => group?.classNames?.value)
+const groupStyles = computed(() => group?.styles?.value)
 
 // ---------- drag ----------
 const drag = useDraggable(rootRef, {
@@ -50,6 +58,11 @@ const dragging = drag.dragging
 const positionStyle = computed(() => (group ? undefined : drag.style.value))
 
 function onClick(event: MouseEvent) {
+  if (mergedDisabled.value) {
+    event.preventDefault()
+    event.stopPropagation()
+    return
+  }
   if (drag.consumeClick()) {
     event.preventDefault()
     event.stopPropagation()
@@ -59,13 +72,13 @@ function onClick(event: MouseEvent) {
 }
 
 defineExpose({
-  nativeElement: rootRef,
+  nativeElement: computed(() => (rootRef.value ?? null) as FloatButtonElement | null),
 })
 </script>
 
 <template>
   <component
-    :is="href !== undefined ? 'a' : 'button'"
+    :is="isLink ? 'a' : 'button'"
     ref="rootRef"
     v-bind="$attrs"
     class="am-float-button"
@@ -77,14 +90,18 @@ defineExpose({
         'am-float-button-with-content': hasContent,
         'am-float-button-draggable': canDrag,
         'am-float-button-dragging': dragging,
+        'am-float-button-disabled': mergedDisabled,
       },
       rootClass,
+      groupClasses?.root,
       classes?.root,
     ]"
-    :style="[positionStyle, styles?.root]"
-    :type="href !== undefined ? undefined : htmlType"
-    :href="href"
-    :target="href !== undefined ? target : undefined"
+    :style="[positionStyle, groupStyles?.root, styles?.root]"
+    :type="isLink ? undefined : htmlType"
+    :href="mergedDisabled ? undefined : href"
+    :target="isLink && !mergedDisabled ? target : undefined"
+    :disabled="!isLink && mergedDisabled ? true : undefined"
+    :aria-disabled="mergedDisabled ? true : undefined"
     :aria-label="ariaLabel"
     @click="onClick"
     @mousedown="drag.onMouseDown"
@@ -105,13 +122,13 @@ defineExpose({
       :style="styles?.badge"
     />
     <span class="am-float-button-body">
-      <span v-if="hasIcon || !hasContent" class="am-float-button-icon" :class="classes?.icon" :style="styles?.icon">
+      <span v-if="hasIcon || !hasContent" class="am-float-button-icon" :class="[groupClasses?.icon, classes?.icon]" :style="[groupStyles?.icon, styles?.icon]">
         <slot name="icon">
           <RenderNode v-if="isRenderable(icon)" :node="icon" />
           <FileTextOutlined v-else />
         </slot>
       </span>
-      <span v-if="hasContent" class="am-float-button-content" :class="classes?.content" :style="styles?.content">
+      <span v-if="hasContent" class="am-float-button-content" :class="[groupClasses?.content, classes?.content]" :style="[groupStyles?.content, styles?.content]">
         <slot>
           <RenderNode :node="mergedContent" />
         </slot>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { EmptyProps, EmptySlots } from './interface'
-import { computed } from 'vue'
+import type { EmptyProps, EmptyRef, EmptySlots } from './interface'
+import { computed, ref } from 'vue'
 import RenderNode from '../_util/RenderNode'
 import { useLocale } from '../locale'
 import DefaultImage from './DefaultImage.vue'
@@ -20,8 +20,9 @@ const locale = useLocale('Empty')
 
 const hasCustomImage = computed(() => props.image !== undefined && props.image !== null && props.image !== true && props.image !== '')
 const isImageUrl = computed(() => typeof props.image === 'string' && props.image !== '')
-const showDescription = computed(() => !!slots.description || (props.description !== false && props.description !== null))
-const hasCustomDescription = computed(() => props.description !== undefined && props.description !== true && props.description !== '')
+// Same as PC: an empty string hides the description (a bound, still empty text must not show the default one).
+const showDescription = computed(() => !!slots.description || (props.description !== false && props.description !== null && props.description !== ''))
+const hasCustomDescription = computed(() => props.description !== undefined && props.description !== true)
 const alt = computed(() => (typeof props.description === 'string' && props.description ? props.description : locale.value.description))
 
 const classNames = computed(() => [
@@ -30,10 +31,18 @@ const classNames = computed(() => [
   props.rootClass,
   props.classes?.root,
 ])
+
+const rootRef = ref<HTMLDivElement | null>(null)
+
+defineExpose<EmptyRef>({
+  get nativeElement() {
+    return rootRef.value
+  },
+})
 </script>
 
 <template>
-  <div v-bind="$attrs" :class="classNames" :style="styles?.root">
+  <div ref="rootRef" v-bind="$attrs" :class="classNames" :style="styles?.root">
     <div v-if="image !== false" class="am-empty-image" :class="classes?.image" :style="styles?.image">
       <slot name="image">
         <img v-if="isImageUrl" :src="(image as string)" :alt="alt" draggable="false">

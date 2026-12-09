@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import type { CSSProperties } from 'vue'
+import type { CSSProperties, VNodeChild } from 'vue'
 import type { SegmentedEmits, SegmentedLabeledOption, SegmentedProps, SegmentedSlots, SegmentedValue } from './interface'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { doubleRaf, isRenderable } from '../_util'
-import { useControlled } from '../_util/hooks'
+import { useControlled, useOrientation } from '../_util/hooks'
 import RenderNode from '../_util/RenderNode'
+import { flattenChildren } from '../_util/vnode'
 import { useDisabled, useSize } from '../config-provider/context'
 import '../style'
 import './style/index.css'
@@ -37,10 +38,26 @@ const [value, setValue] = useControlled<SegmentedProps, 'value', SegmentedValue 
 })
 
 const selectedIndex = computed(() => options.value.findIndex(option => option.value === value.value))
-const vertical = computed(() => (props.orientation ? props.orientation === 'vertical' : !!props.vertical))
+const [, vertical] = useOrientation(() => props.orientation, () => props.vertical)
 
-const hasIcon = (option: SegmentedLabeledOption) => !!slots.iconRender || isRenderable(option.icon)
-const hasLabel = (option: SegmentedLabeledOption) => !!slots.labelRender || isRenderable(option.label)
+// slot > render prop > option field; a render that returns nothing falls back to the option (same as antdv-next)
+function resolveNode(render: ((option: SegmentedLabeledOption) => any) | undefined, option: SegmentedLabeledOption, fallback: VNodeChild | (() => VNodeChild)) {
+  const custom = render ? flattenChildren(render(option)) : []
+  if (custom.length)
+    return custom
+  return isRenderable(fallback) ? fallback : undefined
+}
+
+/** Called while rendering, so the slots stay reactive */
+function getItems() {
+  const iconRender = slots.iconRender || props.iconRender
+  const labelRender = slots.labelRender || props.labelRender
+  return options.value.map(option => ({
+    option,
+    icon: resolveNode(iconRender, option, option.icon),
+    label: resolveNode(labelRender, option, option.label),
+  }))
+}
 
 function handleSelect(option: SegmentedLabeledOption) {
   if (disabled.value || option.disabled || option.value === value.value)
@@ -122,7 +139,7 @@ const classNames = computed(() => [
         :style="thumbStyle"
       />
       <div
-        v-for="(option, index) in options"
+        v-for="({ option, icon, label }, index) in getItems()"
         :key="option.value"
         class="am-segmented-item"
         :class="[
@@ -131,6 +148,7 @@ const classNames = computed(() => [
             'am-segmented-item-disabled': disabled || option.disabled,
           },
           classes?.item,
+          option.class,
           option.className,
         ]"
         :style="styles?.item"
@@ -141,15 +159,11 @@ const classNames = computed(() => [
         @click="handleSelect(option)"
         @keydown.enter="handleSelect(option)"
       >
-        <span v-if="hasIcon(option)" class="am-segmented-item-icon" :class="classes?.icon" :style="styles?.icon">
-          <slot name="iconRender" v-bind="option">
-            <RenderNode :node="option.icon" />
-          </slot>
+        <span v-if="icon !== undefined" class="am-segmented-item-icon" :class="classes?.icon" :style="styles?.icon">
+          <RenderNode :node="icon" />
         </span>
-        <span v-if="hasLabel(option)" class="am-segmented-item-label" :class="classes?.label" :style="styles?.label">
-          <slot name="labelRender" v-bind="option">
-            <RenderNode :node="option.label" />
-          </slot>
+        <span v-if="label !== undefined" class="am-segmented-item-label" :class="classes?.label" :style="styles?.label">
+          <RenderNode :node="label" />
         </span>
       </div>
     </div>

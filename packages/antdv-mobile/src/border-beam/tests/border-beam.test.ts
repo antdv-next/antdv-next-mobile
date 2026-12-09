@@ -74,6 +74,15 @@ describe('BorderBeam', () => {
 
     await wrapper.setProps({ outset: 0 })
     expect(cssVar(getBeams()[0], 'inset-offset')).toBe('0px')
+
+    // a numeric string is a design length, like a numeric string given to `lineWidth` / `size`
+    await wrapper.setProps({ outset: '4', lineWidth: '3', size: '60' })
+    expect(cssVar(getBeams()[0], 'inset-offset')).toBe('calc(-4 * var(--am-design-unit))')
+    expect(cssVar(getBeams()[0], 'line-width')).toBe('calc(3 * var(--am-design-unit))')
+    expect(cssVar(getBeams()[0], 'size')).toBe('calc(60 * var(--am-design-unit))')
+
+    await wrapper.setProps({ items: [{ outset: '6' }] })
+    expect(cssVar(getBeams()[0], 'inset-offset')).toBe('calc(-6 * var(--am-design-unit))')
   })
 
   it('writes color, duration, lineWidth and size as css variables', async () => {

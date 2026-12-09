@@ -49,8 +49,9 @@
   --am-alert-border-color: var(--am-color-error-border);
 }
 
-.am-alert-outlined {
-  --am-alert-bg: var(--am-color-bg-container);
+/* same as antdv-next: `filled` keeps the tinted background and hides the border */
+.am-alert-filled {
+  border-color: transparent;
 }
 
 .am-alert-icon {

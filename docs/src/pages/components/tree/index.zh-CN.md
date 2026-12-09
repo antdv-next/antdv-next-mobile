@@ -24,6 +24,7 @@ API 与 Antdv Next 的 `Tree` 对齐：`treeData`、`fieldNames`、`expandedKeys
 <demo src="./demo/line.vue">连接线与自定义图标</demo>
 <demo src="./demo/search.vue">可搜索</demo>
 <demo src="./demo/virtual.vue">大数据量 / 虚拟滚动</demo>
+<demo src="./demo/locate.vue">定位节点（useTree）</demo>
 
 ## API
 
@@ -58,7 +59,7 @@ API 与 Antdv Next 的 `Tree` 对齐：`treeData`、`fieldNames`、`expandedKeys
 | loadedKeys | （受控）已加载的节点，配合 `loadData` 使用 | `(string \| number)[]` | `[]` |
 | filterTreeNode | 返回 `true` 的节点会被高亮（PC 文档中的 `filterAntTreeNode`） | `(node: TreeEventDataNode) => boolean` | - |
 | expandAction | 点击节点内容时是否同时展开 / 收起（PC 端 `DirectoryTree` 的属性，移动端只支持 `click`） | `false \| 'click'` | `false` |
-| virtual | 虚拟滚动：通过 [VirtualList](/components/virtual-list) 只挂载可视区域附近的行，需要设置 `height`；`false` 时渲染全部行 | `boolean` | `true` |
+| virtual | 虚拟滚动：通过 [VirtualList](/components/virtual-list) 只挂载可视区域附近的行，需要设置 `height`；`false` 时渲染全部行。未设置时跟随 `ConfigProvider` 的 `virtual` | `boolean` | `true` |
 | height | 滚动容器的高度。不设置时树随内容撑开、不产生内部滚动 | `number \| string` | - |
 | itemHeight | 行的最小高度（px），也是未测量前的预估高度 | `number` | `44`（`--am-tree-item-height`） |
 | listHeight | `height` 的别名，与 Select / Cascader 的命名一致；同时设置时 `height` 优先 | `number \| string` | - |
@@ -116,8 +117,29 @@ API 与 Antdv Next 的 `Tree` 对齐：`treeData`、`fieldNames`、`expandedKeys
 
 | 方法 | 说明 | 类型 |
 | --- | --- | --- |
-| scrollTo | 滚动到指定节点或指定的滚动位置，需要设置 `height`。节点必须可见（父节点已展开）；`autoExpand` 在非受控模式下先展开目标节点 | `(target: number \| { key, align?: 'top' \| 'bottom' \| 'center' \| 'auto', offset?: number, autoExpand?: boolean }) => void` |
+| scrollTo | 滚动到指定节点、指定可见行（`index`）或指定的滚动位置，需要设置 `height`。节点必须可见（父节点已展开）；`autoExpand` 在非受控模式下先展开目标节点。`align` 默认为 `auto`（与 PC 一致：只滚动到刚好可见，已在可视区内则不动）；传入 `null` / `undefined` 时不做任何事 | `(target?: number \| { key?: string \| number, index?: number, align?: 'top' \| 'bottom' \| 'center' \| 'auto', offset?: number, autoExpand?: boolean } \| null) => void` |
 | nativeElement | 滚动容器（根节点） | `HTMLElement` |
+
+### Tree Hooks {#hooks}
+
+#### useTree {#use-tree}
+
+`type useTree = (treeData: MaybeRefOrGetter<TreeDataNode[]>, config?: { fieldNames?: MaybeRefOrGetter<TreeFieldNames> }) => TreeInstance`
+
+提供 Tree 数据工具，与 PC 端一致，同时挂载为 `Tree.useTree`。`getPath(key)` 返回从根节点到目标节点的实体路径（`key` 不存在时为 `[]`），可用于在受控模式下更新 `expandedKeys`。
+
+```ts
+import { useTree } from '@antdv-next/mobile'
+
+const { getPath } = useTree(treeData)
+const parentKeys = getPath(key).slice(0, -1).map(entity => entity.key)
+```
+
+| 方法 | 说明 | 类型 |
+| --- | --- | --- |
+| getPath | 从根节点到目标节点的实体列表 | `(key: string \| number) => TreeDataEntity[]` |
+
+`TreeDataEntity`：`{ key, node, parent?, children, level, index, pos }`，其中 `node` 为 `treeData` 中的节点数据。
 
 ## 主题变量 {#design-token}
 
@@ -147,18 +169,18 @@ API 与 Antdv Next 的 `Tree` 对齐：`treeData`、`fieldNames`、`expandedKeys
 
 ## 与 PC 端的差异 {#diff}
 
-- **不依赖 `@v-c/tree`**：用 SFC 重新实现，勾选联动算法（`conductCheck`）与 PC 保持一致；只支持 `treeData`，不支持以 `<TreeNode>` 子组件声明节点，也不提供 `Tree.TreeNode`、`Tree.useTree`。
-- **不支持拖拽**：没有 `draggable`、`allowDrop`、`draggableIcon` 插槽以及 `dragStart` / `dragEnter` / `dragOver` / `dragLeave` / `dragEnd` / `drop` 事件。
-- **去掉 PC 专属交互**：没有 `rightClick` / `contextmenu`、`doubleClick`、`mouseenter` / `mouseleave`、`focus` / `blur`、`keydown`、`activeChange` 事件和键盘导航（`activeKey`、`tabindex`），没有悬停态与标题的 `title` 提示，按压反馈使用 `:active`。
+- **不依赖 `@v-c/tree`**：用 SFC 重新实现，勾选联动算法（`conductCheck`）与 PC 保持一致；只支持 `treeData`，不支持以 `<TreeNode>` 子组件（默认插槽）声明节点，也不提供 `Tree.TreeNode`。`useTree` / `Tree.useTree` 与 PC 一致。
+- **不支持拖拽**：没有 `draggable`、`allowDrop`、`dropIndicatorRender`、`draggableIcon` 插槽以及 `dragStart` / `dragEnter` / `dragOver` / `dragLeave` / `dragEnd` / `drop` 事件，事件节点上也没有 `dragOver` 等拖拽状态。
+- **去掉 PC 专属交互**：没有 `rightClick` / `contextmenu`、`doubleClick`、`mouseenter` / `mouseleave`、`focus` / `blur`、`keydown`、`activeChange` 事件和键盘导航（`activeKey`、`tabindex`、`focusable`、`itemScrollOffset`），没有悬停态与标题的 `title` 提示，按压反馈使用 `:active`。
 - **不提供 `DirectoryTree`**：可以用 `expandAction="click"`、`multiple`、`showIcon` + `icon` 插槽组合出目录树；`expandAction` 不支持 `doubleClick`。
 - `blockNode` 默认为 `true`（PC 为 `false`）：节点内容占满整行，整行都是点击区域。行高不小于 44px，展开图标的点击区域为 40px 宽、整行高。
-- 复选框直接复用 [Checkbox](/components/checkbox) 组件，点击区域为整行高。
+- 复选框直接复用 [Checkbox](/components/checkbox) 组件，点击区域为整行高；因此事件参数中的 `nativeEvent` 类型为 `Event`（PC 为 `MouseEvent`）。
 - 展开 / 收起没有高度动画（PC 使用 collapse motion）：行通过虚拟列表渲染，展开后立即出现；只有箭头的旋转带过渡，也没有 `motion` 属性。
 - 受控属性严格受控：`expandedKeys` / `selectedKeys` / `checkedKeys` 传入后，界面只跟随属性变化（PC 会先更新内部状态）。请使用 `v-model` 或在事件中回写。
 - 高亮过滤的属性名为 `filterTreeNode`（PC 文档写作 `filterAntTreeNode`，实际生效的是 `@v-c/tree` 的 `filterTreeNode`）。
 - 虚拟滚动沿用 PC 的 `virtual` / `height` / `itemHeight`，并额外支持与 Select / Cascader 一致的别名 `listHeight` / `listItemHeight`；`height` 也接受字符串（如 `'50vh'`）。行高按实际测量，`itemHeight` 是最小高度与预估值，标题可以换行。不支持横向滚动（`scrollWidth`）。
-- `scrollTo` 的 `align` 额外支持 `center`；没有设置 `height` 时树没有内部滚动，`scrollTo` 不生效。
+- `scrollTo` 的 `align` 额外支持 `center`；没有设置 `height` 时树没有内部滚动，`scrollTo` 不生效。额外暴露 `nativeElement`（滚动容器）。
 - 新增 `title` 插槽（`titleRender` 插槽的别名）；`icon` / `switcherIcon` 的参数为精简后的 `TreeNodeAttribute`，额外包含 `level` 与 `data`。
 - 节点数据同时支持 `class`（推荐）与 PC 的 `className`。
-- 不支持 `classes` / `styles` 的函数形式，也没有已废弃的 `rootStyle`；ConfigProvider 没有 `tree` 的组件级配置，仅跟随 `componentDisabled`。
+- 不支持 `classes` / `styles` 的函数形式，也没有已废弃的 `rootStyle` 和 `prefixCls`（类名前缀固定为 `am-tree`）；ConfigProvider 没有 `tree` 的组件级配置，仅跟随 `componentDisabled`。
 - `treeData` 的类型 `TreeDataNode` 允许任意自定义字段；配合 `ref<TreeDataNode[]>` 重新赋值时如遇 TypeScript 提示类型实例化过深，请改用 `shallowRef`（大数据量时也更快）。

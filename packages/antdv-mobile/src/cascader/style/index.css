@@ -8,6 +8,8 @@
   --am-cascader-view-option-height: 48px;
   --am-cascader-view-option-padding-inline: var(--am-padding);
   --am-cascader-view-disabled-color: var(--am-color-text-disabled);
+  --am-cascader-view-search-bg: var(--am-color-fill-tertiary);
+  --am-cascader-view-search-height: 36px;
 
   display: flex;
   flex-direction: column;
@@ -69,6 +71,51 @@
   content: '';
 }
 
+.am-cascader-view-search {
+  display: flex;
+  flex: none;
+  gap: var(--am-padding-xs);
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--am-cascader-view-search-height);
+  margin: var(--am-padding-xs) var(--am-cascader-view-option-padding-inline);
+  padding: 0 var(--am-padding-sm);
+  background: var(--am-cascader-view-search-bg);
+  border-radius: var(--am-border-radius);
+}
+
+.am-cascader-view-search-icon {
+  flex: none;
+  color: var(--am-color-icon);
+}
+
+.am-cascader-view-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--am-color-text);
+  font-size: var(--am-font-size);
+  font-family: inherit;
+  background: transparent;
+  border: 0;
+  outline: none;
+  appearance: none;
+}
+
+.am-cascader-view-search-input::placeholder {
+  color: var(--am-color-text-placeholder);
+}
+
+.am-cascader-view-search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.am-cascader-view-keyword {
+  color: var(--am-cascader-view-active-color);
+}
+
 /* the scroll container is a VirtualList: it owns overflow / scrolling */
 .am-cascader-view-list {
   flex: 1;
@@ -104,6 +151,8 @@
   font-weight: var(--am-font-weight-strong);
 }
 
+.am-cascader-view-disabled .am-cascader-view-option,
+.am-cascader-view-disabled .am-cascader-view-option:active,
 .am-cascader-view-option-disabled,
 .am-cascader-view-option-disabled:active {
   color: var(--am-cascader-view-disabled-color);
@@ -116,4 +165,13 @@
   color: var(--am-color-text-tertiary);
   font-size: var(--am-font-size);
   text-align: center;
+}
+
+.am-cascader-view-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--am-padding-xl) var(--am-padding);
+  color: var(--am-cascader-view-active-color);
+  font-size: 24px;
 }

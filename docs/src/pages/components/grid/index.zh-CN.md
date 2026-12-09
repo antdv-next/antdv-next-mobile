@@ -34,7 +34,7 @@ group:
 
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| gutter | 栅格间隔，数字单位为 px，也可以是 CSS 长度；数组形式为 `[水平间距, 垂直间距]` | `number \| string \| [number \| string, number \| string]` | `0` |
+| gutter | 栅格间隔，数字是设计稿上的长度（随 `--am-unit` / `theme.token.designWidth` 缩放），也可以是 CSS 长度；数组形式为 `[水平间距, 垂直间距]` | `number \| string \| [number \| string, number \| string]` | `0` |
 | align | 垂直对齐方式 | `'top' \| 'middle' \| 'bottom' \| 'stretch'` | `'top'` |
 | justify | 水平排列方式 | `'start' \| 'end' \| 'center' \| 'space-around' \| 'space-between' \| 'space-evenly'` | `'start'` |
 | wrap | 是否自动换行 | `boolean` | `true` |
@@ -58,12 +58,12 @@ group:
 | --- | --- | --- | --- |
 | items | 宫格数据，见 [GridItemType](#grid-item-type)；默认插槽中的 `GridItem` 渲染在其后 | `GridItemType[]` | `[]` |
 | columns | 列数 | `number \| string` | `4` |
-| gap | 格子之间的间距，数字单位为 px，也可以是 CSS 长度；数组形式为 `[水平间距, 垂直间距]` | `number \| string \| [number \| string, number \| string]` | `0` |
+| gap | 格子之间的间距，数字是设计稿上的长度（随 `--am-unit` / `theme.token.designWidth` 缩放），也可以是 CSS 长度；数组形式为 `[水平间距, 垂直间距]` | `number \| string \| [number \| string, number \| string]` | `0` |
 | bordered | 是否显示分割线；设置了 `gap` 时每个格子显示完整边框 | `boolean` | `false` |
 | square | 是否将格子固定为正方形 | `boolean` | `false` |
 | orientation | 图标与标题的排列方向 | `'vertical' \| 'horizontal'` | `'vertical'` |
 | clickable | 是否开启按压反馈与按钮语义；关闭后仍会触发点击事件 | `boolean` | `true` |
-| iconSize | 图标大小，数字单位为 px | `number \| string` | `28` |
+| iconSize | 图标大小，数字是设计稿上的长度（随 `--am-unit` / `theme.token.designWidth` 缩放），也可以是 CSS 长度 | `number \| string` | `28` |
 | rootClass | 根节点类名 | `string` | - |
 | classes | 语义化类名：`root` / `item` / `icon` / `title` / `badge` | `GridSemanticClassNames` | - |
 | styles | 语义化样式：`root` / `item` / `icon` / `title` / `badge` | `GridSemanticStyles` | - |
@@ -130,8 +130,9 @@ group:
 
 ## 与 PC 端的差异 {#diff}
 
-- 不支持响应式断点：`Col` 没有 `xs` / `sm` / `md` / `lg` / `xl` / `xxl` 属性，`gutter` / `align` / `justify` 不支持断点对象。移动端视口宽度单一，需要适配平板时请使用 CSS 媒体查询。
-- 不提供 `Grid.useBreakpoint`。
-- `gutter` 额外支持字符串形式的 CSS 长度（如 `'1rem'`）。
-- 垂直间距通过 `row-gap` 实现，不需要负外边距。
+- 不支持响应式断点：`Col` 没有 `xs` / `sm` / `md` / `lg` / `xl` / `xxl` / `xxxl` 属性（也没有对应的 `ColSize` 类型），`gutter` / `align` / `justify` 不支持断点对象。PC 的断点从 576px 起，手机上只会命中 `xs`；需要适配平板时请使用 CSS 媒体查询。
+- 不提供 `useBreakpoint`。
+- `gutter` 为数字时，PC 按固定像素处理，移动端按设计稿长度处理（随 `theme.token.designWidth` 与 `--am-unit` 缩放，默认 375 设计稿下两者相同）；同时真正支持字符串形式的 CSS 长度（如 `'1rem'`），PC 的实现只处理数字。
+- 没有 `prefixCls` 属性，类名固定为 `am-row` / `am-col`；`Row` / `Col` 额外支持 `rootClass`。
+- `Col` 的 `flex` 固定宽度额外识别 `vw` / `vh` 单位。
 - 新增移动端专属的 `Grid` / `GridItem` 宫格组件，PC 端没有对应组件。

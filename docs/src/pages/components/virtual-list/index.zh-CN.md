@@ -33,7 +33,7 @@ group:
 | height | 滚动容器的高度。不设置时容器随内容撑开，此时请通过 CSS 设置 `height` / `max-height` | `number \| string` | - |
 | itemHeight | 列表项高度（px）。`fixed` 时为精确高度，否则为测量前的预估高度 | `number` | `44` |
 | itemKey | 列表项唯一 `key` 的字段名，或返回 `key` 的函数 | `string \| ((item: any, index: number) => string \| number)` | 下标 |
-| virtual | 是否开启虚拟滚动。`false` 时渲染全部列表项，DOM 结构与 API 保持不变 | `boolean` | `true` |
+| virtual | 是否开启虚拟滚动。`false` 时渲染全部列表项，DOM 结构与 API 保持不变。未设置时跟随 `ConfigProvider` 的 `virtual` | `boolean` | `true` |
 | fixed | 所有列表项的高度都等于 `itemHeight`：跳过测量，开销最小 | `boolean` | `false` |
 | overscan | 可视区域前后额外渲染的项数 | `number` | `4` |
 | component | 包裹列表项的内层元素的标签 | `string` | `'div'` |

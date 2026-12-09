@@ -1,5 +1,8 @@
 import type { TreeDataNode } from '../interface'
 import { describe, expect, it } from 'vitest'
+import { ref, shallowRef } from 'vue'
+import Tree, { useTree } from '..'
+import { useTree as useTreeSource } from '../useTree'
 import {
   arrAdd,
   arrDel,
@@ -248,5 +251,45 @@ describe('tree util: conductCheck (uncheck)', () => {
     const result = conductCheck(['a11', 'b111'], { checked: false, halfCheckedKeys: ['a', 'a1', 'b', 'b1', 'b11'] }, entities)
     expect(sorted(result.checkedKeys)).toEqual(['a11', 'b111'])
     expect(sorted(result.halfCheckedKeys)).toEqual(['a', 'a1', 'b', 'b1', 'b11'])
+  })
+})
+
+describe('useTree', () => {
+  it('getPath returns the entities from the root down to the node', () => {
+    const { getPath } = useTree(makeTree())
+    const path = getPath('b111')
+    expect(path.map(entity => entity.key)).toEqual(['b', 'b1', 'b11', 'b111'])
+    expect(path.map(entity => entity.level)).toEqual([0, 1, 2, 3])
+    expect(path[3].pos).toBe('0-1-0-0-0')
+    expect(path[3].node.title).toBe('b111')
+    expect(path[3].parent).toBe(path[2])
+    expect(path[0].parent).toBeUndefined()
+    expect(getPath('a').map(entity => entity.key)).toEqual(['a'])
+    expect(getPath('missing')).toEqual([])
+  })
+
+  it('follows a ref / getter of treeData and of fieldNames', () => {
+    const data = shallowRef<TreeDataNode[]>(makeTree())
+    const { getPath } = useTree(data)
+    expect(getPath('x1')).toEqual([])
+    data.value = [{ key: 'x', children: [{ key: 'x1' }] }]
+    expect(getPath('x1').map(entity => entity.key)).toEqual(['x', 'x1'])
+    expect(getPath('a11')).toEqual([])
+
+    const custom: TreeDataNode[] = [{ id: 'r', items: [{ id: 'r1', items: [{ id: 'r11' }] }] }]
+    const fieldNames = ref<{ key?: string, children?: string } | undefined>()
+    const tree = useTree(() => custom, { fieldNames })
+    expect(tree.getPath('r11')).toEqual([])
+    // without a key the position is the key
+    expect(tree.getPath('0-0').map(entity => entity.pos)).toEqual(['0-0'])
+    fieldNames.value = { key: 'id', children: 'items' }
+    expect(tree.getPath('r11').map(entity => entity.key)).toEqual(['r', 'r1', 'r11'])
+  })
+
+  it('tolerates empty data and is exposed as Tree.useTree', () => {
+    expect(useTree(undefined).getPath('a')).toEqual([])
+    expect(useTree([]).getPath('a')).toEqual([])
+    expect(Tree.useTree).toBe(useTreeSource)
+    expect(useTree).toBe(useTreeSource)
   })
 })

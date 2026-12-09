@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { RateEmits, RateExpose, RateProps, RateSlots } from './interface'
+import type { RateCharacterContext, RateEmits, RateExpose, RateProps, RateSlots } from './interface'
 import { StarFilled } from '@antdv-next/icons'
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, useAttrs } from 'vue'
 import { clamp, preventDefault } from '../_util'
 import { useControlled, useTouch } from '../_util/hooks'
 import RenderNode from '../_util/RenderNode'
@@ -23,9 +23,11 @@ const props = withDefaults(defineProps<RateProps>(), {
 })
 const emit = defineEmits<RateEmits>()
 defineSlots<RateSlots>()
+const attrs = useAttrs()
 
 const config = useConfig()
-const size = useSize(() => props.size)
+// `medium` is the PC spelling of `middle`
+const size = useSize(() => (props.size === 'medium' ? 'middle' : props.size))
 const disabled = useDisabled(() => props.disabled)
 const formItem = useFormItemInputContext()
 const touch = useTouch()
@@ -40,6 +42,27 @@ const [value, setValue] = useControlled(props, 'value', {
     emit('change', val)
     formItem.onFieldChange()
   },
+})
+
+/** PC hands `{ index, value, count, disabled, prefixCls }` to `character`; `allowHalf` is a mobile addition */
+function getCharacterContext(index: number): RateCharacterContext {
+  return {
+    index,
+    value: value.value,
+    count: props.count,
+    allowHalf: props.allowHalf,
+    disabled: disabled.value,
+  }
+}
+
+// a lower-case `tabindex` attribute is not the `tabIndex` prop: honour both
+const mergedTabIndex = computed(() =>
+  disabled.value ? -1 : (props.tabIndex ?? (attrs.tabindex as number | string | undefined) ?? 0),
+)
+
+onMounted(() => {
+  if (props.autoFocus && !disabled.value)
+    rootRef.value?.focus()
 })
 
 function change(next: number) {
@@ -175,7 +198,7 @@ defineExpose<RateExpose>({
     :class="classNames"
     :style="styles?.root"
     role="radiogroup"
-    :tabindex="disabled ? -1 : 0"
+    :tabindex="mergedTabIndex"
     :aria-disabled="disabled || undefined"
     @touchstart.passive="handleTouchStart"
     @touchmove="handleTouchMove"
@@ -199,14 +222,14 @@ defineExpose<RateExpose>({
       @click="handleClick($event, index)"
     >
       <div class="am-rate-star-first" aria-hidden="true">
-        <slot name="character" :index="index" :value="value">
-          <RenderNode v-if="character !== undefined" :node="character" :params="{ index, value }" />
+        <slot name="character" :index="index" :value="value" :count="count" :allow-half="allowHalf" :disabled="disabled">
+          <RenderNode v-if="character !== undefined" :node="character" :params="getCharacterContext(index)" />
           <StarFilled v-else />
         </slot>
       </div>
       <div class="am-rate-star-second">
-        <slot name="character" :index="index" :value="value">
-          <RenderNode v-if="character !== undefined" :node="character" :params="{ index, value }" />
+        <slot name="character" :index="index" :value="value" :count="count" :allow-half="allowHalf" :disabled="disabled">
+          <RenderNode v-if="character !== undefined" :node="character" :params="getCharacterContext(index)" />
           <StarFilled v-else />
         </slot>
       </div>

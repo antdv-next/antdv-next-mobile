@@ -207,6 +207,21 @@ describe('Input', () => {
     expect(wrapper.find('.am-input-clear').attributes('aria-label')).toBe(enUS.Input.clear)
   })
 
+  it('a standalone Input follows the ConfigProvider variant: prop > Form > ConfigProvider > outlined', () => {
+    const variantOf = (wrapper: ReturnType<typeof mount>) => wrapper.find('.am-input').classes().filter(c => /am-input-(?:outlined|filled|borderless|underlined)$/.test(c))
+    const byConfig = mount(ConfigProvider, { props: { variant: 'filled' }, slots: { default: () => h(Input) } })
+    expect(variantOf(byConfig)).toEqual(['am-input-filled'])
+    const byProp = mount(ConfigProvider, { props: { variant: 'filled' }, slots: { default: () => h(Input, { variant: 'underlined' }) } })
+    expect(variantOf(byProp)).toEqual(['am-input-underlined'])
+    const byForm = mount(ConfigProvider, {
+      props: { variant: 'filled' },
+      slots: { default: () => h(Input) },
+      global: { provide: { [variantContextKey as symbol]: computed(() => 'borderless') } },
+    })
+    expect(variantOf(byForm)).toEqual(['am-input-borderless'])
+    expect(variantOf(mount(ConfigProvider, { slots: { default: () => h(Input) } }))).toEqual(['am-input-outlined'])
+  })
+
   it('implements the FormItem contract: id, status, onFieldChange, onFieldBlur', async () => {
     const ctx = formItemProvide()
     const wrapper = mount(Input, { global: { provide: ctx.provide } })
@@ -258,7 +273,7 @@ describe('TextArea', () => {
     await wrapper.setProps({ value: 'a\nb\nc' })
     await flushPromises()
     expect(el.style.height).toBe('60px')
-    expect(wrapper.emitted('resize')!.slice(-1)[0]).toEqual([{ height: 60 }])
+    expect(wrapper.emitted('resize')!.slice(-1)[0]).toEqual([{ width: 0, height: 60 }])
 
     scrollHeight = 200
     await wrapper.setProps({ value: 'a\nb\nc\nd\ne\nf' })
@@ -486,5 +501,306 @@ describe('InputOTP', () => {
     await input.trigger('blur')
     expect(ctx.onFieldChange).toHaveBeenCalledTimes(1)
     expect(ctx.onFieldBlur).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('PC parity', () => {
+  it('accepts the camelCase and the native spelling of autoFocus / inputMode / autoComplete', () => {
+    const camel = mount(Input, { props: { autoFocus: true, inputMode: 'numeric', autoComplete: 'off' }, attachTo: document.body })
+    const input = camel.find('input')
+    expect(input.attributes('inputmode')).toBe('numeric')
+    expect(input.attributes('autocomplete')).toBe('off')
+    expect(document.activeElement).toBe(input.element)
+    expect(camel.attributes('inputmode')).toBeUndefined()
+
+    const native = mount(Input, { props: { autofocus: true, inputmode: 'tel', autocomplete: 'tel' }, attachTo: document.body })
+    expect(native.find('input').attributes('inputmode')).toBe('tel')
+    expect(native.find('input').attributes('autocomplete')).toBe('tel')
+    expect(document.activeElement).toBe(native.find('input').element)
+
+    const area = mount(TextArea, { props: { autoFocus: true, inputMode: 'email' }, attachTo: document.body })
+    expect(area.find('textarea').attributes('inputmode')).toBe('email')
+    expect(document.activeElement).toBe(area.find('textarea').element)
+
+    expect(mount(InputSearch).find('input').attributes('inputmode')).toBe('search')
+    expect(mount(InputSearch, { props: { inputMode: 'text' } }).find('input').attributes('inputmode')).toBe('text')
+    expect(mount(InputSearch, { props: { inputmode: 'url' } }).find('input').attributes('inputmode')).toBe('url')
+    expect(mount(InputPassword, { props: { inputMode: 'numeric', autoComplete: 'new-password' } }).find('input').attributes()).toMatchObject({ inputmode: 'numeric', autocomplete: 'new-password' })
+  })
+
+  it('forwards native attributes to the control', () => {
+    const props = { minlength: 2, pattern: '\\d*', autocapitalize: 'off', autocorrect: 'off', spellcheck: false, tabindex: 3 }
+    const expected = { minlength: '2', pattern: '\\d*', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', tabindex: '3' }
+    const wrapper = mount(Input, { props })
+    expect(wrapper.find('input').attributes()).toMatchObject(expected)
+    expect(wrapper.attributes('tabindex')).toBeUndefined()
+    expect(mount(Input).find('input').attributes('spellcheck')).toBeUndefined()
+    expect(mount(InputSearch, { props }).find('input').attributes()).toMatchObject(expected)
+    expect(mount(InputPassword, { props }).find('input').attributes()).toMatchObject(expected)
+    const area = mount(TextArea, { props: { minlength: 2, spellcheck: true, tabindex: 1 } })
+    expect(area.find('textarea').attributes()).toMatchObject({ minlength: '2', spellcheck: 'true', tabindex: '1' })
+  })
+
+  it('v-model:value.trim keeps the typed spaces while focused and drops them on blur', async () => {
+    const wrapper = mount(Input, {
+      props: { 'value': '', 'valueModifiers': { trim: true }, 'onUpdate:value': (v: any) => wrapper.setProps({ value: v }) },
+      attachTo: document.body,
+    })
+    const input = wrapper.find('input')
+    expect(wrapper.attributes('valuemodifiers')).toBeUndefined()
+    await input.trigger('focus')
+    await input.setValue('hello ')
+    await nextTick()
+    expect(wrapper.emitted('update:value')![0]).toEqual(['hello'])
+    expect(input.element.value).toBe('hello ')
+    await input.setValue('  hello world')
+    await nextTick()
+    expect(wrapper.props('value')).toBe('hello world')
+    expect(input.element.value).toBe('  hello world')
+    await input.trigger('blur')
+    await nextTick()
+    expect(input.element.value).toBe('hello world')
+  })
+
+  it('v-model:value.number emits numbers and keeps text that is not a number', async () => {
+    const wrapper = mount(Input, { props: { valueModifiers: { number: true } }, attachTo: document.body })
+    const input = wrapper.find('input')
+    await input.trigger('focus')
+    await input.setValue('1.')
+    await nextTick()
+    expect(wrapper.emitted('update:value')![0]).toEqual([1])
+    expect(input.element.value).toBe('1.')
+    await input.setValue('1.5')
+    expect(wrapper.emitted('update:value')![1]).toEqual([1.5])
+    await input.setValue('abc')
+    expect(wrapper.emitted('update:value')![2]).toEqual(['abc'])
+  })
+
+  it('v-model:value.lazy commits on the native change event or on enter', async () => {
+    const wrapper = mount(TextArea, { props: { valueModifiers: { lazy: true } }, attachTo: document.body })
+    const el = wrapper.find('textarea')
+    await el.trigger('focus')
+    el.element.value = 'draft'
+    await el.trigger('input')
+    await nextTick()
+    expect(wrapper.emitted('input')).toHaveLength(1)
+    expect(wrapper.emitted('update:value')).toBeUndefined()
+    expect(wrapper.emitted('change')).toBeUndefined()
+    expect(el.element.value).toBe('draft')
+    await el.trigger('change')
+    expect(wrapper.emitted('update:value')![0]).toEqual(['draft'])
+    expect(wrapper.emitted('change')).toHaveLength(1)
+
+    const search = mount(InputSearch, { props: { valueModifiers: { lazy: true } }, attachTo: document.body })
+    const input = search.find('input')
+    await input.trigger('focus')
+    input.element.value = 'q'
+    await input.trigger('input')
+    expect(search.emitted('update:value')).toBeUndefined()
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(search.emitted('update:value')![0]).toEqual(['q'])
+    expect(search.emitted('search')![0][0]).toBe('q')
+    await input.trigger('change')
+    expect(search.emitted('update:value')).toHaveLength(1)
+  })
+
+  it('v-model:value.lazy: a value set from outside replaces the draft', async () => {
+    const wrapper = mount(Input, { props: { value: '', valueModifiers: { lazy: true } }, attachTo: document.body })
+    const input = wrapper.find('input')
+    await input.trigger('focus')
+    input.element.value = 'hello'
+    await input.trigger('input')
+    // an unrelated re-render keeps the draft
+    await wrapper.setProps({ placeholder: 'x' })
+    expect(input.element.value).toBe('hello')
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('update:value')![0]).toEqual(['hello'])
+    // the parent sends the message and empties the field while it is still focused
+    await wrapper.setProps({ value: 'hello' })
+    await wrapper.setProps({ value: '' })
+    await nextTick()
+    expect(input.element.value).toBe('')
+  })
+
+  it('InputSearch with .lazy searches the shown text and cancel drops the draft', async () => {
+    const search = mount(InputSearch, {
+      props: { enterButton: true, showCancel: true, valueModifiers: { lazy: true, trim: true } },
+      attachTo: document.body,
+    })
+    const input = search.find('input')
+    await input.trigger('focus')
+    input.element.value = ' q '
+    await input.trigger('input')
+    await search.find('.am-input-search-button').trigger('click')
+    expect(search.emitted('search')![0][0]).toBe('q')
+    await search.find('.am-input-search-cancel').trigger('click')
+    expect(input.element.value).toBe('')
+    await input.trigger('change')
+    expect(search.emitted('update:value')).toBeUndefined()
+    expect(search.emitted('cancel')).toHaveLength(1)
+  })
+
+  it('changeOnComposing reports the intermediate values of a composition once', async () => {
+    const wrapper = mount(Input, { props: { changeOnComposing: true } })
+    const input = wrapper.find('input')
+    await input.trigger('compositionstart')
+    input.element.value = 'ni'
+    await input.trigger('input')
+    expect(wrapper.emitted('update:value')![0]).toEqual(['ni'])
+    expect(wrapper.emitted('change')).toHaveLength(1)
+    await input.trigger('compositionend')
+    expect(wrapper.emitted('compositionend')).toHaveLength(1)
+    expect(wrapper.emitted('change')).toHaveLength(1)
+    input.element.value = '你'
+    await input.trigger('compositionstart')
+    await input.trigger('compositionend')
+    expect(wrapper.emitted('update:value')![1]).toEqual(['你'])
+  })
+
+  it('count: soft limit, custom strategy and show formatter', async () => {
+    const wrapper = mount(Input, {
+      props: { defaultValue: 'ab', maxlength: 99, count: { max: 3, show: true, strategy: (v: string) => v.length * 2 } },
+    })
+    expect(wrapper.find('.am-input-count').text()).toBe('4 / 3')
+    expect(wrapper.classes()).toContain('am-input-out-of-range')
+    expect(wrapper.find('input').attributes('maxlength')).toBe('99')
+    await wrapper.find('input').setValue('a')
+    expect(wrapper.find('.am-input-count').text()).toBe('2 / 3')
+    expect(wrapper.classes()).not.toContain('am-input-out-of-range')
+
+    await wrapper.setProps({ count: { max: 3, show: (info: any) => h('b', `${info.count}|${info.maxLength}|${info.value}`) } })
+    expect(wrapper.find('.am-input-count b').text()).toBe('1|3|a')
+    // `count.show` wins over `showCount`, and `count` alone shows nothing
+    await wrapper.setProps({ showCount: true, count: { show: false } })
+    expect(wrapper.find('.am-input-count').exists()).toBe(false)
+    await wrapper.setProps({ showCount: false, count: { max: 3 } })
+    expect(wrapper.find('.am-input-count').exists()).toBe(false)
+
+    const area = mount(TextArea, { props: { value: 'abcd', showCount: true, count: { max: 3 } } })
+    expect(area.find('.am-textarea-count').text()).toBe('4 / 3')
+    expect(area.classes()).toContain('am-textarea-out-of-range')
+    // like PC, a value longer than `maxlength` (set by code) is out of range too
+    const hard = mount(Input, { props: { value: 'abcd', maxlength: 3 } })
+    expect(hard.classes()).toContain('am-input-out-of-range')
+    await hard.setProps({ value: 'abc' })
+    expect(hard.classes()).not.toContain('am-input-out-of-range')
+    const search = mount(InputSearch, { props: { value: 'abcd', showCount: true, maxlength: 10, align: 'center' } })
+    expect(search.find('.am-input-count').text()).toBe('4 / 10')
+    expect(search.find('.am-input').classes()).toContain('am-input-align-center')
+  })
+
+  it('count.exceedFormatter cuts the text', async () => {
+    const exceedFormatter = (value: string, { max }: { max: number }) => Array.from(value).slice(0, max).join('')
+    const wrapper = mount(Input, { props: { count: { max: 3, exceedFormatter } } })
+    const input = wrapper.find('input')
+    await input.setValue('abcde')
+    expect(wrapper.emitted('update:value')![0]).toEqual(['abc'])
+    expect(input.element.value).toBe('abc')
+    await input.setValue('abcd')
+    await nextTick()
+    expect(wrapper.emitted('update:value')).toHaveLength(1)
+    expect(input.element.value).toBe('abc')
+    expect(wrapper.classes()).not.toContain('am-input-out-of-range')
+  })
+
+  it('exposes setSelectionRange and resizableTextArea', () => {
+    const wrapper = mount(Input, { props: { value: 'hello' }, attachTo: document.body })
+    const el = wrapper.find('input').element
+    ;(wrapper.vm as any).setSelectionRange(1, 3, 'backward')
+    expect([el.selectionStart, el.selectionEnd]).toEqual([1, 3])
+
+    const area = mount(TextArea, { props: { value: 'hello' } })
+    const textarea = area.find('textarea').element
+    expect((area.vm as any).resizableTextArea.textArea).toBe(textarea)
+    expect((area.vm as any).textArea).toBe(textarea)
+    ;(area.vm as any).setSelectionRange(0, 2)
+    expect(textarea.selectionEnd).toBe(2)
+
+    for (const Comp of [InputSearch, InputPassword]) {
+      const w = mount(Comp as any, { props: { value: 'hello' }, attachTo: document.body })
+      ;(w.vm as any).setSelectionRange(2, 4)
+      expect(w.find('input').element.selectionStart).toBe(2)
+    }
+  })
+
+  it('InputSearch / InputPassword re-emit keyboard and composition events', async () => {
+    for (const Comp of [InputSearch, InputPassword]) {
+      const wrapper = mount(Comp as any)
+      const input = wrapper.find('input')
+      await input.trigger('keydown', { key: 'a' })
+      await input.trigger('keyup', { key: 'a' })
+      await input.trigger('compositionstart')
+      await input.trigger('compositionend')
+      for (const name of ['keydown', 'keyup', 'compositionstart', 'compositionend'])
+        expect(wrapper.emitted(name)).toHaveLength(1)
+    }
+  })
+
+  it('InputSearch semantic keys reach the inner parts', () => {
+    const wrapper = mount(InputSearch, {
+      props: {
+        value: 'x',
+        showCount: true,
+        suffix: 's',
+        enterButton: true,
+        showCancel: true,
+        classes: { input: 'c-input', prefix: 'c-prefix', suffix: 'c-suffix', clear: 'c-clear', count: 'c-count', button: { root: 'c-btn', icon: 'c-btn-icon' }, cancel: 'c-cancel' },
+        styles: { input: { color: 'red' }, button: { root: { color: 'blue' }, icon: { opacity: 0.5 } } },
+      },
+    })
+    const input = wrapper.find('input')
+    expect(input.classes()).toContain('c-input')
+    expect(input.element.style.color).toBe('red')
+    expect(wrapper.find('.am-input-prefix').classes()).toContain('c-prefix')
+    expect(wrapper.find('.am-input-suffix').classes()).toContain('c-suffix')
+    expect(wrapper.find('.am-input-clear').classes()).toContain('c-clear')
+    expect(wrapper.find('.am-input-count').classes()).toContain('c-count')
+    const button = wrapper.find('.am-input-search-button')
+    expect(button.classes()).toContain('c-btn')
+    expect((button.element as HTMLElement).style.color).toBe('blue')
+    const icon = wrapper.find('.am-input-search-button-icon')
+    expect(icon.classes()).toContain('c-btn-icon')
+    expect((icon.element as HTMLElement).style.opacity).toBe('0.5')
+    expect(wrapper.find('.am-input-search-cancel').classes()).toContain('c-cancel')
+  })
+
+  it('InputSearch keeps the string / plain style form of the button key', () => {
+    const wrapper = mount(InputSearch, {
+      props: { enterButton: 'Go', classes: { button: 'c-btn' }, styles: { button: { color: 'blue', content: '""' } } },
+    })
+    const button = wrapper.find('.am-input-search-button')
+    expect(button.classes()).toContain('c-btn')
+    expect((button.element as HTMLElement).style.color).toBe('blue')
+    expect(wrapper.find('.am-input-search-button-content').text()).toBe('Go')
+
+    const semantic = mount(InputSearch, {
+      props: { enterButton: 'Go', classes: { button: { content: 'c-content' } }, styles: { button: { content: { color: 'red' } } } },
+    })
+    const content = semantic.find('.am-input-search-button-content')
+    expect(content.classes()).toContain('c-content')
+    expect((content.element as HTMLElement).style.color).toBe('red')
+  })
+
+  it('searchIcon also drives the icon of the boolean enter button, slot first', () => {
+    const byProp = mount(InputSearch, { props: { enterButton: true, searchIcon: () => h('i', { class: 'prop-icon' }) } })
+    expect(byProp.find('.am-input-search-button .prop-icon').exists()).toBe(true)
+    expect(byProp.find('.am-input-search-icon .prop-icon').exists()).toBe(true)
+    const bySlot = mount(InputSearch, {
+      props: { enterButton: true, searchIcon: () => h('i', { class: 'prop-icon' }) },
+      slots: { searchIcon: () => h('i', { class: 'slot-icon' }) },
+    })
+    expect(bySlot.find('.am-input-search-button .slot-icon').exists()).toBe(true)
+    expect(bySlot.find('.am-input-search-button .prop-icon').exists()).toBe(false)
+    expect(mount(InputSearch, { props: { enterButton: true } }).find('.am-input-search-button-icon svg').exists()).toBe(true)
+  })
+
+  it('InputOTP takes the PC `input` key and the `cell` alias', () => {
+    const wrapper = mount(InputOTP, {
+      props: { classes: { input: 'pc-cls', cell: 'cell-cls' }, styles: { input: { color: 'red' }, cell: { opacity: 0.5 } } },
+    })
+    const cell = wrapper.find('.am-otp-cell')
+    expect(cell.classes()).toEqual(expect.arrayContaining(['pc-cls', 'cell-cls']))
+    expect((cell.element as HTMLElement).style.color).toBe('red')
+    expect((cell.element as HTMLElement).style.opacity).toBe('0.5')
   })
 })

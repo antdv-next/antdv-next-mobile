@@ -12,8 +12,11 @@ export type BorderBeamColor = string | BorderBeamGradient
 
 export interface BorderBeamItem {
   color?: BorderBeamColor
+  /** Line width of this beam. A number is a length on the design draft, like the top-level prop. */
   lineWidth?: number | string
+  /** Outset of this beam. A number is a length on the design draft, like the top-level prop. */
   outset?: number | string
+  /** Size of the visible segment of this beam. A number is a length on the design draft, like the top-level prop. */
   size?: number | string
 }
 
@@ -34,11 +37,14 @@ export interface BorderBeamProps {
   duration?: number
   /** Per-beam config. Its length is the number of beams and wins over `count`. */
   items?: BorderBeamItem[]
-  /** Width of the beam line, numbers are px. Default `1px`. */
+  /** Width of the beam line. A number is a length on the design draft (scaled by `theme.token.designWidth`). Default `1px`. */
   lineWidth?: number | string
-  /** How far the beam layer sits outside the padding box of the host. Default: the border width of the host. */
+  /**
+   * How far the beam layer sits outside the padding box of the host. A number is a length on the design draft.
+   * Default: the border width of the host (`0` when the host clips its overflow).
+   */
   outset?: number | string
-  /** Size of the visible beam segment, numbers are px. Default `100`. */
+  /** Size of the visible beam segment. A number is a length on the design draft (scaled by `theme.token.designWidth`). Default `100`. */
   size?: number | string
   rootClass?: string
   classes?: BorderBeamSemanticClassNames

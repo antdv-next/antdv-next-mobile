@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CSSProperties } from 'vue'
+import type { ImagePreviewImage } from '../image-preview/interface'
 import type { ImageEmits, ImagePreviewConfig, ImageProps, ImageSlots } from './interface'
 import { PictureOutlined } from '@antdv-next/icons'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -36,7 +37,11 @@ const shouldLoad = ref(!props.lazy)
 const mergedFallback = computed(() => props.fallback ?? group?.fallback.value)
 const mergedSrc = computed(() => (useFallback.value ? mergedFallback.value : props.src))
 
-watch(() => props.src, () => {
+// the browser picks `srcset` over `src`, so it must not stay next to the fallback url
+const mergedSrcset = computed(() => (useFallback.value ? undefined : props.srcset))
+const mergedSizes = computed(() => (useFallback.value ? undefined : props.sizes))
+
+watch(() => [props.src, props.srcset], () => {
   useFallback.value = false
   status.value = 'loading'
 })
@@ -103,11 +108,25 @@ const innerOpen = ref(false)
 const previewOpen = computed(() => previewConfig.value.open ?? innerOpen.value)
 
 const previewProps = computed(() => {
-  const { open: _open, src: _src, maxScale, minScale, ...rest } = previewConfig.value
+  const { open: _open, src: _src, ...rest } = previewConfig.value
+  return rest
+})
+
+/** the preview image gets the same native attributes as the thumbnail (like PC) */
+// `srcset` would win over a dedicated `preview.src`, so it only follows the thumbnail url.
+// (a primitive computed: an inline `preview` object must not invalidate `previewImage` on every parent render)
+const hasPreviewSrc = computed(() => previewConfig.value.src !== undefined)
+const previewImage = computed<ImagePreviewImage | undefined>(() => {
+  if (!previewSrc.value)
+    return undefined
+  const sameSrc = !hasPreviewSrc.value
   return {
-    ...rest,
-    ...(maxScale !== undefined ? { maxZoom: maxScale } : {}),
-    ...(minScale !== undefined ? { minZoom: minScale } : {}),
+    src: previewSrc.value,
+    alt: props.alt,
+    crossorigin: props.crossorigin,
+    referrerpolicy: props.referrerpolicy,
+    srcset: sameSrc ? props.srcset : undefined,
+    sizes: sameSrc ? props.sizes : undefined,
   }
 })
 
@@ -125,7 +144,7 @@ watch(
     unregister?.()
     unregister = undefined
     if (value && group)
-      unregister = group.register(id, () => (previewSrc.value ? { src: previewSrc.value, alt: props.alt } : undefined))
+      unregister = group.register(id, () => previewImage.value)
   },
   { immediate: true },
 )
@@ -179,6 +198,12 @@ const classNames = computed(() => [
       :alt="alt"
       :crossorigin="crossorigin"
       :referrerpolicy="referrerpolicy"
+      :srcset="mergedSrcset"
+      :sizes="mergedSizes"
+      :decoding="decoding"
+      :loading="loading"
+      :fetchpriority="fetchpriority"
+      :usemap="usemap"
       draggable="false"
       @load="onLoad"
       @error="onError"
@@ -199,9 +224,13 @@ const classNames = computed(() => [
       v-if="previewEnabled && !inGroup"
       v-bind="previewProps"
       :open="previewOpen"
-      :images="previewSrc ? [{ src: previewSrc, alt }] : []"
+      :images="previewImage ? [previewImage] : []"
+      :fallback="mergedFallback"
       :show-index="false"
+      :classes="classes?.popup"
+      :styles="styles?.popup"
       @update:open="setPreviewOpen"
+      @after-open-change="emit('afterOpenChange', $event)"
       @click.stop
     />
   </div>

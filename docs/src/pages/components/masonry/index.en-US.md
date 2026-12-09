@@ -17,6 +17,8 @@ group:
 <demo src="./demo/basic.vue">Basic</demo>
 <demo src="./demo/image.vue">Image</demo>
 <demo src="./demo/dynamic.vue">Dynamic</demo>
+<demo src="./demo/fresh.vue">Dynamic height</demo>
+<demo src="./demo/style-class.vue">Custom semantic dom styling</demo>
 <demo src="./demo/infinite-scroll.vue" full>Load more on scroll</demo>
 
 ## API
@@ -25,10 +27,10 @@ group:
 
 | Property | Description | Type | Default |
 | --- | --- | --- | --- |
-| items | Masonry items, see [MasonryItemType](#masonry-item-type) | `MasonryItemType[]` | - |
+| items | Masonry items, see [MasonryItemType](#masonry-item-type). The type `T` of `data` flows into `itemRender` and `layoutChange` | `MasonryItemType<T>[]` | - |
 | columns | Number of columns | `number` | `2` |
 | gutter | Spacing between items. Numbers are px, strings are CSS lengths; `[horizontal, vertical]` for both directions, a missing or `0` vertical value equals the horizontal one | `number \| string \| [number \| string, number \| string]` | `--am-masonry-gutter` (`8px`) |
-| itemRender | Custom item rendering; the same-named slot wins | `(itemInfo: MasonryItemType & { index: number; column: number }) => VNodeChild` | - |
+| itemRender | Custom item rendering; the same-named slot wins | `(itemInfo: MasonryItemType<T> & { index: number; column: number }) => VNodeChild` | - |
 | fresh | Keep observing the size of every item and re-layout when one changes (for content whose height changes outside of loading) | `boolean` | `false` |
 | rootClass | Class name of the root element | `string` | - |
 | classes | Semantic class names: `root` / `item` | `MasonrySemanticClassNames` | - |
@@ -50,19 +52,19 @@ group:
 
 | Event | Description | Arguments |
 | --- | --- | --- |
-| layoutChange | Fired when every item is placed and the column of an item changed; returns the items with their `column` | `(sortInfo: MasonryLayoutInfo[])`, i.e. `(MasonryItemType & { column: number })[]` |
+| layoutChange | Fired when every item is placed and the column of an item changed; returns the items with their `column` | `(sortInfo: MasonryLayoutInfo<T>[])`, i.e. `(MasonryItemType<T> & { column: number })[]` |
 
 ### Slots {#slots}
 
 | Slot | Description | Params |
 | --- | --- | --- |
-| itemRender | Custom item rendering, wins over the `itemRender` prop | `MasonryItemType & { index: number; column: number }` |
+| itemRender | Custom item rendering, wins over the `itemRender` prop | `MasonryItemType<T> & { index: number; column: number }` |
 
 ### Methods {#methods}
 
 | Name | Description | Type |
 | --- | --- | --- |
-| nativeElement | The root element | `HTMLDivElement` |
+| nativeElement | The root element (`undefined` before mount) | `HTMLDivElement \| undefined` |
 | layout | Measure and lay out again (e.g. after a font or theme change) | `() => void` |
 
 ### Layout notes {#layout}
@@ -89,10 +91,11 @@ Customize through `theme.components.Masonry` of `ConfigProvider` or by overridin
 
 - `columns` only accepts a number, not the responsive `{ xs, sm, md ... }` breakpoint object, and defaults to `2` (`3` on PC). Mobile viewports have a single width; compute the column count yourself (e.g. with `useWindowSize()`) to adapt to tablets.
 - `gutter` does not accept breakpoint objects; it additionally accepts CSS length strings (e.g. `'0.5rem'`); its default comes from the `--am-masonry-gutter` token (`8px`), `0` on PC.
-- `classes` / `styles` only accept objects, not functions.
+- `classes` / `styles` only accept objects, not functions; there is no `masonry` entry on `ConfigProvider` for a global `class` / `style` / `classes` / `styles`, use `theme.components.Masonry` or the CSS variables instead.
 - The `itemRender` params match what PC really passes (including `index` and `column`), and `column` is declared in the type.
+- `items[].column` is floored and clamped to `[0, columns - 1]` (PC only clamps the upper bound).
 - `items[].height` takes part in the layout: items with a known height are placed before being measured (PC declares the field but does not use it).
 - `layoutChange` only fires when the column of an item changes (PC also fires when any field of `items` changes); every returned item always carries its `key`.
-- Positions are applied with CSS variables + `transform` and are transitioned (PC uses `top` / `inset-inline-start`); new items fade in, removed items disappear at once, there is no leave motion.
+- Positions are applied with CSS variables + `transform` and are transitioned (PC uses `top` / `inset-inline-start`); new items fade in, removed items disappear at once, there is no leave motion. RTL works through `[dir='rtl']`, there is no `-rtl` class.
 - Adds the `layout()` method for a manual re-layout and the `--am-masonry-*` design tokens (PC has no component tokens).
 - Does not depend on `@v-c/resize-observer`, the native `ResizeObserver` is used; without it the layout still runs on data changes and resource loads.

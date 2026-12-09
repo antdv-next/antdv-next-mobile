@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { VNode } from 'vue'
 import type { SpaceCompactProps, SpaceCompactSlots } from './interface'
-import { computed, h, inject } from 'vue'
+import { inject, ref } from 'vue'
 import { CompactItem, compactItemContextKey } from '../_base/compact'
+import { useOrientation } from '../_util/hooks'
+import RenderNode from '../_util/RenderNode'
 import { flattenChildren } from '../_util/vnode'
 import { useSize } from '../config-provider/context'
 import '../style'
@@ -20,34 +22,31 @@ const slots = defineSlots<SpaceCompactSlots>()
 const parent = inject(compactItemContextKey, null)
 
 const size = useSize(() => props.size ?? parent?.value.size)
-const orientation = computed(() => {
-  if (props.vertical !== undefined)
-    return props.vertical ? 'vertical' : 'horizontal'
-  return props.orientation ?? props.direction ?? 'horizontal'
-})
+// antdv-next precedence: `orientation` > `vertical` > `direction`
+const [orientation] = useOrientation(() => props.orientation, () => props.vertical, () => props.direction)
 
-/** Each child gets its own context with its position in the group. */
-function Items() {
-  const children = flattenChildren(slots.default?.())
-  const last = children.length - 1
-  return children.map((child, index) =>
-    h(
-      CompactItem,
-      {
-        key: (child as VNode)?.key ?? `am-compact-${index}`,
-        size: size.value,
-        orientation: orientation.value,
-        isFirstItem: index === 0 && (!parent || parent.value.isFirstItem),
-        isLastItem: index === last && (!parent || parent.value.isLastItem),
-      },
-      () => child,
-    ),
-  )
+// Slot content is collected while rendering (by the root `v-if`) so that it stays reactive;
+// like on PC nothing is rendered without children.
+let children: ReturnType<typeof flattenChildren> = []
+function collectChildren() {
+  children = flattenChildren(slots.default?.())
+  return children.length > 0
 }
+const getChildren = () => children
+const getKey = (child: unknown, index: number) => (child as VNode | null)?.key ?? `am-compact-${index}`
+
+const rootRef = ref<HTMLDivElement | null>(null)
+defineExpose({
+  get nativeElement() {
+    return rootRef.value
+  },
+})
 </script>
 
 <template>
   <div
+    v-if="collectChildren()"
+    ref="rootRef"
     v-bind="$attrs"
     class="am-space-compact"
     :class="[
@@ -60,6 +59,16 @@ function Items() {
       rootClass,
     ]"
   >
-    <Items />
+    <!-- each child gets its own context with its position in the group -->
+    <CompactItem
+      v-for="(child, index) in getChildren()"
+      :key="getKey(child, index)"
+      :size="size"
+      :orientation="orientation"
+      :is-first-item="index === 0 && (!parent || parent.isFirstItem)"
+      :is-last-item="index === getChildren().length - 1 && (!parent || parent.isLastItem)"
+    >
+      <RenderNode :node="child" />
+    </CompactItem>
   </div>
 </template>

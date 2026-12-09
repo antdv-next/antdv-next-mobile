@@ -22,6 +22,7 @@ API 与 Antdv Next 的 `Tabs` 对齐（`items`、`activeKey`、`type`、`size`�
 <demo src="./demo/type.vue" full>标签类型</demo>
 <demo src="./demo/size.vue" full>尺寸与居中</demo>
 <demo src="./demo/icon.vue" full>图标、禁用与附加内容</demo>
+<demo src="./demo/indicator.vue" full>指示条与滚动位置</demo>
 <demo src="./demo/swipeable.vue" full>滑动切换</demo>
 <demo src="./demo/sticky.vue" full>吸顶</demo>
 <demo src="./demo/slot.vue" full>自定义渲染</demo>
@@ -41,6 +42,9 @@ API 与 Antdv Next 的 `Tabs` 对齐（`items`、`activeKey`、`type`、`size`�
 | stretch | 标签等分标签栏宽度 | `boolean` | 标签不超过 4 个且未设置 `centered` 时为 `true` |
 | tabPlacement | 标签栏位置 | `'top' \| 'bottom'` | `'top'` |
 | animated | 是否使用动画切换，`true` 表示指示条与内容都开启 | `boolean \| { inkBar?: boolean, tabPane?: boolean }` | `{ inkBar: true, tabPane: false }` |
+| indicator | 自定义指示条的宽度与对齐方式。`size` 为数字时是设计稿上的长度，为函数时入参是激活标签的宽度（px） | `{ size?: number \| ((origin: number) => number), align?: 'start' \| 'center' \| 'end' }` | - |
+| scrollPosition | 标签栏溢出时激活标签滚动到的位置，数字为 `0`（起始）到 `1`（末尾）之间的比例；`auto` 只在激活标签不完全可见时滚动 | `'auto' \| 'start' \| 'center' \| 'end' \| number` | `'center'` |
+| tabBarExtraContent | 标签栏上的附加内容，直接传节点时位于右侧；同名位置的 `leftExtra` / `rightExtra` 插槽优先 | `VueNode \| { left?: VueNode, right?: VueNode }` | - |
 | swipeable | 是否可以左右滑动内容区域切换标签 | `boolean` | `false` |
 | sticky | 标签栏是否吸顶 | `boolean` | `false` |
 | offsetTop | 吸顶时与滚动容器顶部的距离 | `number \| string` | `0` |
@@ -62,17 +66,21 @@ API 与 Antdv Next 的 `Tabs` 对齐（`items`、`activeKey`、`type`、`size`�
 | disabled | 是否禁用 | `boolean` | `false` |
 | forceRender | 未激活过时也渲染内容 | `boolean` | `false` |
 | destroyOnHidden | 被隐藏时是否销毁内容，优先于 `Tabs` 的同名属性 | `boolean` | - |
-| class | 标签类名 | `string` | - |
-| style | 标签样式 | `CSSProperties` | - |
+| class | 标签页内容（面板）的类名 | `string` | - |
+| style | 标签页内容（面板）的样式 | `CSSProperties` | - |
 
 标签页内容默认懒渲染：首次激活时才渲染，之后保持挂载。
+
+`class` / `style` 与 Antdv Next 一致，作用在标签页内容上（`0.2.0` 及之前作用在标签上）；定制单个标签请使用 `labelRender` 插槽。
+
+当前激活的标签从 `items` 中移除时，会自动激活同一位置上最近的未禁用标签，并触发 `update:activeKey` 与 `change`。
 
 ### 事件 {#events}
 
 | 事件 | 说明 | 类型 |
 | --- | --- | --- |
 | change | 切换标签页时触发 | `(activeKey: string \| number) => void` |
-| tabClick | 点击标签时触发（包括禁用与已激活的标签） | `(key: string \| number, event: MouseEvent) => void` |
+| tabClick | 点击标签时触发（包括禁用与已激活的标签） | `(key: string \| number, event: MouseEvent \| KeyboardEvent) => void` |
 | update:activeKey | 切换标签页时触发，用于 `v-model:activeKey` | `(activeKey: string \| number) => void` |
 
 ### 插槽 {#slots}
@@ -82,8 +90,14 @@ API 与 Antdv Next 的 `Tabs` 对齐（`items`、`activeKey`、`type`、`size`�
 | labelRender | 自定义标签标题，优先于 `item.label` | `{ item: TabsItem, index: number }` |
 | contentRender | 自定义标签页内容，优先于 `item.content` | `{ item: TabsItem, index: number }` |
 | default | 没有 `content` 的标签页的兜底内容 | `{ item: TabsItem, index: number }` |
-| leftExtra | 标签栏左侧附加内容 | - |
-| rightExtra | 标签栏右侧附加内容 | - |
+| leftExtra | 标签栏左侧附加内容，优先于 `tabBarExtraContent.left` | - |
+| rightExtra | 标签栏右侧附加内容，优先于 `tabBarExtraContent` | - |
+
+### 方法 {#methods}
+
+| 名称 | 说明 | 类型 |
+| --- | --- | --- |
+| nativeElement | 根节点元素 | `HTMLElement` |
 
 ## 主题变量 {#design-token}
 
@@ -108,9 +122,16 @@ API 与 Antdv Next 的 `Tabs` 对齐（`items`、`activeKey`、`type`、`size`�
 
 ## 与 PC 端的差异 {#diff}
 
-- 新增 `type="capsule"`、`swipeable`、`sticky` / `offsetTop`、`stretch`；标签栏溢出时直接横向滚动并让激活项自动居中，不再使用「更多」下拉菜单（`more`、`moreIcon`、`popupClassName` 不支持）。
-- 不支持 `type="editable-card"` 及相关的 `addIcon`、`removeIcon`、`hideAdd`、`edit` 事件。
+- 新增 `type="capsule"`、`swipeable`、`sticky` / `offsetTop`、`stretch`，`TabsItem` 新增 `content` 的别名 `children`。
+- 标签栏溢出时原生横向滚动，不使用「更多」下拉菜单：不支持 `more`、`moreIcon`、`popupClassName`、`getPopupContainer`、`classes.popup` 与 `tabScroll` 事件。
+- `scrollPosition` 默认为 `center`（PC 为 `auto`），激活标签始终滚动到标签栏中间。
+- 未设置 `indicator.size` 时指示条宽度取 `--am-tabs-ink-bar-width`（PC 为标签宽度）；`indicator.size` 为数字时是设计稿上的长度，随 `--am-unit` 缩放。
+- 不支持 `type="editable-card"` 及相关的 `addIcon`、`removeIcon`、`hideAdd`、`edit` 事件、`TabsItem.closable` / `closeIcon`、`classes.remove`。
 - `tabPlacement` 只支持 `top` 和 `bottom`，移动端不提供左右布局。
-- 不支持 `renderTabBar`、`indicator`、`tabBarGutter`、`tabBarStyle`、`tabScroll` 事件；指示条宽度通过 `--am-tabs-ink-bar-width` 调整。
+- 不支持 `renderTabBar`、`tabBarGutter`（使用 `--am-tabs-tab-padding-inline`）、`tabBarStyle`（使用 `styles.header`），以及已废弃的 `indicatorSize`、`destroyInactiveTabPane`。
+- 附加内容遵循本库「插槽优先」的约定：`leftExtra` / `rightExtra` 插槽优先于 `tabBarExtraContent`（PC 为属性优先）。
 - 不支持声明式的 `TabPane` 子组件，统一使用 `items`；`default` 插槽改为没有 `content` 的标签页的兜底内容。
-- `key` 支持 `number`；`animated` 为 `true` 时内容区域也会滑动切换。
+- `defaultActiveKey` 缺省时取第一个未禁用的标签（PC 取第一个标签）；激活标签被移除后重新选中时会跳过禁用项并触发 `change`。
+- `key` 支持 `number`，`label` 可省略（由 `labelRender` 提供）；`TabsItem` 不接受任意额外字段的类型声明。
+- `animated` 为 `true` 时内容区域滑动切换（PC 为淡入淡出）。
+- `classes` / `styles` 只支持对象形式；`size` 为 `'small' \| 'middle' \| 'large'`；方向由 `ConfigProvider` 的 `direction` 决定，没有 `direction`、`prefixCls`、`locale` 属性。

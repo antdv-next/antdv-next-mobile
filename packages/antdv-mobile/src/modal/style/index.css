@@ -47,6 +47,12 @@
   background: var(--am-color-fill-tertiary);
 }
 
+.am-modal-close-disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
 .am-modal-content {
   display: flex;
   flex: 1;
@@ -90,6 +96,15 @@
   word-break: break-word;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+}
+
+.am-modal-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+  color: var(--am-color-primary);
+  font-size: 28px;
 }
 
 .am-modal-title + .am-modal-body {
@@ -195,4 +210,9 @@
 
 .am-modal-icon-confirm {
   color: var(--am-color-warning);
+}
+
+.am-modal-mask-blur {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 }

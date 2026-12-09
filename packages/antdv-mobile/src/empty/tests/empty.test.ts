@@ -55,6 +55,29 @@ describe('Empty', () => {
     expect(noImage.find('.am-empty-image').exists()).toBe(false)
   })
 
+  it('hides the description for an empty string like PC, the slot still wins', () => {
+    const empty = mount(Empty, { props: { description: '' } })
+    expect(empty.find('.am-empty-description').exists()).toBe(false)
+    const nil = mount(Empty, { props: { description: null } })
+    expect(nil.find('.am-empty-description').exists()).toBe(false)
+    const fallback = mount(Empty, { props: { description: true } })
+    expect(fallback.find('.am-empty-description').text()).toBe('暂无数据')
+    const slot = mount(Empty, { props: { description: '' }, slots: { description: () => 'slot' } })
+    expect(slot.find('.am-empty-description').text()).toBe('slot')
+  })
+
+  it('uses the locale text as image alt when the description is not a text', () => {
+    const wrapper = mount(Empty, { props: { image: 'empty.png', description: '' } })
+    expect(wrapper.find('img').attributes('alt')).toBe('暂无数据')
+  })
+
+  it('exposes nativeElement', () => {
+    const wrapper = mount(Empty)
+    expect((wrapper.vm as any).nativeElement).toBe(wrapper.element)
+    wrapper.unmount()
+    expect((wrapper.vm as any).nativeElement).toBe(null)
+  })
+
   it('renders default slot as footer', () => {
     const wrapper = mount(Empty, { slots: { default: () => h('button', 'Create') } })
     expect(wrapper.find('.am-empty-footer button').text()).toBe('Create')

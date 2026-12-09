@@ -7,6 +7,7 @@ import { computed, onMounted, provide, ref, shallowRef, watch } from 'vue'
 import { isRenderable } from '../_util'
 import { nextZIndex, useClickAway, useControlled, useEventListener } from '../_util/hooks'
 import RenderNode from '../_util/RenderNode'
+import { useDisabled } from '../config-provider/context'
 import { dropdownContextKey } from './context'
 import '../style'
 import './style/index.css'
@@ -16,6 +17,7 @@ defineOptions({ name: 'AmDropdown', inheritAttrs: false })
 const props = withDefaults(defineProps<DropdownProps>(), {
   activeKey: undefined,
   defaultActiveKey: null,
+  disabled: undefined,
   closeOnMaskClick: true,
   closeOnClickAway: true,
   arrowIcon: undefined,
@@ -29,6 +31,7 @@ const navRef = ref<HTMLElement>()
 const items = shallowRef<DropdownItemRegistration[]>([])
 const rect = ref({ top: 0, left: 0, width: 0 })
 const zIndex = ref<number | undefined>(props.zIndex)
+const mergedDisabled = useDisabled(() => props.disabled)
 
 const [activeKey, setActiveKey] = useControlled<typeof props, 'activeKey', Key | null>(props, 'activeKey', {
   defaultValue: () => props.defaultActiveKey ?? null,
@@ -91,6 +94,11 @@ watch(activeKey, (key, prev) => {
   if (key !== null && prev === null)
     prepare()
 })
+watch(mergedDisabled, (disabled) => {
+  // the bar was disabled while a panel is open: collapse it (unless that item opted out)
+  if (disabled && items.value.find(item => item.key === activeKey.value)?.disabled())
+    close()
+})
 watch(() => props.zIndex, (value) => {
   if (value !== undefined)
     zIndex.value = value
@@ -121,6 +129,7 @@ const context: DropdownContext = {
   zIndex,
   getContainer: computed(() => props.getContainer),
   closeOnMaskClick: computed(() => props.closeOnMaskClick),
+  disabled: mergedDisabled,
   register,
   sort,
   close,
@@ -135,7 +144,7 @@ defineExpose<DropdownExpose>({ close })
     ref="rootRef"
     v-bind="$attrs"
     class="am-dropdown"
-    :class="[{ 'am-dropdown-open': activeKey !== null }, rootClass, classes?.root]"
+    :class="[{ 'am-dropdown-open': activeKey !== null, 'am-dropdown-disabled': mergedDisabled }, rootClass, classes?.root]"
     :style="styles?.root"
   >
     <div ref="navRef" class="am-dropdown-nav" :class="classes?.nav" :style="styles?.nav">

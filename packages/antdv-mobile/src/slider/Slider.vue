@@ -4,7 +4,7 @@ import type { VueNode } from '../_util/type'
 import type { SliderEmits, SliderExpose, SliderMarkObject, SliderProps, SliderSlots, SliderValue } from './interface'
 import { computed, isVNode, nextTick, onBeforeUnmount, ref } from 'vue'
 import { clamp, isObject, preventDefault } from '../_util'
-import { useControlled } from '../_util/hooks'
+import { useControlled, useOrientation } from '../_util/hooks'
 import RenderNode from '../_util/RenderNode'
 import { useConfig, useDisabled } from '../config-provider/context'
 import { useFormItemInputContext } from '../form/context'
@@ -24,6 +24,7 @@ const props = withDefaults(defineProps<SliderProps>(), {
   reverse: false,
   vertical: false,
   keyboard: true,
+  ariaRequired: undefined,
 })
 const emit = defineEmits<SliderEmits>()
 defineSlots<SliderSlots>()
@@ -37,12 +38,16 @@ const formItem = useFormItemInputContext()
 const bodyRef = ref<HTMLElement>()
 const handleRefs = ref<HTMLElement[]>([])
 
-const isVertical = computed(() => (props.orientation ? props.orientation === 'vertical' : props.vertical))
+const [, isVertical] = useOrientation(() => props.orientation, () => props.vertical)
 const isRtl = computed(() => config.direction.value === 'rtl')
+// `range` is `boolean | object`: an object enables the range mode as well
+const isRange = computed(() => !!props.range)
+// without `included` there is no track to grab
+const draggableTrack = computed(() => isObject(props.range) && !!props.range.draggableTrack && props.included)
 
 // ---------- value ----------
 const [value, setValue] = useControlled(props, 'value', {
-  defaultValue: (): SliderValue => props.defaultValue ?? (props.range ? [props.min, props.min] : props.min),
+  defaultValue: (): SliderValue => props.defaultValue ?? (isRange.value ? [props.min, props.min] : props.min),
   onChange: (val: SliderValue) => {
     emit('update:value', val)
     emit('change', val)
@@ -58,7 +63,7 @@ function toNumber(val: unknown) {
 /** Normalized handle values: one item, or two sorted items in range mode. */
 const values = computed<number[]>(() => {
   const raw = value.value
-  if (props.range) {
+  if (isRange.value) {
     const list = Array.isArray(raw) ? raw : [raw, raw]
     const start = toNumber(list[0])
     const end = toNumber(list[1] ?? list[0])
@@ -68,7 +73,7 @@ const values = computed<number[]>(() => {
 })
 
 function toOutput(list: number[]): SliderValue {
-  return props.range ? list.slice(0, 2) : list[0]
+  return isRange.value ? list.slice(0, 2) : list[0]
 }
 
 function isSame(a: number[], b: number[]) {
@@ -149,7 +154,10 @@ function offsetStyle(percent: number): CSSProperties {
 
 const trackRange = computed<[number, number]>(() => {
   const list = values.value
-  return props.range ? [list[0], list[1]] : [props.min, list[0]]
+  if (isRange.value)
+    return [list[0], list[1]]
+  const start = clamp(props.startPoint ?? props.min, props.min, props.max)
+  return [Math.min(start, list[0]), Math.max(start, list[0])]
 })
 
 const trackStyle = computed<CSSProperties>(() => {
@@ -177,12 +185,18 @@ const dotList = computed<number[]>(() => {
 // ---------- tooltip bubble ----------
 const dragging = ref(false)
 const activeIndex = ref(-1)
+/** Set while the whole track is dragged (`range.draggableTrack`). */
+const trackDrag = ref<{ origin: number, values: number[] }>()
+
+function isHandleActive(index: number) {
+  return dragging.value && (!!trackDrag.value || activeIndex.value === index)
+}
 
 function isTooltipVisible(index: number) {
   const tooltip = props.tooltip
   if (tooltip?.formatter === null)
     return false
-  return tooltip?.open ?? (dragging.value && activeIndex.value === index)
+  return tooltip?.open ?? isHandleActive(index)
 }
 
 function getTooltipContent(val: number): VueNode {
@@ -191,7 +205,8 @@ function getTooltipContent(val: number): VueNode {
 }
 
 // ---------- drag ----------
-function getPointValue(clientX: number, clientY: number) {
+/** Value under the pointer, clamped to [min, max] but not snapped. */
+function getRawPointValue(clientX: number, clientY: number) {
   const rect = bodyRef.value?.getBoundingClientRect()
   if (!rect)
     return values.value[0]
@@ -206,18 +221,40 @@ function getPointValue(clientX: number, clientY: number) {
     if (isRtl.value !== props.reverse)
       ratio = 1 - ratio
   }
-  return snap(props.min + clamp(ratio, 0, 1) * (props.max - props.min))
+  return props.min + clamp(ratio, 0, 1) * (props.max - props.min)
+}
+
+function getPointValue(clientX: number, clientY: number) {
+  return snap(getRawPointValue(clientX, clientY))
 }
 
 /** Move the active handle; handles may cross each other in range mode. */
 function moveActive(next: number) {
   const list = values.value.slice()
   list[activeIndex.value] = next
-  if (props.range && list[0] > list[1]) {
+  if (isRange.value && list[0] > list[1]) {
     list.reverse()
     activeIndex.value = 1 - activeIndex.value
   }
   commit(list)
+}
+
+/** Move both handles by the distance the pointer travelled, keeping their distance. */
+function moveTrack(raw: number) {
+  const state = trackDrag.value!
+  const [from, to] = state.values
+  const width = to - from
+  const limit = props.max - width
+  const start = Math.min(snap(clamp(from + raw - state.origin, props.min, limit)), limit)
+  const decimals = Math.max(getDecimals(from), getDecimals(to), getDecimals(start))
+  commit([Number(start.toFixed(decimals)), Number((start + width).toFixed(decimals))])
+}
+
+function moveTo(clientX: number, clientY: number) {
+  if (trackDrag.value)
+    moveTrack(getRawPointValue(clientX, clientY))
+  else
+    moveActive(getPointValue(clientX, clientY))
 }
 
 function startDrag(clientX: number, clientY: number, target: EventTarget | null) {
@@ -228,10 +265,20 @@ function startDrag(clientX: number, clientY: number, target: EventTarget | null)
     dragging.value = true
     return
   }
-  const next = getPointValue(clientX, clientY)
   const list = values.value
+  if (draggableTrack.value) {
+    const raw = getRawPointValue(clientX, clientY)
+    if (raw > list[0] && raw < list[1]) {
+      // pressing between the two handles grabs the track, nothing jumps
+      activeIndex.value = -1
+      trackDrag.value = { origin: raw, values: list.slice() }
+      dragging.value = true
+      return
+    }
+  }
+  const next = getPointValue(clientX, clientY)
   let index = 0
-  if (props.range) {
+  if (isRange.value) {
     const d0 = Math.abs(list[0] - next)
     const d1 = Math.abs(list[1] - next)
     index = d0 === d1 ? (next < list[0] ? 0 : 1) : d0 < d1 ? 0 : 1
@@ -245,6 +292,7 @@ function endDrag() {
   if (!dragging.value)
     return
   dragging.value = false
+  trackDrag.value = undefined
   emit('changeComplete', toOutput(values.value))
 }
 
@@ -263,7 +311,7 @@ function handleTouchMove(event: TouchEvent) {
     return
   preventDefault(event)
   const point = event.touches[0]
-  moveActive(getPointValue(point.clientX, point.clientY))
+  moveTo(point.clientX, point.clientY)
 }
 
 function handleTouchEnd() {
@@ -274,7 +322,7 @@ function handleTouchEnd() {
 // mouse support, so the slider also works in desktop browsers
 function handleMouseMove(event: MouseEvent) {
   if (dragging.value)
-    moveActive(getPointValue(event.clientX, event.clientY))
+    moveTo(event.clientX, event.clientY)
 }
 
 function removeMouseListeners() {
@@ -369,16 +417,16 @@ function handleBlur(event: FocusEvent) {
   formItem.onFieldBlur()
 }
 
-function getAriaLabel(index: number) {
-  const label = props.ariaLabelForHandle
-  return Array.isArray(label) ? label[index] : label
+/** Per-handle props accept one value for every handle or an array indexed by handle. */
+function pick<T>(prop: T | T[] | undefined, index: number): T | undefined {
+  return Array.isArray(prop) ? prop[index] : prop
 }
 
 const classNames = computed(() => [
   'am-slider',
   isVertical.value ? 'am-slider-vertical' : 'am-slider-horizontal',
   {
-    'am-slider-range': props.range,
+    'am-slider-range': isRange.value,
     'am-slider-reverse': props.reverse,
     'am-slider-disabled': disabled.value,
     'am-slider-dragging': dragging.value,
@@ -407,7 +455,12 @@ defineExpose<SliderExpose>({
   >
     <div ref="bodyRef" class="am-slider-body">
       <div class="am-slider-rail" :class="classes?.rail" :style="styles?.rail" />
-      <div v-if="included" class="am-slider-track" :class="classes?.track" :style="[trackStyle, styles?.track]" />
+      <div
+        v-if="included"
+        class="am-slider-track"
+        :class="[{ 'am-slider-track-draggable': draggableTrack }, classes?.track]"
+        :style="[trackStyle, styles?.track]"
+      />
       <div v-if="dotList.length" class="am-slider-step">
         <span
           v-for="point in dotList"
@@ -423,12 +476,16 @@ defineExpose<SliderExpose>({
         :key="index"
         ref="handleRefs"
         class="am-slider-handle"
-        :class="[{ 'am-slider-handle-active': dragging && activeIndex === index }, classes?.handle]"
+        :class="[{ 'am-slider-handle-active': isHandleActive(index) }, classes?.handle]"
         :style="[offsetStyle(getPercent(item)), styles?.handle]"
         role="slider"
         :tabindex="disabled ? -1 : 0"
         :data-index="index"
-        :aria-label="getAriaLabel(index)"
+        :aria-label="pick(ariaLabelForHandle, index)"
+        :aria-labelledby="pick(ariaLabelledByForHandle, index)"
+        :aria-describedby="pick(ariaDescribedByForHandle, index)"
+        :aria-required="ariaRequired"
+        :aria-valuetext="pick(ariaValueTextFormatterForHandle, index)?.(item)"
         :aria-valuemin="min"
         :aria-valuemax="max"
         :aria-valuenow="item"
@@ -439,7 +496,7 @@ defineExpose<SliderExpose>({
         @focus="handleFocus"
         @blur="handleBlur"
       >
-        <slot name="handle" :value="item" :index="index" :dragging="dragging && activeIndex === index">
+        <slot name="handle" :value="item" :index="index" :dragging="isHandleActive(index)">
           <span class="am-slider-thumb" />
         </slot>
         <Transition name="am-fade">

@@ -63,24 +63,35 @@ const groupIconSlot = computed(() => group.value?.iconSlot())
 
 const iconContext = computed<CheckboxIconContext>(() => ({
   checked: checked.value,
-  indeterminate: props.indeterminate && !checked.value,
+  // pure style control like antdv-next: it also wins over the checked look
+  indeterminate: !!props.indeterminate,
   disabled: disabled.value,
 }))
 
 // ---------- group registration (keeps `value` clean when an item is removed) ----------
+// The group only keeps values of registered checkboxes, so follow `value` and `skipGroup` like antdv-next.
+let registration: { group: NonNullable<typeof injectedGroup>, value: any } | undefined
+function syncRegistration(mounted = true) {
+  if (registration) {
+    registration.group.unregister(registration.value)
+    registration = undefined
+  }
+  if (mounted && group.value) {
+    registration = { group: group.value, value: props.value }
+    group.value.register(props.value)
+  }
+}
 onMounted(() => {
-  group.value?.register(props.value)
+  syncRegistration()
   if (props.autoFocus)
     inputRef.value?.focus()
 })
-watch(
-  () => props.value,
-  (val, prev) => {
-    group.value?.unregister(prev)
-    group.value?.register(val)
-  },
-)
-onBeforeUnmount(() => group.value?.unregister(props.value))
+watch([() => props.value, () => props.skipGroup], () => {
+  // before mount (and on the server) nothing is registered yet
+  if (rootRef.value)
+    syncRegistration()
+})
+onBeforeUnmount(() => syncRegistration(false))
 
 function syncNative() {
   // A controlled checkbox may reject the change, keep the native input in sync with the state.
@@ -107,6 +118,8 @@ function handleChange(event: Event) {
     nativeEvent: event,
   }
   if (group.value) {
+    // like antdv-next: a grouped checkbox still reports the boolean, the group owns the state
+    emit('update:checked', nextChecked)
     group.value.toggle(props.value)
     emit('change', changeEvent)
   }

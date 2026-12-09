@@ -163,7 +163,9 @@
 }
 
 .am-tabs-ink-bar-animated {
-  transition: transform var(--am-motion-duration-slow) var(--am-motion-ease-out);
+  transition:
+    transform var(--am-motion-duration-slow) var(--am-motion-ease-out),
+    width var(--am-motion-duration-slow) var(--am-motion-ease-out);
 }
 
 /* ---------- type: card ---------- */

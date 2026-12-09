@@ -101,7 +101,9 @@
 }
 
 .am-select-option-icon {
+  display: inline-flex;
   flex: none;
+  align-items: center;
   color: var(--am-select-active-color);
 }
 

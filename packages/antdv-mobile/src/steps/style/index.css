@@ -15,6 +15,7 @@
   --am-steps-error-color: var(--am-color-error);
   --am-steps-wait-color: var(--am-color-text-tertiary);
   --am-steps-item-gap: var(--am-padding);
+  --am-steps-progress-size: calc(var(--am-steps-icon-size) + 8px);
   /* resolved box of the icon area */
   --am-steps-icon-width: var(--am-steps-icon-size);
   --am-steps-icon-height: var(--am-steps-icon-size);
@@ -65,7 +66,57 @@
 }
 
 /* ---------- icon ---------- */
-.am-steps-item-icon {
+.am-steps-item {
+  /* resolved look of the icon box, set per status / variant */
+  --am-steps-item-icon-color: var(--am-color-text-secondary);
+  --am-steps-item-icon-bg: var(--am-color-fill-secondary);
+  --am-steps-item-icon-border-color: transparent;
+  --am-steps-item-dot-color: var(--am-color-text-quaternary);
+}
+
+.am-steps-item-process {
+  --am-steps-item-icon-color: var(--am-color-text-light-solid);
+  --am-steps-item-icon-bg: var(--am-steps-process-color);
+  --am-steps-item-dot-color: var(--am-steps-process-color);
+}
+
+.am-steps-item-finish {
+  --am-steps-item-icon-color: var(--am-steps-finish-color);
+  --am-steps-item-icon-bg: var(--am-color-primary-bg-hover);
+  --am-steps-item-dot-color: var(--am-steps-finish-color);
+}
+
+.am-steps-item-error {
+  --am-steps-item-icon-color: var(--am-steps-error-color);
+  --am-steps-item-icon-bg: var(--am-color-error-bg-hover);
+  --am-steps-item-dot-color: var(--am-steps-error-color);
+}
+
+.am-steps-outlined > .am-steps-item {
+  --am-steps-item-icon-color: var(--am-color-text-quaternary);
+  --am-steps-item-icon-bg: transparent;
+  --am-steps-item-icon-border-color: var(--am-color-text-quaternary);
+}
+
+.am-steps-outlined > .am-steps-item-process {
+  --am-steps-item-icon-color: var(--am-steps-process-color);
+  --am-steps-item-icon-border-color: var(--am-steps-process-color);
+}
+
+.am-steps-outlined > .am-steps-item-finish {
+  --am-steps-item-icon-color: var(--am-steps-finish-color);
+  --am-steps-item-icon-border-color: var(--am-steps-finish-color);
+}
+
+.am-steps-outlined > .am-steps-item-error {
+  --am-steps-item-icon-color: var(--am-steps-error-color);
+  --am-steps-item-icon-border-color: var(--am-steps-error-color);
+}
+
+/* `ori-icon` is the default icon handed to `iconRender` as `oriNode` */
+.am-steps-item-icon,
+.am-steps-item-ori-icon {
+  position: relative;
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -73,34 +124,28 @@
   box-sizing: border-box;
   width: var(--am-steps-icon-width);
   height: var(--am-steps-icon-height);
-  color: var(--am-color-text-secondary);
+  color: var(--am-steps-item-icon-color);
   font-size: var(--am-steps-icon-font-size);
   line-height: 1;
-  background: var(--am-color-fill-secondary);
+  background: var(--am-steps-item-icon-bg);
+  border: var(--am-line-width) solid var(--am-steps-item-icon-border-color);
   border-radius: 50%;
   transition:
     background-color var(--am-motion-duration-mid),
+    border-color var(--am-motion-duration-mid),
     color var(--am-motion-duration-mid);
 }
 
-.am-steps-item-process > .am-steps-item-icon {
-  color: var(--am-color-text-light-solid);
-  background: var(--am-steps-process-color);
-}
-
-.am-steps-item-finish > .am-steps-item-icon {
-  color: var(--am-steps-finish-color);
-  background: var(--am-color-primary-bg-hover);
-}
-
-.am-steps-item-error > .am-steps-item-icon {
-  color: var(--am-steps-error-color);
-  background: var(--am-color-error-bg-hover);
+.am-steps-item-ori-icon {
+  width: var(--am-steps-icon-size);
+  height: var(--am-steps-icon-size);
 }
 
 .am-steps-item-custom > .am-steps-item-icon,
+.am-steps-item-ellipsis > .am-steps-item-icon,
 .am-steps-dot .am-steps-item-icon {
   background: transparent;
+  border: 0;
 }
 
 .am-steps-item-custom > .am-steps-item-icon {
@@ -119,26 +164,81 @@
 
 .am-steps-item-dot {
   flex: none;
+  box-sizing: border-box;
   width: var(--am-steps-dot-size);
   height: var(--am-steps-dot-size);
-  background: var(--am-color-text-quaternary);
+  background: var(--am-steps-item-dot-color);
   border-radius: 50%;
   transition:
     background-color var(--am-motion-duration-mid),
     transform var(--am-motion-duration-mid);
 }
 
-.am-steps-item-finish .am-steps-item-dot {
-  background: var(--am-steps-finish-color);
-}
-
 .am-steps-item-process .am-steps-item-dot {
-  background: var(--am-steps-process-color);
   transform: scale(1.25);
 }
 
-.am-steps-item-error .am-steps-item-dot {
-  background: var(--am-steps-error-color);
+.am-steps-outlined .am-steps-item-dot {
+  background: transparent;
+  border: var(--am-line-width) solid var(--am-steps-item-dot-color);
+}
+
+/* ---------- maxCount: collapsed steps ---------- */
+.am-steps-item-ellipsis > .am-steps-item-icon {
+  color: var(--am-steps-wait-color);
+  font-size: var(--am-steps-custom-icon-font-size);
+}
+
+.am-steps-item-ellipsis.am-steps-item-finish > .am-steps-item-icon {
+  color: var(--am-steps-finish-color);
+}
+
+.am-steps-item-ellipsis.am-steps-item-error > .am-steps-item-icon {
+  color: var(--am-steps-error-color);
+}
+
+.am-steps-item-ellipsis.am-steps-item-disabled {
+  cursor: default;
+}
+
+/* the dot box is tiny: keep the ellipsis clear of the rails on both sides */
+.am-steps-dot > .am-steps-item-ellipsis > .am-steps-item-icon {
+  font-size: calc(var(--am-steps-dot-size) + var(--am-steps-rail-gap));
+}
+
+/* ---------- percent: progress ring ---------- */
+.am-steps-with-progress {
+  /* the ring overflows the icon box */
+  padding-top: calc((var(--am-steps-progress-size) - var(--am-steps-icon-size)) / 2);
+}
+
+.am-steps-with-progress.am-steps-title-horizontal {
+  padding-inline-start: calc((var(--am-steps-progress-size) - var(--am-steps-icon-size)) / 2);
+}
+
+.am-steps-item-progress-icon-svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--am-steps-progress-size);
+  height: var(--am-steps-progress-size);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.am-steps-item-progress-icon-circle {
+  fill: none;
+  stroke-width: 6;
+}
+
+.am-steps-item-progress-icon-circle-rail {
+  stroke: var(--am-color-fill-secondary);
+}
+
+.am-steps-item-progress-icon-circle-ptg {
+  stroke: var(--am-steps-process-color);
+  stroke-linecap: round;
+  transition: stroke-dasharray var(--am-motion-duration-mid);
 }
 
 /* ---------- text ---------- */
@@ -181,6 +281,24 @@
 
 .am-steps-item-error .am-steps-item-content {
   color: var(--am-steps-error-color);
+}
+
+/* ---------- ellipsis: single line text ---------- */
+.am-steps-ellipsis .am-steps-item-section {
+  max-width: 100%;
+}
+
+.am-steps-ellipsis .am-steps-item-header {
+  flex-wrap: nowrap;
+}
+
+.am-steps-ellipsis .am-steps-item-title,
+.am-steps-ellipsis .am-steps-item-subtitle,
+.am-steps-ellipsis .am-steps-item-content {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* ---------- rail ---------- */

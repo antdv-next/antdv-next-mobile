@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'vue'
 import type { SizeType, ValidateStatus, VueNode } from '../_util/type'
 import type { Variant } from '../form/context'
+import type { InputFocusOptions } from '../input/interface'
 
 export type InputNumberValueType = number | string
 export type InputNumberMode = 'input' | 'spinner'
@@ -21,11 +22,27 @@ export interface InputNumberControlsConfig {
   downIcon?: VueNode
 }
 
+export interface InputNumberAllowClearConfig {
+  /** Custom clear icon. The `clearIcon` slot wins. */
+  clearIcon?: VueNode
+  /** Disable (hide) the clear button */
+  disabled?: boolean
+  /** Accessible name of the clear button. Defaults to the locale text. */
+  label?: string
+}
+
+/** The native `FocusOptions` plus `cursor` */
+export interface InputNumberFocusOptions extends FocusOptions {
+  /** Where to put the caret after focusing */
+  cursor?: InputFocusOptions['cursor']
+}
+
 export interface InputNumberSemanticClassNames {
   root?: string
   input?: string
   prefix?: string
   suffix?: string
+  clear?: string
   action?: string
 }
 
@@ -34,6 +51,7 @@ export interface InputNumberSemanticStyles {
   input?: CSSProperties
   prefix?: CSSProperties
   suffix?: CSSProperties
+  clear?: CSSProperties
   action?: CSSProperties
 }
 
@@ -54,8 +72,14 @@ export interface InputNumberProps {
   controls?: boolean | InputNumberControlsConfig
   /** `spinner`: − / + buttons on both sides (mobile default). `input`: a plain numeric field. */
   mode?: InputNumberMode
+  /**
+   * Called when the value is committed (blur / step / external change), not on every keystroke:
+   * `info.userTyping` is always `false` and `info.input` is `''`.
+   */
   formatter?: (value: InputNumberValueType, info: InputNumberFormatterInfo) => string
   parser?: (displayValue: string) => InputNumberValueType
+  /** Decimal separator of the displayed text (e.g. `','`). Ignored when `formatter` / `parser` is set. */
+  decimalSeparator?: string
   /** Emit the value as a string (keeps trailing zeros and long decimals) */
   stringMode?: boolean
   /** Commit (clamp + format) the typed text on blur. Default `true`. */
@@ -64,6 +88,8 @@ export interface InputNumberProps {
   keyboard?: boolean
   /** Keep stepping while a button is pressed. Default `true`. */
   longPress?: boolean
+  /** Show a clear button when the field has a value. The cleared value is `null`. */
+  allowClear?: boolean | InputNumberAllowClearConfig
   prefix?: VueNode
   suffix?: VueNode
   status?: ValidateStatus
@@ -90,6 +116,8 @@ export interface InputNumberEmits {
   'pressEnter': [event: KeyboardEvent]
   'focus': [event: FocusEvent]
   'blur': [event: FocusEvent]
+  /** The clear button was tapped */
+  'clear': []
 }
 
 export interface InputNumberSlots {
@@ -97,10 +125,11 @@ export interface InputNumberSlots {
   suffix?: () => any
   upIcon?: () => any
   downIcon?: () => any
+  clearIcon?: () => any
 }
 
 export interface InputNumberInstance {
-  focus: (options?: FocusOptions) => void
+  focus: (options?: InputNumberFocusOptions) => void
   blur: () => void
   /** The native `<input>` */
   input: HTMLInputElement | undefined

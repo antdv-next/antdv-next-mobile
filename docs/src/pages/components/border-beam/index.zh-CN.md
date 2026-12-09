@@ -35,12 +35,14 @@ group:
 | count | 均匀分布的流光数量，应为正整数（小数向下取整，非法值按 `1` 处理） | `number` | `1` |
 | duration | 流光绕行一圈的时间，单位秒 | `number` | `6` |
 | items | 每条流光的配置。数组长度决定流光数量，并且优先于 `count`；未设置的属性继承顶层的 `color`、`lineWidth`、`outset` 和 `size` | [BorderBeamItem](#borderbeamitem)`[]` | - |
-| lineWidth | 流光线宽，数字按像素处理 | `number \| string` | `1px` |
-| outset | 流光层相对容器内边缘的外扩距离，数字按像素处理 | `number \| string` | 容器的边框宽度（容器裁剪溢出时为 `0`） |
-| size | 流光可见段的尺寸，数字按像素处理 | `number \| string` | `100` |
+| lineWidth | 流光线宽，数字按设计稿长度处理 | `number \| string` | `1px` |
+| outset | 流光层相对容器内边缘的外扩距离，数字按设计稿长度处理 | `number \| string` | 容器的边框宽度（容器裁剪溢出时为 `0`） |
+| size | 流光可见段的尺寸，数字按设计稿长度处理 | `number \| string` | `100` |
 | rootClass | 流光层的类名 | `string` | - |
 | classes | 语义化类名：`root`（流光层） | `BorderBeamSemanticClassNames` | - |
 | styles | 语义化样式：`root`（流光层） | `BorderBeamSemanticStyles` | - |
+
+`lineWidth`、`outset`、`size` 为数字时是设计稿上的长度：按 `theme.token.designWidth` 换算并随 `--am-unit` 缩放，默认 375 设计稿下等同于像素。纯数字字符串（如 `'4'`）与数字等价，带单位的字符串（如 `'2px'`、`'0.5rem'`）原样使用。
 
 传给 `BorderBeam` 的 `class`、`style` 和其他属性会落在每一个流光层上，而不是容器上。
 
@@ -49,9 +51,9 @@ group:
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | color | 当前流光的颜色配置 | `string \| { color: string, percent: number }[]` | - |
-| lineWidth | 当前流光的线宽，数字按像素处理 | `number \| string` | - |
-| outset | 当前流光相对容器内边缘的外扩距离 | `number \| string` | - |
-| size | 当前流光可见段的尺寸，数字按像素处理 | `number \| string` | - |
+| lineWidth | 当前流光的线宽，数字按设计稿长度处理 | `number \| string` | - |
+| outset | 当前流光相对容器内边缘的外扩距离，数字按设计稿长度处理 | `number \| string` | - |
+| size | 当前流光可见段的尺寸，数字按设计稿长度处理 | `number \| string` | - |
 
 ### 插槽 {#slots}
 
@@ -100,10 +102,13 @@ group:
 
 ## 与 PC 端的差异 {#diff}
 
-- 属性、插槽与 PC 完全一致；去掉了 `prefixCls`，按本库约定新增 `classes` / `styles`（`root`）。
+- 属性、插槽的名称与类型与 PC 一致；去掉了 `prefixCls`，按本库约定新增 `classes` / `styles`（`root`）。
+- `lineWidth`、`outset`、`size` 为数字时，PC 按像素处理，移动端按设计稿长度处理（随 `theme.token.designWidth` 与 `--am-unit` 缩放）；纯数字字符串在移动端与数字等价，PC 会原样输出而得到无效的值。
+- 不支持 `ConfigProvider` 的 `borderBeam`（全局 `class` / `style`）配置，请使用 `theme.components.BorderBeam` 或 `--am-border-beam-*` 变量。
 - 样式由 CSS-in-JS 改为纯 CSS 变量：属性写入 `--am-border-beam-*`，默认值声明在 `.am-border-beam` 上；除 PC 的 `lineWidth` 外，颜色、尺寸、时长、不透明度和层级也都是可覆盖的主题变量。
 - 容器裁剪溢出（`overflow` 不为 `visible`，例如本库的 Card）时，默认的 `outset` 自动为 `0`，流光贴在边框内侧而不会被裁掉；PC 需要手动设置 `outset={0}`。
 - 没有 hover 态：PC 的「鼠标悬浮时显示」示例改为「按压时显示」（`:active`）。
 - RTL 下流光逆时针绕行（PC 始终顺时针）。
 - `count` 与 `items` 同时传入时以 `items` 为准，但不会输出开发环境警告。
+- `color` 为空字符串时回退到默认的主题色渐变（PC 会得到不可见的流光）。
 - 流光层通过 `_base/Portal` 渲染到容器内，每条流光都是容器的直接子元素。

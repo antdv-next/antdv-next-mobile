@@ -74,7 +74,7 @@ interface QRCodeStatusRenderInfo {
 
 | 方法 | 说明 | 类型 |
 | --- | --- | --- |
-| nativeElement | 根节点 | `HTMLDivElement` |
+| nativeElement | 根节点；未渲染时（`value` 为空或内容无法编码）为 `undefined` | `HTMLDivElement \| undefined` |
 | toDataURL | 获取二维码图片的 Data URL，用于保存或分享。`canvas` 等同于 `canvas.toDataURL(type, quality)`（默认 PNG）；`svg` 返回 `image/svg+xml` 图片 | `(type?: string, quality?: number) => string \| undefined` |
 
 ### 编码器 {#encoder}
@@ -108,11 +108,13 @@ const { version, size, errorLevel, mask, modules } = encodeQRCode('https://www.a
 
 - 不依赖 `@v-c/qrcode`：二维码由组件内置的编码器生成，并通过 `encodeQRCode` 导出。
 - `size` 除数字外还支持 CSS 长度（如 `100%`），二维码始终保持正方形并按实际宽度与设备像素比重绘。
-- `color`、`bgColor` 的默认值来自主题变量（`--am-qrcode-color` / `--am-qrcode-bg`），暗色模式下会变为「浅色码 + 深色底」。部分扫码器不识别反色二维码，需要最佳兼容性（或需要导出图片）时请显式指定 `color="#000"`、`bg-color="#fff"`。
+- `color`、`bgColor` 的默认值来自主题变量（`--am-qrcode-color` / `--am-qrcode-bg`）；PC 端 `bgColor` 默认为 `transparent`，移动端默认为不透明的容器背景，传入 `bg-color="transparent"` 可得到 PC 的效果。暗色模式下会变为「浅色码 + 深色底」。部分扫码器不识别反色二维码，需要最佳兼容性（或需要导出图片）时请显式指定 `color="#000"`、`bg-color="#fff"`。
 - 新增实例方法 `toDataURL()`，无需再查询内部的 `canvas` / `svg` 节点即可保存或分享图片；导出的图片包含解析后的前景色与背景色。
 - `iconSize` 以二维码内容区的实际像素为基准；`canvas` 模式下图片加载成功后才会挖空中心模块，图片加载失败不会留下空洞。
 - 状态遮罩的加载指示器使用内置的 Spinner，刷新按钮为触控友好的链接按钮。
-- `classes` / `styles` 只支持对象形式，不支持函数形式；不接入 ConfigProvider 的组件级 `class` / `style` 配置。
+- `value` 为可选属性（PC 端必填），便于异步取值；与 PC 一样，为空时不渲染。
+- 所有透传属性（包括 `aria-*`、`role`）都落在根节点上，PC 端会把它们转发给内部的 `canvas` / `svg`；图片节点的无障碍名称请使用 `title` 属性。
+- `classes` / `styles` 只支持对象形式，不支持函数形式；不接入 ConfigProvider 的组件级 `class` / `style` / `classes` / `styles` 配置；不支持 `prefixCls`。
 - 去掉了基于 Popover 的悬浮示例等 PC 专属用法。
 
 ## FAQ

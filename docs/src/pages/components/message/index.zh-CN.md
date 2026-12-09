@@ -69,8 +69,23 @@ message.success('保存成功').then(() => router.back())
 | key | 当前提示的唯一标志，相同 `key` 的提示会原地更新 | `string \| number` | - |
 | class | 自定义 CSS class | `string` | - |
 | style | 自定义内联样式 | `CSSProperties` | - |
+| classes | 语义化结构的 class，支持对象或函数 | `MessageSemanticClassNames \| (info: { props }) => MessageSemanticClassNames` | - |
+| styles | 语义化结构的 style，支持对象或函数 | `MessageSemanticStyles \| (info: { props }) => MessageSemanticStyles` | - |
+| pauseOnHover | 手指按住提示（或鼠标悬停）时是否暂停计时 | `boolean` | `true` |
 | onClick | 点击提示时触发的回调函数 | `(event: MouseEvent) => void` | - |
 | onClose | 关闭时触发的回调函数 | `() => void` | - |
+
+语义化结构 `classes` / `styles` 支持的键：
+
+| 键 | 说明 | 对应元素 |
+| --- | --- | --- |
+| root | 单条提示所在的行 | `.am-message-notice` |
+| wrapper | 可见的胶囊 | `.am-message-notice-content` |
+| icon | 图标 | `.am-message-icon` |
+| title | 提示内容 | `.am-message-text` |
+| list | 所有提示的容器，仅在 `message.config` / `useMessage(config)` 中生效 | `.am-message` |
+
+全局配置与单条提示同时设置时，class 会拼接，style 按键合并（单条提示优先）。函数形式的参数 `props` 为合并了全局配置的提示配置。
 
 ### 全局方法 {#global-methods}
 
@@ -97,7 +112,10 @@ message.config({
 | duration | 默认自动关闭延时，单位秒 | `number` | `3` |
 | maxCount | 最大显示数，超过限制时，最早的消息会被自动关闭 | `number` | - |
 | getContainer | 配置渲染节点的输出位置 | `() => HTMLElement` | `() => document.body` |
-| appContext | 应用上下文，使内容中可以使用全局注册的组件 | `AppContext` | - |
+| pauseOnHover | 手指按住提示（或鼠标悬停）时是否暂停计时 | `boolean` | `true` |
+| classes | 所有提示的语义化 class，支持对象或函数 | `MessageSemanticClassNames \| (info: { props }) => MessageSemanticClassNames` | - |
+| styles | 所有提示的语义化 style，支持对象或函数 | `MessageSemanticStyles \| (info: { props }) => MessageSemanticStyles` | - |
+| appContext | 应用上下文，使内容中可以使用全局注册的组件（仅对静态方法生效） | `AppContext` | - |
 
 ### message.useMessage()
 
@@ -118,7 +136,9 @@ const [messageApi, ContextHolder] = message.useMessage()
 </template>
 ```
 
-`useMessage(config)` 可以传入与 `message.config` 相同的配置（`top`、`duration`、`maxCount`、`getContainer`），`messageApi` 上有 `open`、`success`、`error`、`info`、`warning`、`loading`、`destroy` 方法。
+`useMessage(config)` 可以传入与 `message.config` 相同的配置（`top`、`duration`、`maxCount`、`getContainer`、`pauseOnHover`、`classes`、`styles`），也可以传入 `ref` / `computed`，配置变化后对之后的提示生效（`top`、`classes.list` 等容器配置立即生效）。`appContext` 只对静态方法生效，hooks 形式已经渲染在当前应用中。`messageApi` 上有 `open`、`success`、`error`、`info`、`warning`、`loading`、`destroy` 方法。
+
+`useMessage` 也可以直接具名引入：`import { useMessage } from '@antdv-next/mobile'`。
 
 ## 主题变量 {#design-token}
 
@@ -141,6 +161,10 @@ const [messageApi, ContextHolder] = message.useMessage()
 ## 与 PC 端的差异 {#diff}
 
 - 样式为紧凑的胶囊，`top` 会自动叠加顶部安全区（刘海屏）。
-- 类型名带有组件前缀：`MessageArgsProps`、`MessageConfigOptions`、`MessageInstance`、`MessageType`、`MessageNoticeType`。
-- 不支持 `pauseOnHover`（移动端没有悬停）、`stack` 堆叠模式、`classes` / `styles` 语义化配置、`prefixCls`、`transitionName`、`rtl`（方向跟随 `ConfigProvider` 的 `direction`）。
-- `message.destroy()` 立即移除消息，不会触发 `onClose`。
+- 类型名带有组件前缀：`MessageArgsProps`、`MessageConfigOptions`、`MessageJointContent`、`MessageTypeOpen`、`MessageInstance`、`MessageApi`、`MessageType`、`MessageNoticeType`、`MessageArgsClassNamesType`、`MessageArgsStylesType`。
+- `pauseOnHover` 在移动端表现为“手指按住时暂停计时”，鼠标悬停时同样生效。
+- `classes` / `styles` 的语义化结构为 `root`、`wrapper`、`icon`、`title`、`list`，没有 `listContent`（容器内没有额外的包裹元素）。
+- 不支持 `stack` 堆叠模式（胶囊只有一行高，用 `maxCount` 限制数量）、`prefixCls`、`transitionName`（动画通过覆盖 `.am-message-motion-*` 定制）、`rtl`（方向跟随 `ConfigProvider` 的 `direction`）以及单条提示上的 `appContext`。
+- `getContainer` 只能返回 `HTMLElement`，不支持 `ShadowRoot`。
+- `ConfigProvider` 没有 `message` 组件配置，也没有 `ConfigProvider.config({ holderRender })`：静态方法的主题与语言跟随 `ConfigProvider.config({ theme, locale })`，需要应用上下文时使用 `message.config({ appContext })` 或 `useMessage`。
+- 关闭回调：自动关闭、调用返回的关闭函数、被 `maxCount` 挤掉时都会触发 `onClose` 并 resolve；`message.destroy()` / `message.destroy(key)` 立即移除消息，只 resolve，不触发 `onClose`。PC 端只有自动关闭才会触发 `onClose` 和 resolve。

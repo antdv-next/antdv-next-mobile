@@ -1,9 +1,17 @@
-import type { CSSProperties } from 'vue'
+import type { CSSProperties, ImgHTMLAttributes } from 'vue'
 import type { GetContainer, VueNode } from '../_util/type'
 
 export interface ImagePreviewImage {
   src: string
   alt?: string
+  /** Native `crossorigin` of the previewed `<img>` */
+  crossorigin?: 'anonymous' | 'use-credentials' | ''
+  /** Native `referrerpolicy` of the previewed `<img>` */
+  referrerpolicy?: ImgHTMLAttributes['referrerpolicy']
+  /** Native `srcset` of the previewed `<img>` */
+  srcset?: string
+  /** Native `sizes` of the previewed `<img>` */
+  sizes?: string
 }
 
 export type ImagePreviewImageType = string | ImagePreviewImage
@@ -39,6 +47,8 @@ export interface ImagePreviewProps {
   open?: boolean
   defaultOpen?: boolean
   images?: ImagePreviewImageType[]
+  /** Image shown instead of an image that failed to load */
+  fallback?: string
   /** Index of the displayed image. Supports `v-model:current`. */
   current?: number
   defaultCurrent?: number
@@ -53,7 +63,13 @@ export interface ImagePreviewProps {
   closeOnClick?: boolean
   /** Drag an un-zoomed image down to close */
   swipeToClose?: boolean
+  /** Maximum scale (default `3`) */
+  maxScale?: number
+  /** Minimum scale while pinching in (default `1/3`), springs back to 1 on release */
+  minScale?: number
+  /** @deprecated Use `maxScale` instead */
   maxZoom?: number
+  /** @deprecated Use `minScale` instead */
   minZoom?: number
   /** Zoom on double tap. A number is the scale to zoom to (default `2`). */
   doubleTapZoom?: boolean | number
@@ -87,6 +103,8 @@ export interface ImagePreviewSlots {
 
 export interface ImagePreviewShowOptions {
   images: ImagePreviewImageType[]
+  /** image shown instead of an image that failed to load */
+  fallback?: string
   /** index of the first displayed image */
   current?: number
   loop?: boolean
@@ -95,7 +113,11 @@ export interface ImagePreviewShowOptions {
   closeIcon?: VueNode
   closeOnClick?: boolean
   swipeToClose?: boolean
+  maxScale?: number
+  minScale?: number
+  /** @deprecated Use `maxScale` instead */
   maxZoom?: number
+  /** @deprecated Use `minScale` instead */
   minZoom?: number
   doubleTapZoom?: boolean | number
   getContainer?: GetContainer

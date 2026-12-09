@@ -31,7 +31,7 @@ API 与 Antdv Next 的 `Switch` 对齐：`v-model:checked`、`checkedChildren` /
 
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| checked (v-model) | 当前是否选中 | `boolean \| string \| number \| object` | - |
+| checked (v-model) | 当前是否选中 | `boolean \| string \| number \| object` | `false` |
 | defaultChecked | 初始是否选中 | `boolean \| string \| number \| object` | `false` |
 | value (v-model) | `checked` 的别名 | `boolean \| string \| number \| object` | - |
 | defaultValue | `defaultChecked` 的别名 | `boolean \| string \| number \| object` | - |
@@ -41,8 +41,8 @@ API 与 Antdv Next 的 `Switch` 对齐：`v-model:checked`、`checkedChildren` /
 | unCheckedChildren | 非选中时的内容，同名插槽优先 | `VueNode` | - |
 | disabled | 是否禁用 | `boolean` | `false` |
 | loading | 加载中的开关，此时不可操作 | `boolean` | `false` |
-| size | 开关大小 | `'default' \| 'small'` | `'default'` |
-| beforeChange | 切换前的拦截函数，参数为即将变成的值；返回 `false`、resolve `false` 或 reject 时取消切换，Promise 等待期间自动进入加载状态 | `(checked) => boolean \| void \| Promise<boolean \| void>` | - |
+| size | 开关大小，未设置时跟随 `ConfigProvider` 的 `componentSize`；兼容 PC 的 `'medium'` 与已废弃的 `'default'`，等同于 `'middle'` | `'middle' \| 'small'` | `'middle'` |
+| beforeChange | 切换前的拦截函数，参数为即将变成的值（`checkedValue` / `unCheckedValue`）；返回 `false`、resolve `false` 或 reject 时取消切换，Promise 等待期间自动进入加载状态 | `(checked) => boolean \| void \| Promise<boolean \| void>` | - |
 | autoFocus | 自动获取焦点 | `boolean` | `false` |
 | id | 根节点 `id`，在 `Form.Item` 内默认取字段 id | `string` | - |
 | title | 原生 `title` | `string` | - |
@@ -55,10 +55,10 @@ API 与 Antdv Next 的 `Switch` 对齐：`v-model:checked`、`checkedChildren` /
 
 | 事件 | 说明 | 类型 |
 | --- | --- | --- |
-| change | 变化时触发 | `(checked, event: MouseEvent) => void` |
-| click | 点击时触发（禁用与加载中不触发），早于 `beforeChange` | `(checked, event: MouseEvent) => void` |
-| update:checked | 变化时触发，用于 `v-model:checked` | `(checked) => void` |
-| update:value | 变化时触发，用于 `v-model:value` | `(checked) => void` |
+| change | 变化时触发，`checked` 始终为布尔值 | `(checked: boolean, event: MouseEvent) => void` |
+| click | 点击时触发（禁用与加载中不触发），早于 `beforeChange`，`checked` 为即将切换到的布尔状态 | `(checked: boolean, event: MouseEvent) => void` |
+| update:checked | 变化时触发，用于 `v-model:checked`，值为 `checkedValue` / `unCheckedValue` | `(checked) => void` |
+| update:value | 变化时触发，用于 `v-model:value`，值为 `checkedValue` / `unCheckedValue` | `(checked) => void` |
 | focus | 获得焦点时触发 | `(event: FocusEvent) => void` |
 | blur | 失去焦点时触发 | `(event: FocusEvent) => void` |
 
@@ -97,7 +97,10 @@ API 与 Antdv Next 的 `Switch` 对齐：`v-model:checked`、`checkedChildren` /
 
 ## 与 PC 端的差异 {#diff}
 
-- 新增 `beforeChange`，用于切换前的同步 / 异步确认，等待期间自动展示加载状态。
+- 新增 `beforeChange`，用于切换前的同步 / 异步确认，等待期间自动展示加载状态。`click` 早于 `beforeChange` 触发，携带的是即将切换到的状态（PC 为切换后的状态）。
+- 新增 `focus`、`blur` 事件声明（PC 通过原生监听透传，用法一致）。
 - 默认尺寸更大（30px 高），按压时滑块会像 iOS 原生开关一样拉伸，没有 hover 态与波纹动效。
-- 新增 `focus`、`blur` 事件；`change` / `click` 的第二个参数仅为 `MouseEvent`（键盘操作同样以 `click` 事件派发）。
-- `classes` / `styles` 只支持对象形式，不支持函数形式。
+- 不支持方向键切换，`change` / `click` 的第二个参数只会是 `MouseEvent`（空格 / 回车同样以 `click` 派发）。
+- `size` 的标准值是 `'middle'`（全库统一），`'medium'` / `'default'` 仅作为别名接受。
+- 受控值变回 `undefined` 时保持最后一次的状态，PC 会重置为 `unCheckedValue`。
+- `classes` / `styles` 只支持对象形式，不支持函数形式；不支持 `prefixCls`，也没有 `ConfigProvider` 的 `switch` 组件级配置，请使用 `theme.components.Switch` 或 CSS 变量。

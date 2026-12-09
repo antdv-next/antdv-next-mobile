@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Key } from '../_util/type'
-import type { TabsEmits, TabsItem, TabsProps, TabsSlots } from './interface'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import type { TabsEmits, TabsExtraContent, TabsItem, TabsProps, TabsSlots } from './interface'
+import { computed, isVNode, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { addUnit, doubleRaf, isRenderable, preventDefault } from '../_util'
 import { useControlled, useTouch } from '../_util/hooks'
 import RenderNode from '../_util/RenderNode'
@@ -21,6 +21,7 @@ const props = withDefaults(defineProps<TabsProps>(), {
   sticky: false,
   offsetTop: 0,
   stretch: undefined,
+  tabBarExtraContent: undefined,
 })
 const emit = defineEmits<TabsEmits>()
 const slots = defineSlots<TabsSlots>()
@@ -28,6 +29,8 @@ const slots = defineSlots<TabsSlots>()
 const config = useConfig()
 const size = useSize(() => props.size)
 const isRtl = computed(() => config.direction.value === 'rtl')
+
+const rootRef = ref<HTMLElement>()
 
 const [activeKey, setActiveKey] = useControlled<TabsProps, 'activeKey', Key | undefined>(props, 'activeKey', {
   defaultValue: () => props.defaultActiveKey ?? props.items.find(item => !item.disabled)?.key,
@@ -47,6 +50,38 @@ const animated = computed(() => {
     return { inkBar: animated.inkBar ?? true, tabPane: animated.tabPane ?? false }
   return { inkBar: animated ?? true, tabPane: animated ?? false }
 })
+/** `tabBarExtraContent`: a plain node is the right side, like antdv-next */
+const extra = computed<TabsExtraContent>(() => {
+  const content = props.tabBarExtraContent
+  if (content && typeof content === 'object' && !Array.isArray(content) && !isVNode(content))
+    return content as TabsExtraContent
+  return { right: content as TabsExtraContent['right'] }
+})
+
+// ---------- keep a tab active when the item list changes ----------
+let lastActiveIndex = -1
+watch(activeIndex, (index) => {
+  if (index > -1)
+    lastActiveIndex = index
+}, { immediate: true })
+
+watch(
+  () => props.items.map(item => item.key).join('_'),
+  () => {
+    const { items } = props
+    if (!items.length || activeIndex.value > -1)
+      return
+    // only when the active tab was removed, or nothing could be selected yet (items arrived later)
+    if (activeKey.value !== undefined && lastActiveIndex < 0)
+      return
+    const start = Math.max(0, Math.min(lastActiveIndex, items.length - 1))
+    const target = items.slice(start).find(item => !item.disabled)
+      ?? items.slice(0, start).reverse().find(item => !item.disabled)
+    if (target)
+      setActiveKey(target.key)
+  },
+)
+
 /** panes sit side by side on a sliding track */
 const trackMode = computed(() => props.swipeable || animated.value.tabPane)
 
@@ -70,7 +105,9 @@ function shouldRender(item: TabsItem) {
 // ---------- ink bar & auto centering ----------
 const navRef = ref<HTMLElement>()
 const listRef = ref<HTMLElement>()
+/** left edge and width of the active tab, measured */
 const inkX = ref<number>()
+const inkOrigin = ref(0)
 const inkAnimated = ref(false)
 
 function getActiveTab() {
@@ -79,7 +116,8 @@ function getActiveTab() {
 
 function updateInk() {
   const tab = getActiveTab()
-  inkX.value = tab ? tab.offsetLeft + tab.offsetWidth / 2 : undefined
+  inkX.value = tab?.offsetLeft
+  inkOrigin.value = tab?.offsetWidth ?? 0
 }
 
 function scrollIntoView(immediate?: boolean) {
@@ -87,7 +125,38 @@ function scrollIntoView(immediate?: boolean) {
   const tab = getActiveTab()
   if (!nav || !tab)
     return
-  const left = tab.offsetLeft - (nav.offsetWidth - tab.offsetWidth) / 2
+  // measured against the viewport of the tab bar, so the same maths works in RTL (negative scrollLeft)
+  const navRect = nav.getBoundingClientRect()
+  const tabRect = tab.getBoundingClientRect()
+  const toLeft = tabRect.left - navRect.left
+  const toRight = tabRect.right - navRect.right
+  const position = props.scrollPosition ?? 'center'
+  // 0 ~ 1: the point of the tab, and of the tab bar, that are lined up (same as antdv-next)
+  let ratio: number | undefined
+  if (position === 'start')
+    ratio = 0
+  else if (position === 'center')
+    ratio = 0.5
+  else if (position === 'end')
+    ratio = 1
+  else if (typeof position === 'number' && !Number.isNaN(position))
+    ratio = Math.min(1, Math.max(0, position))
+  let delta: number
+  if (ratio === undefined) {
+    // auto: only when the tab is not fully visible, to the nearest edge
+    if (toLeft < 0)
+      delta = toLeft
+    else if (toRight > 0)
+      delta = toRight
+    else
+      return
+  }
+  else {
+    if (isRtl.value)
+      ratio = 1 - ratio
+    delta = toLeft * (1 - ratio) + toRight * ratio
+  }
+  const left = nav.scrollLeft + delta
   if (immediate || typeof nav.scrollTo !== 'function')
     nav.scrollLeft = left
   else
@@ -121,15 +190,30 @@ watch(
   { flush: 'post' },
 )
 
-const inkStyle = computed(() => [
-  inkX.value === undefined
-    ? { display: 'none' }
-    : { transform: `translate3d(${inkX.value}px, 0, 0) translateX(-50%)` },
-  props.styles?.indicator,
-])
+const inkWidth = computed(() => {
+  const size = props.indicator?.size
+  if (typeof size === 'function')
+    return `${size(inkOrigin.value)}px`
+  return size === undefined ? undefined : addUnit(size)
+})
+
+const inkStyle = computed(() => {
+  if (inkX.value === undefined)
+    return [{ display: 'none' }, props.styles?.indicator]
+  let align = props.indicator?.align ?? 'center'
+  if (isRtl.value && align !== 'center')
+    align = align === 'start' ? 'end' : 'start'
+  // 0 / 0.5 / 1: the point of the tab, and of the bar, that are lined up
+  const ratio = align === 'start' ? 0 : align === 'end' ? 1 : 0.5
+  const x = inkX.value + inkOrigin.value * ratio
+  return [
+    { transform: `translate3d(${x}px, 0, 0) translateX(${ratio ? `${-ratio * 100}%` : '0'})`, width: inkWidth.value },
+    props.styles?.indicator,
+  ]
+})
 
 // ---------- switching ----------
-function handleTabClick(item: TabsItem, event: MouseEvent) {
+function handleTabClick(item: TabsItem, event: MouseEvent | KeyboardEvent) {
   emit('tabClick', item.key, event)
   if (item.disabled || item.key === activeKey.value)
     return
@@ -213,17 +297,24 @@ const classNames = computed(() => [
   props.rootClass,
   props.classes?.root,
 ])
+
+defineExpose({
+  /** the root element */
+  nativeElement: rootRef,
+})
 </script>
 
 <template>
-  <div v-bind="$attrs" :class="classNames" :style="styles?.root">
+  <div ref="rootRef" v-bind="$attrs" :class="classNames" :style="styles?.root">
     <div
       class="am-tabs-header"
       :class="classes?.header"
       :style="[sticky ? { top: addUnit(offsetTop) } : undefined, styles?.header]"
     >
-      <div v-if="slots.leftExtra" class="am-tabs-extra">
-        <slot name="leftExtra" />
+      <div v-if="slots.leftExtra || isRenderable(extra.left)" class="am-tabs-extra">
+        <slot name="leftExtra">
+          <RenderNode :node="extra.left" />
+        </slot>
       </div>
       <div ref="navRef" class="am-tabs-nav">
         <div ref="listRef" class="am-tabs-nav-list" role="tablist">
@@ -234,15 +325,14 @@ const classNames = computed(() => [
             :class="[
               { 'am-tabs-tab-active': item.key === activeKey, 'am-tabs-tab-disabled': item.disabled },
               classes?.item,
-              item.class,
             ]"
-            :style="[styles?.item, item.style]"
+            :style="styles?.item"
             role="tab"
             :tabindex="item.disabled ? -1 : 0"
             :aria-selected="item.key === activeKey"
             :aria-disabled="item.disabled || undefined"
             @click="handleTabClick(item, $event)"
-            @keydown.enter="handleTabClick(item, $event as unknown as MouseEvent)"
+            @keydown.enter="handleTabClick(item, $event)"
           >
             <span v-if="isRenderable(item.icon)" class="am-tabs-tab-icon">
               <RenderNode :node="item.icon" />
@@ -261,8 +351,10 @@ const classNames = computed(() => [
           />
         </div>
       </div>
-      <div v-if="slots.rightExtra" class="am-tabs-extra">
-        <slot name="rightExtra" />
+      <div v-if="slots.rightExtra || isRenderable(extra.right)" class="am-tabs-extra">
+        <slot name="rightExtra">
+          <RenderNode :node="extra.right" />
+        </slot>
       </div>
     </div>
     <div
@@ -284,8 +376,8 @@ const classNames = computed(() => [
           v-for="(item, index) in items"
           :key="item.key"
           class="am-tabs-tabpane"
-          :class="[{ 'am-tabs-tabpane-active': item.key === activeKey }, classes?.content]"
-          :style="styles?.content"
+          :class="[{ 'am-tabs-tabpane-active': item.key === activeKey }, classes?.content, item.class]"
+          :style="[styles?.content, item.style]"
           role="tabpanel"
           :aria-hidden="item.key !== activeKey"
         >

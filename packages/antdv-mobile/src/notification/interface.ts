@@ -1,4 +1,4 @@
-import type { AppContext, Component, CSSProperties } from 'vue'
+import type { AppContext, AriaAttributes, Component, CSSProperties, MaybeRef } from 'vue'
 import type { Key, Numeric, VueNode } from '../_util/type'
 
 /** PC placements are accepted; the corner ones map to `top` / `bottom` on mobile. */
@@ -10,6 +10,10 @@ export type NotificationEdge = 'top' | 'bottom'
 export type NotificationIconType = 'success' | 'info' | 'error' | 'warning'
 
 export interface NotificationSemanticClassNames {
+  /** The list of one edge (top / bottom) */
+  list?: string
+  /** The element around each notification (it carries the motion and the stack transform) */
+  wrapper?: string
   root?: string
   icon?: string
   section?: string
@@ -21,6 +25,10 @@ export interface NotificationSemanticClassNames {
 }
 
 export interface NotificationSemanticStyles {
+  /** The list of one edge (top / bottom) */
+  list?: CSSProperties
+  /** The element around each notification (it carries the motion and the stack transform) */
+  wrapper?: CSSProperties
   root?: CSSProperties
   icon?: CSSProperties
   section?: CSSProperties
@@ -31,7 +39,8 @@ export interface NotificationSemanticStyles {
   progress?: CSSProperties
 }
 
-export interface NotificationClosableType {
+/** `aria-*` attributes are passed to the close button */
+export interface NotificationClosableType extends AriaAttributes {
   closeIcon?: VueNode
   /** Disable the close button */
   disabled?: boolean
@@ -82,7 +91,7 @@ export interface NotificationConfig {
   bottom?: Numeric
   getContainer?: () => HTMLElement
   placement?: NotificationPlacement
-  /** Max notifications shown at once; the earliest one is closed when exceeded */
+  /** Max notifications shown at once; the earliest one is closed when exceeded (its `onClose` is called) */
   maxCount?: number
   stack?: boolean | NotificationStackConfig
   duration?: number | false
@@ -96,6 +105,8 @@ export interface NotificationConfig {
 
 /** Config of `notification.config(options)` */
 export interface NotificationGlobalConfig extends NotificationConfig {
+  /** Default `props` of every notification (replaced, not merged, by the `props` of a call) */
+  props?: Record<string, any>
   /** App context for globally registered components / provides inside the content (static usage) */
   appContext?: AppContext
 }
@@ -116,7 +127,7 @@ export interface NotificationApi extends NotificationInstance {
   /** Global config of the static methods */
   config: (options: NotificationGlobalConfig) => void
   /** `const [api, ContextHolder] = notification.useNotification()` */
-  useNotification: (config?: NotificationConfig) => [NotificationInstance, Component]
+  useNotification: (config?: MaybeRef<NotificationConfig>) => [NotificationInstance, Component]
 }
 
 /** Props of the notification card */
@@ -135,6 +146,8 @@ export interface NotificationProps {
   closable?: boolean
   closeIcon?: VueNode
   closeDisabled?: boolean
+  /** Extra attributes of the close button (`aria-*`) */
+  closeProps?: Record<string, any>
   /** The edge it is attached to: decides the vertical swipe direction that dismisses it */
   placement?: NotificationEdge
   role?: 'alert' | 'status'
@@ -174,6 +187,7 @@ export interface NotificationNotice {
   closable?: boolean
   closeIcon?: VueNode
   closeDisabled?: boolean
+  closeProps?: Record<string, any>
   role?: 'alert' | 'status'
   class?: string
   style?: CSSProperties
@@ -190,6 +204,9 @@ export interface NotificationHolderProps {
   zIndex?: number
   stack?: boolean | NotificationStackConfig
   getContainer?: () => HTMLElement
+  /** Holder level semantic class names: only `list` is read here */
+  classes?: NotificationSemanticClassNames
+  styles?: NotificationSemanticStyles
 }
 
 export interface NotificationHolderEmits {

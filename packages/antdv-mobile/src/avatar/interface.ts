@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'vue'
 import type { SizeType, VueNode } from '../_util/type'
+import type { PopoverProps } from '../popover/interface'
 
 export type AvatarSize = SizeType | number
 export type AvatarShape = 'circle' | 'square'
@@ -39,6 +40,11 @@ export interface AvatarEmits {
   error: [event: Event]
 }
 
+export interface AvatarRef {
+  /** Root `<span>` of the avatar */
+  nativeElement: HTMLSpanElement | undefined
+}
+
 export interface AvatarSlots {
   default?: () => any
   icon?: () => any
@@ -50,6 +56,24 @@ export interface AvatarGroupMax {
   count?: number
   /** Style of the `+N` avatar */
   style?: CSSProperties
+  /**
+   * Props of the popover that shows the folded avatars when `+N` is tapped.
+   * `trigger` defaults to `'click'`, `placement` to `'top'`; `trigger: 'manual'` turns it off.
+   */
+  popover?: PopoverProps
+}
+
+export interface AvatarGroupSemanticClassNames {
+  root?: string
+}
+
+export interface AvatarGroupSemanticStyles {
+  root?: CSSProperties
+}
+
+export interface AvatarGroupRef {
+  /** Root `<div>` of the group */
+  nativeElement: HTMLDivElement | undefined
 }
 
 export interface AvatarGroupProps {
@@ -59,6 +83,8 @@ export interface AvatarGroupProps {
   /** Shape of every avatar in the group */
   shape?: AvatarShape
   rootClass?: string
+  classes?: AvatarGroupSemanticClassNames
+  styles?: AvatarGroupSemanticStyles
 }
 
 export interface AvatarGroupSlots {

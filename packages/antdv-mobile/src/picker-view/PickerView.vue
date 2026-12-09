@@ -15,7 +15,7 @@ defineOptions({ name: 'AmPickerView', inheritAttrs: false })
 const props = withDefaults(defineProps<PickerViewProps>(), {
   visibleItemCount: 5,
   loading: false,
-  virtual: true,
+  virtual: undefined,
   optionRender: undefined,
 })
 const emit = defineEmits<PickerViewEmits>()

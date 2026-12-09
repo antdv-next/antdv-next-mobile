@@ -32,7 +32,8 @@
 .am-skeleton-avatar,
 .am-skeleton-button,
 .am-skeleton-input,
-.am-skeleton-image {
+.am-skeleton-image,
+.am-skeleton-node {
   background: var(--am-skeleton-color);
 }
 
@@ -162,16 +163,20 @@
   width: 100%;
 }
 
-.am-skeleton-image {
+.am-skeleton-image,
+.am-skeleton-node {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 96px;
   height: 96px;
   color: var(--am-color-text-quaternary);
-  font-size: 40px;
   vertical-align: top;
   border-radius: var(--am-border-radius);
+}
+
+.am-skeleton-image {
+  font-size: 40px;
 }
 
 /* ---------- active ---------- */
@@ -180,7 +185,8 @@
 .am-skeleton-active .am-skeleton-avatar,
 .am-skeleton-active .am-skeleton-button,
 .am-skeleton-active .am-skeleton-input,
-.am-skeleton-active .am-skeleton-image {
+.am-skeleton-active .am-skeleton-image,
+.am-skeleton-active .am-skeleton-node {
   background: linear-gradient(
     90deg,
     var(--am-skeleton-color) 25%,
@@ -196,7 +202,8 @@
 [dir='rtl'] .am-skeleton-active .am-skeleton-avatar,
 [dir='rtl'] .am-skeleton-active .am-skeleton-button,
 [dir='rtl'] .am-skeleton-active .am-skeleton-input,
-[dir='rtl'] .am-skeleton-active .am-skeleton-image {
+[dir='rtl'] .am-skeleton-active .am-skeleton-image,
+[dir='rtl'] .am-skeleton-active .am-skeleton-node {
   animation-direction: reverse;
 }
 
@@ -216,7 +223,8 @@
   .am-skeleton-active .am-skeleton-avatar,
   .am-skeleton-active .am-skeleton-button,
   .am-skeleton-active .am-skeleton-input,
-  .am-skeleton-active .am-skeleton-image {
+  .am-skeleton-active .am-skeleton-image,
+  .am-skeleton-active .am-skeleton-node {
     animation: none;
   }
 }

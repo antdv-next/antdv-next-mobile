@@ -78,10 +78,15 @@ const mergedItems = computed<InternalItem[]>(() => {
       class: [
         `am-timeline-item-placement-${placement}`,
         preset ? `am-timeline-item-color-${item.color}` : undefined,
+        item.classes?.root,
         item.className,
         item.class,
       ],
-      style: item.color && !preset ? { '--am-timeline-item-color': item.color, ...item.style } as CSSProperties : item.style,
+      style: {
+        ...item.styles?.root,
+        ...(item.color && !preset ? { '--am-timeline-item-color': item.color } : undefined),
+        ...item.style,
+      } as CSSProperties,
     }
   })
 
@@ -152,8 +157,8 @@ const rootStyle = computed(() => {
       <div
         v-if="layoutAlternate"
         class="am-timeline-item-title"
-        :class="classes?.itemTitle"
-        :style="styles?.itemTitle"
+        :class="[classes?.itemTitle, node.item.classes?.title]"
+        :style="[styles?.itemTitle, node.item.styles?.title]"
       >
         <template v-if="!node.pending">
           <slot name="labelRender" :item="node.item" :index="node.index">
@@ -161,11 +166,15 @@ const rootStyle = computed(() => {
           </slot>
         </template>
       </div>
-      <div class="am-timeline-item-rail" :class="classes?.itemRail" :style="styles?.itemRail">
+      <div
+        class="am-timeline-item-rail"
+        :class="[classes?.itemRail, node.item.classes?.rail]"
+        :style="[styles?.itemRail, node.item.styles?.rail]"
+      >
         <span
           class="am-timeline-item-icon"
-          :class="[{ 'am-timeline-item-icon-custom': hasCustomIcon(node) }, classes?.itemIcon]"
-          :style="styles?.itemIcon"
+          :class="[{ 'am-timeline-item-icon-custom': hasCustomIcon(node) }, classes?.itemIcon, node.item.classes?.icon]"
+          :style="[styles?.itemIcon, node.item.styles?.icon]"
         >
           <template v-if="node.pending">
             <slot name="pendingDot">
@@ -179,7 +188,11 @@ const rootStyle = computed(() => {
           </slot>
         </span>
       </div>
-      <div class="am-timeline-item-content" :class="classes?.itemContent" :style="styles?.itemContent">
+      <div
+        class="am-timeline-item-content"
+        :class="[classes?.itemContent, node.item.classes?.content]"
+        :style="[styles?.itemContent, node.item.styles?.content]"
+      >
         <slot v-if="node.pending" name="pending">
           <RenderNode :node="node.content" />
         </slot>

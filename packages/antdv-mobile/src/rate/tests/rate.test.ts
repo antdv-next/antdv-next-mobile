@@ -219,4 +219,50 @@ describe('Rate', () => {
     await rate.trigger('blur')
     expect(onFieldBlur).toHaveBeenCalledTimes(1)
   })
+
+  it('hands the PC star fields to the character function and slot', () => {
+    const character = vi.fn(() => 'A')
+    mount(Rate, { props: { count: 3, defaultValue: 2, allowHalf: true, disabled: true, character } })
+    expect(character).toHaveBeenCalledWith({ index: 2, value: 2, count: 3, allowHalf: true, disabled: true })
+
+    const slot = vi.fn((_ctx: any) => 'B')
+    mount(Rate, { props: { defaultValue: 1 }, slots: { character: slot } })
+    expect(slot.mock.calls[0][0]).toEqual({ index: 0, value: 1, count: 5, allowHalf: false, disabled: false })
+  })
+
+  it('supports tabIndex (prop and attribute), forced to -1 when disabled', async () => {
+    const wrapper = mount(Rate, { props: { tabIndex: 3 } })
+    expect(wrapper.attributes('tabindex')).toBe('3')
+    await wrapper.setProps({ disabled: true })
+    expect(wrapper.attributes('tabindex')).toBe('-1')
+
+    expect(mount(Rate).attributes('tabindex')).toBe('0')
+    expect(mount(Rate, { attrs: { tabindex: -1 } }).attributes('tabindex')).toBe('-1')
+    expect(mount(Rate, { attrs: { tabindex: 2 }, props: { disabled: true } }).attributes('tabindex')).toBe('-1')
+  })
+
+  it('accepts the PC size name medium as middle', () => {
+    const wrapper = mount(Rate, { props: { size: 'medium' } })
+    expect(wrapper.classes()).not.toContain('am-rate-sm')
+    expect(wrapper.classes()).not.toContain('am-rate-lg')
+
+    // an explicit medium wins over the ConfigProvider size, like middle does
+    const inProvider = mount(ConfigProvider, {
+      props: { componentSize: 'large' },
+      slots: { default: () => [h(Rate, { size: 'medium' }), h(Rate)] },
+    })
+    const rates = inProvider.findAll('.am-rate')
+    expect(rates[0].classes()).not.toContain('am-rate-lg')
+    expect(rates[1].classes()).toContain('am-rate-lg')
+  })
+
+  it('focuses on mount with autoFocus unless disabled', () => {
+    const wrapper = mount(Rate, { props: { autoFocus: true }, attachTo: document.body })
+    expect(document.activeElement).toBe(wrapper.element)
+    expect(wrapper.emitted('focus')).toHaveLength(1)
+    wrapper.unmount()
+
+    const off = mount(Rate, { props: { autoFocus: true, disabled: true }, attachTo: document.body })
+    expect(document.activeElement).not.toBe(off.element)
+  })
 })

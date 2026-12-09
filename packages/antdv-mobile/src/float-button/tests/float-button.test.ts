@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import FloatButton, { BackTop, FloatButtonGroup } from '..'
+import ConfigProvider from '../../config-provider'
 
 const wait = (ms = 80) => new Promise(resolve => setTimeout(resolve, ms))
 
@@ -99,6 +100,48 @@ describe('FloatButton', () => {
     expect(wrapper.find('.am-float-button-content').attributes('style')).toContain('color: red')
     await wrapper.trigger('click')
     expect(wrapper.emitted('click')).toHaveLength(1)
+  })
+
+  it('exposes nativeElement', () => {
+    const wrapper = mount(FloatButton)
+    expect((wrapper.vm as any).nativeElement).toBe(wrapper.element)
+  })
+
+  it('disabled blocks click and drag', async () => {
+    const wrapper = mount(FloatButton, { props: { disabled: true, draggable: true }, attachTo: document.body })
+    expect(wrapper.classes()).toContain('am-float-button-disabled')
+    expect(wrapper.classes()).not.toContain('am-float-button-draggable')
+    expect(wrapper.attributes('disabled')).toBeDefined()
+    expect(wrapper.attributes('aria-disabled')).toBe('true')
+    await wrapper.trigger('click')
+    expect(wrapper.emitted('click')).toBeUndefined()
+    await wrapper.setProps({ disabled: false })
+    expect(wrapper.classes()).not.toContain('am-float-button-disabled')
+    expect(wrapper.attributes('disabled')).toBeUndefined()
+    await wrapper.trigger('click')
+    expect(wrapper.emitted('click')).toHaveLength(1)
+  })
+
+  it('a disabled link loses its href and swallows the click', async () => {
+    const wrapper = mount(FloatButton, { props: { disabled: true, href: 'https://example.com', target: '_blank' } })
+    expect(wrapper.element.tagName).toBe('A')
+    expect(wrapper.attributes('href')).toBeUndefined()
+    expect(wrapper.attributes('target')).toBeUndefined()
+    expect(wrapper.attributes('disabled')).toBeUndefined()
+    expect(wrapper.attributes('aria-disabled')).toBe('true')
+    const event = new MouseEvent('click', { cancelable: true, bubbles: true })
+    wrapper.element.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(true)
+    expect(wrapper.emitted('click')).toBeUndefined()
+  })
+
+  it('follows ConfigProvider componentDisabled, the prop wins', () => {
+    const wrapper = mount(ConfigProvider, {
+      props: { componentDisabled: true },
+      slots: { default: () => [h(FloatButton, { class: 'a' }), h(FloatButton, { class: 'b', disabled: false })] },
+    })
+    expect(wrapper.find('.a').classes()).toContain('am-float-button-disabled')
+    expect(wrapper.find('.b').classes()).not.toContain('am-float-button-disabled')
   })
 
   describe('draggable', () => {
@@ -232,6 +275,141 @@ describe('FloatButtonGroup', () => {
   })
 })
 
+describe('FloatButtonGroup parity', () => {
+  const children = () => [h(FloatButton, { class: 'child-a', content: 'A', classes: { root: 'own' } })]
+
+  it('exposes nativeElement', () => {
+    const wrapper = mount(FloatButtonGroup, { slots: { default: children } })
+    expect((wrapper.vm as any).nativeElement).toBe(wrapper.element)
+  })
+
+  it('hands item* semantics to the children and trigger* to the trigger', () => {
+    const wrapper = mount(FloatButtonGroup, {
+      props: {
+        trigger: 'click',
+        open: true,
+        content: 'More',
+        classes: { item: 'it', itemIcon: 'it-icon', itemContent: 'it-content', trigger: 'tr', triggerIcon: 'tr-icon', triggerContent: 'tr-content' },
+        styles: { item: { color: 'red' }, itemContent: { color: 'blue' }, triggerIcon: { color: 'green' } },
+      },
+      slots: { default: () => [h(FloatButton, { class: 'child-a', icon: 'i', content: 'A', classes: { root: 'own' } })] },
+    })
+    const child = wrapper.find('.child-a')
+    expect(child.classes()).toEqual(expect.arrayContaining(['it', 'own']))
+    expect(child.attributes('style')).toContain('color: red')
+    expect(child.find('.am-float-button-icon').classes()).toContain('it-icon')
+    expect(child.find('.am-float-button-content').classes()).toContain('it-content')
+    expect(child.find('.am-float-button-content').attributes('style')).toContain('color: blue')
+
+    const trigger = wrapper.find('.am-float-button-group-trigger')
+    expect(trigger.classes()).toContain('tr')
+    expect(trigger.classes()).not.toContain('it')
+    expect(trigger.find('.am-float-button-icon').classes()).toEqual(expect.arrayContaining(['tr-icon']))
+    expect(trigger.find('.am-float-button-icon').classes()).not.toContain('it-icon')
+    expect(trigger.find('.am-float-button-icon').attributes('style')).toContain('color: green')
+  })
+
+  it('item semantics also apply without a trigger', () => {
+    const wrapper = mount(FloatButtonGroup, { props: { classes: { item: 'it' } }, slots: { default: children } })
+    expect(wrapper.find('.child-a').classes()).toContain('it')
+  })
+
+  it('trigger content gets triggerContent', () => {
+    const wrapper = mount(FloatButtonGroup, {
+      props: { trigger: 'click', content: 'More', classes: { triggerContent: 'tr-content', itemContent: 'it-content' } },
+      slots: { default: children },
+    })
+    const content = wrapper.find('.am-float-button-group-trigger .am-float-button-content')
+    expect(content.classes()).toContain('tr-content')
+    expect(content.classes()).not.toContain('it-content')
+  })
+
+  it('keeps aria-label on the root when there is no trigger', () => {
+    const wrapper = mount(FloatButtonGroup, {
+      attrs: { 'aria-label': 'Quick actions' },
+      slots: { default: children },
+    })
+    expect(wrapper.attributes('aria-label')).toBe('Quick actions')
+
+    const menu = mount(FloatButtonGroup, {
+      props: { trigger: 'click' },
+      attrs: { 'aria-label': 'More actions' },
+      slots: { default: children },
+    })
+    expect(menu.attributes('aria-label')).toBeUndefined()
+    expect(menu.find('.am-float-button-group-trigger').attributes('aria-label')).toBe('More actions')
+  })
+
+  it('labels and disables the trigger', async () => {
+    const wrapper = mount(FloatButtonGroup, {
+      props: { trigger: 'click', ariaLabel: 'More actions', disabled: true },
+      slots: { default: children },
+    })
+    const trigger = wrapper.find('.am-float-button-group-trigger')
+    expect(trigger.attributes('aria-label')).toBe('More actions')
+    expect(trigger.classes()).toContain('am-float-button-disabled')
+    await trigger.trigger('click')
+    expect(wrapper.emitted('openChange')).toBeUndefined()
+    expect(wrapper.emitted('click')).toBeUndefined()
+    // children are not disabled by the group
+    expect(wrapper.find('.child-a').classes()).not.toContain('am-float-button-disabled')
+    await wrapper.setProps({ disabled: false })
+    await trigger.trigger('click')
+    expect(wrapper.emitted('openChange')![0]).toEqual([true])
+  })
+
+  it('closes the menu on an outside tap', async () => {
+    const wrapper = mount(FloatButtonGroup, { props: { trigger: 'click' }, slots: { default: children }, attachTo: document.body })
+    document.body.click()
+    expect(wrapper.emitted('openChange')).toBeUndefined()
+    await wrapper.find('.am-float-button-group-trigger').trigger('click')
+    expect(wrapper.classes()).toContain('am-float-button-group-open')
+    // inside taps keep it open
+    await wrapper.find('.child-a').trigger('click')
+    expect(wrapper.classes()).toContain('am-float-button-group-open')
+    document.body.click()
+    await nextTick()
+    expect(wrapper.emitted('openChange')![1]).toEqual([false])
+    expect(wrapper.classes()).not.toContain('am-float-button-group-open')
+  })
+
+  it('a disabled group keeps its menu open on an outside tap', async () => {
+    const wrapper = mount(FloatButtonGroup, {
+      props: { trigger: 'click', defaultOpen: true, disabled: true },
+      slots: { default: children },
+      attachTo: document.body,
+    })
+    document.body.click()
+    await nextTick()
+    expect(wrapper.emitted('openChange')).toBeUndefined()
+    expect(wrapper.classes()).toContain('am-float-button-group-open')
+    await wrapper.setProps({ disabled: false })
+    document.body.click()
+    await nextTick()
+    expect(wrapper.emitted('openChange')![0]).toEqual([false])
+  })
+
+  it('only emits on an outside tap when controlled', async () => {
+    const wrapper = mount(FloatButtonGroup, {
+      props: { trigger: 'click', open: true },
+      slots: { default: children },
+      attachTo: document.body,
+    })
+    document.body.click()
+    await nextTick()
+    expect(wrapper.emitted('update:open')![0]).toEqual([false])
+    expect(wrapper.classes()).toContain('am-float-button-group-open')
+  })
+
+  it('follows ConfigProvider componentDisabled', () => {
+    const wrapper = mount(ConfigProvider, {
+      props: { componentDisabled: true },
+      slots: { default: () => h(FloatButtonGroup, { trigger: 'click' }, { default: children }) },
+    })
+    expect(wrapper.find('.am-float-button-group-trigger').classes()).toContain('am-float-button-disabled')
+  })
+})
+
 describe('BackTop', () => {
   function createScroller() {
     const el = document.createElement('div')
@@ -285,5 +463,57 @@ describe('BackTop', () => {
     expect(wrapper.classes()).toEqual(expect.arrayContaining(['am-float-button-primary', 'am-float-button-square']))
     expect(wrapper.find('.slot-icon').exists()).toBe(true)
     expect(wrapper.find('.am-float-button-content').text()).toBe('Top')
+  })
+
+  it('exposes nativeElement and passes htmlType / disabled', async () => {
+    const wrapper = mount(BackTop, { props: { visibilityHeight: 0, htmlType: 'submit', disabled: true }, attachTo: document.body })
+    await nextTick()
+    expect((wrapper.vm as any).nativeElement).toBe(wrapper.element)
+    expect(wrapper.attributes('type')).toBe('submit')
+    expect(wrapper.classes()).toContain('am-float-button-disabled')
+    await wrapper.trigger('click')
+    expect(wrapper.emitted('click')).toBeUndefined()
+  })
+
+  it('accepts document as the target', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const wrapper = mount(BackTop, { props: { target: () => document, visibilityHeight: 100, duration: 0 }, attachTo: document.body })
+    await nextTick()
+    expect((wrapper.element as HTMLElement).style.display).toBe('none')
+    Object.defineProperty(window, 'scrollY', { value: 150, configurable: true })
+    window.dispatchEvent(new Event('scroll'))
+    await nextTick()
+    expect((wrapper.element as HTMLElement).style.display).not.toBe('none')
+    await wrapper.trigger('click')
+    expect(scrollTo).toHaveBeenCalledWith(expect.anything(), 0)
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
+    scrollTo.mockRestore()
+  })
+
+  it('showProgress draws the scroll progress', async () => {
+    const scroller = createScroller()
+    Object.defineProperty(scroller, 'scrollHeight', { value: 1200, configurable: true })
+    Object.defineProperty(scroller, 'clientHeight', { value: 200, configurable: true })
+    const wrapper = mount(BackTop, { props: { target: () => scroller, visibilityHeight: 0 }, attachTo: document.body })
+    await nextTick()
+    expect(wrapper.classes()).not.toContain('am-float-button-progress')
+    expect(wrapper.attributes('style') ?? '').not.toContain('--am-float-button-progress')
+
+    scroller.scrollTop = 250
+    await wrapper.setProps({ showProgress: true })
+    expect(wrapper.classes()).toContain('am-float-button-progress')
+    expect(wrapper.attributes('style')).toContain('--am-float-button-progress: 0.25turn')
+
+    scroller.scrollTop = 5000
+    scroller.dispatchEvent(new Event('scroll'))
+    await nextTick()
+    expect(wrapper.attributes('style')).toContain('--am-float-button-progress: 1turn')
+
+    // the scrollable distance follows the viewport
+    scroller.scrollTop = 250
+    Object.defineProperty(scroller, 'clientHeight', { value: 700, configurable: true })
+    window.dispatchEvent(new Event('resize'))
+    await nextTick()
+    expect(wrapper.attributes('style')).toContain('--am-float-button-progress: 0.5turn')
   })
 })

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { CardMetaProps, CardMetaSlots } from './interface'
-import { computed } from 'vue'
+import type { CardMetaProps, CardMetaRef, CardMetaSlots } from './interface'
+import { computed, shallowRef } from 'vue'
 import { isRenderable } from '../_util'
 import RenderNode from '../_util/RenderNode'
 import '../style'
@@ -14,10 +14,18 @@ const slots = defineSlots<CardMetaSlots>()
 const hasAvatar = computed(() => !!slots.avatar || isRenderable(props.avatar))
 const hasTitle = computed(() => !!slots.title || isRenderable(props.title))
 const hasDescription = computed(() => !!slots.description || isRenderable(props.description))
+
+const rootRef = shallowRef<HTMLDivElement | null>(null)
+
+defineExpose<CardMetaRef>({
+  get nativeElement() {
+    return rootRef.value
+  },
+})
 </script>
 
 <template>
-  <div v-bind="$attrs" class="am-card-meta" :class="[rootClass, classes?.root]" :style="styles?.root">
+  <div v-bind="$attrs" ref="rootRef" class="am-card-meta" :class="[rootClass, classes?.root]" :style="styles?.root">
     <div v-if="hasAvatar" class="am-card-meta-avatar" :class="classes?.avatar" :style="styles?.avatar">
       <slot name="avatar">
         <RenderNode :node="avatar" />

@@ -680,9 +680,9 @@ describe('Tree', () => {
     it('scrollTo scrolls to a key, an offset or a number', async () => {
       const wrapper = mount(Tree, { props: { treeData: big, height: 220, itemHeight: 44 } })
       const el = wrapper.element as HTMLElement
-      wrapper.vm.scrollTo({ key: 'n100' })
+      wrapper.vm.scrollTo({ key: 'n100', align: 'top' })
       expect(el.scrollTop).toBe(100 * 44)
-      wrapper.vm.scrollTo({ key: 'n100', offset: 10 })
+      wrapper.vm.scrollTo({ key: 'n100', align: 'top', offset: 10 })
       expect(el.scrollTop).toBe(100 * 44 - 10)
       wrapper.vm.scrollTo(88)
       expect(el.scrollTop).toBe(88)
@@ -696,9 +696,43 @@ describe('Tree', () => {
       expect(wrapper.emitted('scroll')).toHaveLength(1)
     })
 
+    it('scrollTo aligns with `auto` by default, as on PC', () => {
+      const wrapper = mount(Tree, { props: { treeData: big, height: 220, itemHeight: 44 } })
+      const el = wrapper.element as HTMLElement
+      Object.defineProperty(el, 'clientHeight', { configurable: true, value: 220 })
+      // already in view: nothing moves
+      wrapper.vm.scrollTo({ key: 'n2' })
+      expect(el.scrollTop).toBe(0)
+      // below the viewport: lands at the bottom edge
+      wrapper.vm.scrollTo({ key: 'n100' })
+      expect(el.scrollTop).toBe(101 * 44 - 220)
+      // above the viewport: lands at the top edge
+      wrapper.vm.scrollTo({ key: 'n50' })
+      expect(el.scrollTop).toBe(50 * 44)
+      wrapper.vm.scrollTo({ key: 'n100', align: 'bottom' })
+      expect(el.scrollTop).toBe(101 * 44 - 220)
+    })
+
+    it('scrollTo accepts the `{ index }` form and ignores null / undefined', () => {
+      const wrapper = mount(Tree, { props: { treeData: big, height: 220, itemHeight: 44 } })
+      const el = wrapper.element as HTMLElement
+      wrapper.vm.scrollTo({ index: 30, align: 'top' })
+      expect(el.scrollTop).toBe(30 * 44)
+      wrapper.vm.scrollTo({ index: 30, align: 'top', offset: 4 })
+      expect(el.scrollTop).toBe(30 * 44 - 4)
+      // `key` wins over `index`
+      wrapper.vm.scrollTo({ key: 'n5', index: 30, align: 'top' })
+      expect(el.scrollTop).toBe(5 * 44)
+      wrapper.vm.scrollTo(null)
+      wrapper.vm.scrollTo(undefined)
+      wrapper.vm.scrollTo()
+      wrapper.vm.scrollTo({})
+      expect(el.scrollTop).toBe(5 * 44)
+    })
+
     it('scrollTo autoExpand expands the target first (uncontrolled)', async () => {
       const wrapper = mount(Tree, { props: { treeData: big, height: 220, itemHeight: 44 } })
-      wrapper.vm.scrollTo({ key: 'n1', autoExpand: true })
+      wrapper.vm.scrollTo({ key: 'n1', align: 'top', autoExpand: true })
       await nextTick()
       expect(wrapper.emitted('update:expandedKeys')![0]).toEqual([['n1']])
       expect((wrapper.element as HTMLElement).scrollTop).toBe(44)
@@ -761,5 +795,22 @@ describe('Tree', () => {
       await tapContent(wrapper, 'b')
       expect(onFieldChange).toHaveBeenCalledTimes(2)
     })
+  })
+})
+
+describe('Tree in ConfigProvider', () => {
+  const big: TreeDataNode[] = Array.from({ length: 300 }, (_, i) => ({ key: `n${i}`, title: `Node ${i}` }))
+
+  it('virtual: own prop > ConfigProvider > on', () => {
+    const off = mount(ConfigProvider, {
+      props: { virtual: false },
+      slots: { default: () => h(Tree, { treeData: big, height: 220 }) },
+    })
+    expect(rows(off)).toHaveLength(300)
+    const on = mount(ConfigProvider, {
+      props: { virtual: false },
+      slots: { default: () => h(Tree, { treeData: big, height: 220, virtual: true }) },
+    })
+    expect(rows(on).length).toBeLessThan(30)
   })
 })

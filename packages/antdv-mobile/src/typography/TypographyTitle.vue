@@ -17,6 +17,7 @@ const mergedLevel = computed<TypographyTitleLevel>(() => ([1, 2, 3, 4, 5].includ
     v-bind="props"
     kind="title"
     :component="`h${mergedLevel}`" :level="mergedLevel"
+    @ellipsis="value => emit('ellipsis', value)"
     @expand="(expanded, event) => emit('expand', expanded, event)"
     @update:expanded="expanded => emit('update:expanded', expanded)"
     @copy="event => emit('copy', event)"

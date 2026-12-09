@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { SkeletonAvatarConfig, SkeletonParagraphConfig, SkeletonProps, SkeletonSlots, SkeletonTitleConfig } from './interface'
-import { computed } from 'vue'
+import type { SkeletonAvatarConfig, SkeletonParagraphConfig, SkeletonProps, SkeletonRef, SkeletonSlots, SkeletonTitleConfig } from './interface'
+import { computed, shallowRef } from 'vue'
 import { addUnit, getSizeStyle } from '../_util'
 import '../style'
 import './style/index.css'
@@ -14,6 +14,8 @@ const props = withDefaults(defineProps<SkeletonProps>(), {
   paragraph: true,
 })
 defineSlots<SkeletonSlots>()
+
+const rootRef = shallowRef<HTMLDivElement | null>(null)
 
 function toConfig<T extends object>(value: boolean | T | undefined): T {
   return (value && typeof value === 'object' ? value : {}) as T
@@ -77,11 +79,18 @@ const classNames = computed(() => [
   props.rootClass,
   props.classes?.root,
 ])
+
+defineExpose<SkeletonRef>({
+  get nativeElement() {
+    return rootRef.value
+  },
+})
 </script>
 
 <template>
   <div
     v-if="loading !== false"
+    ref="rootRef"
     v-bind="$attrs"
     :class="classNames"
     :style="styles?.root"

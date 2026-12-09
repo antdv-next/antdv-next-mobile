@@ -333,4 +333,138 @@ describe('Slider', () => {
     await handles[0].trigger('blur')
     expect(onFieldBlur).toHaveBeenCalledTimes(1)
   })
+
+  it('startPoint moves the start of the track in single mode', async () => {
+    const wrapper = mount(Slider, {
+      props: { min: -50, max: 50, startPoint: 0, defaultValue: 20, marks: { '-20': 'a', '10': 'b', '40': 'c' } },
+    })
+    const track = () => wrapper.find('.am-slider-track').attributes('style')
+    expect(track()).toContain('inset-inline-start: 50%')
+    expect(track()).toContain('width: 20%')
+    const active = () => wrapper.findAll('.am-slider-dot').map(n => n.classes().includes('am-slider-dot-active'))
+    expect(active()).toEqual([false, true, false])
+    await wrapper.setProps({ value: -30 })
+    expect(track()).toContain('inset-inline-start: 20%')
+    expect(track()).toContain('width: 30%')
+    expect(active()).toEqual([true, false, false])
+    // out of range start points are clamped
+    await wrapper.setProps({ startPoint: 999, value: 0 })
+    expect(track()).toContain('inset-inline-start: 50%')
+    expect(track()).toContain('width: 50%')
+  })
+
+  it('range accepts a config object and stays a two handle slider', async () => {
+    mockRect()
+    const wrapper = mount(Slider, { props: { range: {}, defaultValue: [20, 60] } })
+    expect(wrapper.classes()).toContain('am-slider-range')
+    expect(wrapper.findAll('.am-slider-handle')).toHaveLength(2)
+    expect(wrapper.find('.am-slider-track').classes()).not.toContain('am-slider-track-draggable')
+    // without draggableTrack a press between the handles moves the nearest one
+    await wrapper.trigger('touchstart', touches(60))
+    expect(lastEmit(wrapper, 'change')).toEqual([30, 60])
+  })
+
+  it('range.draggableTrack drags both handles and keeps their distance', async () => {
+    mockRect()
+    const wrapper = mount(Slider, { props: { range: { draggableTrack: true }, defaultValue: [20, 60], step: 5 } })
+    expect(wrapper.find('.am-slider-track').classes()).toContain('am-slider-track-draggable')
+    await wrapper.trigger('touchstart', touches(80))
+    // grabbing the track does not change the value
+    expect(wrapper.emitted('change')).toBeUndefined()
+    expect(wrapper.classes()).toContain('am-slider-dragging')
+    expect(wrapper.findAll('.am-slider-tooltip')).toHaveLength(2)
+    expect(wrapper.findAll('.am-slider-handle-active')).toHaveLength(2)
+    await wrapper.trigger('touchmove', touches(103))
+    expect(lastEmit(wrapper, 'change')).toEqual([30, 70])
+    expect(lastEmit(wrapper, 'update:value')).toEqual([30, 70])
+    await wrapper.trigger('touchmove', touches(999))
+    expect(lastEmit(wrapper, 'change')).toEqual([60, 100])
+    await wrapper.trigger('touchmove', touches(-999))
+    expect(lastEmit(wrapper, 'change')).toEqual([0, 40])
+    expect(wrapper.emitted('changeComplete')).toBeUndefined()
+    await wrapper.trigger('touchend')
+    expect(wrapper.emitted('changeComplete')).toEqual([[[0, 40]]])
+    expect(wrapper.findAll('.am-slider-handle-active')).toHaveLength(0)
+    // outside the track the nearest handle still jumps
+    await wrapper.trigger('touchstart', touches(160))
+    expect(lastEmit(wrapper, 'change')).toEqual([0, 80])
+    await wrapper.trigger('touchend')
+    // pressing a handle drags only that handle
+    await wrapper.findAll('.am-slider-handle')[0].trigger('touchstart', touches(0))
+    await wrapper.trigger('touchmove', touches(40))
+    expect(lastEmit(wrapper, 'change')).toEqual([20, 80])
+  })
+
+  it('range.draggableTrack works with the mouse and is ignored when disabled', async () => {
+    mockRect()
+    const wrapper = mount(Slider, {
+      props: { range: { draggableTrack: true }, defaultValue: [20, 60] },
+      attachTo: document.body,
+    })
+    await wrapper.trigger('mousedown', { button: 0, clientX: 80, clientY: 0 })
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 60, clientY: 0 }))
+    await nextTick()
+    expect(lastEmit(wrapper, 'change')).toEqual([10, 50])
+    document.dispatchEvent(new MouseEvent('mouseup'))
+    await nextTick()
+    expect(wrapper.emitted('changeComplete')).toEqual([[[10, 50]]])
+    await wrapper.setProps({ disabled: true })
+    await wrapper.trigger('touchstart', touches(60))
+    await wrapper.trigger('touchmove', touches(120))
+    expect(wrapper.emitted('change')).toHaveLength(1)
+  })
+
+  it('range.draggableTrack follows reverse, needs included and reports dragging to the handle slot', async () => {
+    mockRect()
+    const wrapper = mount(Slider, {
+      props: { range: { draggableTrack: true }, defaultValue: [20, 60], reverse: true },
+      slots: { handle: ({ index, dragging }: { index: number, dragging: boolean }) => h('i', { class: `h-${index}-${dragging}` }) },
+    })
+    // reversed: x = 120 is the value 40, between the handles
+    await wrapper.trigger('touchstart', touches(120))
+    expect(wrapper.emitted('change')).toBeUndefined()
+    expect(wrapper.find('.h-0-true').exists()).toBe(true)
+    expect(wrapper.find('.h-1-true').exists()).toBe(true)
+    await wrapper.trigger('touchmove', touches(100))
+    expect(lastEmit(wrapper, 'change')).toEqual([30, 70])
+    await wrapper.trigger('touchend')
+    expect(wrapper.find('.h-0-false').exists()).toBe(true)
+
+    await wrapper.setProps({ included: false })
+    expect(wrapper.find('.am-slider-track').exists()).toBe(false)
+    await wrapper.trigger('touchstart', touches(120))
+    // no track: the nearest handle jumps as usual
+    expect(lastEmit(wrapper, 'change')).toEqual([40, 70])
+  })
+
+  it('startPoint is ignored in range mode', () => {
+    const wrapper = mount(Slider, { props: { range: true, defaultValue: [20, 60], startPoint: 50 } })
+    const style = wrapper.find('.am-slider-track').attributes('style')
+    expect(style).toContain('inset-inline-start: 20%')
+    expect(style).toContain('width: 40%')
+  })
+
+  it('passes the aria props to every handle', () => {
+    const wrapper = mount(Slider, {
+      props: {
+        range: true,
+        defaultValue: [20, 60],
+        ariaLabelledByForHandle: ['from-label', 'to-label'],
+        ariaDescribedByForHandle: 'hint',
+        ariaRequired: true,
+        ariaValueTextFormatterForHandle: [(v: number) => `from ${v}%`, (v: number) => `to ${v}%`],
+      },
+    })
+    const handles = wrapper.findAll('.am-slider-handle')
+    expect(handles.map(n => n.attributes('aria-labelledby'))).toEqual(['from-label', 'to-label'])
+    expect(handles.map(n => n.attributes('aria-describedby'))).toEqual(['hint', 'hint'])
+    expect(handles.map(n => n.attributes('aria-required'))).toEqual(['true', 'true'])
+    expect(handles.map(n => n.attributes('aria-valuetext'))).toEqual(['from 20%', 'to 60%'])
+
+    const single = mount(Slider, { props: { defaultValue: 30, ariaValueTextFormatterForHandle: (v: number) => `${v} C` } })
+    const handle = single.find('.am-slider-handle')
+    expect(handle.attributes('aria-valuetext')).toBe('30 C')
+    expect(handle.attributes('aria-required')).toBeUndefined()
+    expect(handle.attributes('aria-labelledby')).toBeUndefined()
+  })
 })

@@ -151,4 +151,39 @@ describe('Drawer', () => {
     })
     expect(wrapper.find('.am-drawer-close').attributes('aria-label')).toBe(enUS.common.close)
   })
+
+  it('accepts the PC mask object: enabled / closable / blur', async () => {
+    const wrapper = mount(Drawer, {
+      props: { open: true, getContainer: false, mask: { blur: true, closable: false }, classes: { mask: 'my-mask' } },
+    })
+    const mask = wrapper.find('.am-popup-mask')
+    expect(mask.exists()).toBe(true)
+    expect(mask.classes()).toContain('am-drawer-mask-blur')
+    expect(mask.classes()).toContain('my-mask')
+    await mask.trigger('click')
+    expect(wrapper.emitted('close')).toBeUndefined()
+
+    // mask.closable wins over maskClosable
+    await wrapper.setProps({ mask: { closable: true }, maskClosable: false })
+    expect(wrapper.find('.am-popup-mask').classes()).not.toContain('am-drawer-mask-blur')
+    await wrapper.find('.am-popup-mask').trigger('click')
+    expect(wrapper.emitted('close')).toHaveLength(1)
+
+    // maskClosable is the fallback when the object has no `closable`
+    await wrapper.setProps({ mask: {}, maskClosable: false })
+    await wrapper.find('.am-popup-mask').trigger('click')
+    expect(wrapper.emitted('close')).toHaveLength(1)
+
+    await wrapper.setProps({ mask: { enabled: false } })
+    expect(wrapper.find('.am-popup-mask').exists()).toBe(false)
+  })
+
+  it('keeps the boolean mask and closes on mask click by default', async () => {
+    const wrapper = mount(Drawer, { props: { open: true, getContainer: false, mask: false } })
+    expect(wrapper.find('.am-popup-mask').exists()).toBe(false)
+    await wrapper.setProps({ mask: true })
+    expect(wrapper.find('.am-popup-mask').classes()).not.toContain('am-drawer-mask-blur')
+    await wrapper.find('.am-popup-mask').trigger('click')
+    expect(wrapper.emitted('close')).toHaveLength(1)
+  })
 })

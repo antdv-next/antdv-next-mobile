@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { ResultProps, ResultSlots } from './interface'
+import type { ResultProps, ResultRef, ResultSlots } from './interface'
 import { CheckCircleFilled, CloseCircleFilled, ExclamationCircleFilled, WarningFilled } from '@antdv-next/icons'
-import { computed } from 'vue'
+import { computed, shallowRef } from 'vue'
 import { isRenderable } from '../_util'
 import RenderNode from '../_util/RenderNode'
 import ExceptionImage from './ExceptionImage.vue'
@@ -12,6 +12,8 @@ defineOptions({ name: 'AmResult', inheritAttrs: false })
 
 const props = withDefaults(defineProps<ResultProps>(), { status: 'info', icon: undefined })
 const slots = defineSlots<ResultSlots>()
+
+const rootRef = shallowRef<HTMLDivElement>()
 
 const iconMap = {
   success: CheckCircleFilled,
@@ -37,10 +39,16 @@ const classNames = computed(() => [
   props.rootClass,
   props.classes?.root,
 ])
+
+defineExpose<ResultRef>({
+  get nativeElement() {
+    return rootRef.value
+  },
+})
 </script>
 
 <template>
-  <div v-bind="$attrs" :class="classNames" :style="styles?.root">
+  <div ref="rootRef" v-bind="$attrs" :class="classNames" :style="styles?.root">
     <div
       v-if="showIcon"
       class="am-result-icon"

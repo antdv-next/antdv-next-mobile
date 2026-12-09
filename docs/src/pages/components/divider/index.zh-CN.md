@@ -29,23 +29,23 @@ API 与 Antdv Next 的 `Divider` 对齐：`orientation` 控制方向，`titlePla
 
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| orientation | 分割线方向 | `'horizontal' \| 'vertical'` | `'horizontal'` |
-| vertical | 是否垂直，等价于 `orientation="vertical"` | `boolean` | `false` |
-| type | `orientation` 的别名，为兼容 Antdv Next 保留 | `'horizontal' \| 'vertical'` | - |
-| titlePlacement | 标题的位置（`left` / `right` 等价于 `start` / `end`） | `'start' \| 'center' \| 'end'` | `'center'` |
+| orientation | 分割线方向，与 `vertical` / `type` 同时配置时以 `orientation` 优先 | `'horizontal' \| 'vertical'` | `'horizontal'` |
+| vertical | 是否垂直，和 `orientation` 同时配置以 `orientation` 优先 | `boolean` | `false` |
+| type | 已废弃，请使用 `orientation`（优先级最低） | `'horizontal' \| 'vertical'` | - |
+| titlePlacement | 标题的位置。兼容旧值 `left` / `right`（等价于 `start` / `end`，RTL 下互换） | `'start' \| 'center' \| 'end'` | `'center'` |
 | variant | 线型 | `'solid' \| 'dashed' \| 'dotted'` | `'solid'` |
 | dashed | 是否虚线，等价于 `variant="dashed"` | `boolean` | `false` |
-| plain | 标题是否显示为普通正文样式 | `boolean` | `true` |
-| size | 水平分割线的上下间距 | `'small' \| 'middle' \| 'large'` | `'large'` |
+| plain | 标题是否显示为普通正文样式（次要颜色、正文字号、常规字重） | `boolean` | `true` |
+| size | 水平分割线的上下间距 | `'small' \| 'middle' \| 'large'` | -（跟随 `ConfigProvider` 的 `componentSize`，未设置时为大间距） |
 | rootClass | 根节点类名 | `string` | - |
-| classes | 语义化结构类名 | `Record<'root' \| 'rail' \| 'content', string>` | - |
-| styles | 语义化结构样式 | `Record<'root' \| 'rail' \| 'content', CSSProperties>` | - |
+| classes | 语义化结构类名；没有标题时 `rail` 作用在根节点上 | `Record<'root' \| 'rail' \| 'content', string>` | - |
+| styles | 语义化结构样式；没有标题时 `rail` 作用在根节点上 | `Record<'root' \| 'rail' \| 'content', CSSProperties>` | - |
 
 ### 插槽 {#slots}
 
 | 插槽 | 说明 |
 | --- | --- |
-| default | 分割线中的标题，仅水平分割线生效 |
+| default | 分割线中的标题，仅水平分割线生效；插槽没有实际内容（如 `v-if` 为假）时渲染为普通分割线 |
 
 ## 主题变量 {#design-token}
 
@@ -64,6 +64,11 @@ API 与 Antdv Next 的 `Divider` 对齐：`orientation` 控制方向，`titlePla
 
 ## 与 PC 端的差异 {#diff}
 
+- `plain` 默认为 `true`（PC 为 `false`）：移动端的标题默认是轻量的说明文字，并使用次要文字颜色；需要 PC 的加粗标题样式时设置 `:plain="false"`。
 - 默认上下间距为 `16px`（PC 为 `24px`），`middle` / `small` 分别为 `12px` / `8px`，更适合移动端的信息密度。
+- `size` 沿用本库统一的 `'small' | 'middle' | 'large'`，不支持 PC 新增的 `'medium'`。
+- 垂直分割线始终忽略标题。
+- `orientation` 不接受 PC 已废弃的 `left` / `right` / `center` 取值，请使用 `titlePlacement`。
 - 不支持已废弃的 `orientationMargin`，请使用 `--am-divider-placement-rail-width` 或 `styles.content`。
 - `classes` / `styles` 仅支持对象形式，不支持函数形式。
+- 不支持 `prefixCls` 以及 `ConfigProvider` 的 `divider` 组件级配置，请使用 `theme.components.Divider` 或 CSS 变量；未暴露 `nativeElement`，可通过组件实例的 `$el` 获取根节点。

@@ -1,6 +1,6 @@
 import type { AppContext, Component, VNode } from 'vue'
 import type { VueNode } from '../_util/type'
-import type { ModalAction, ModalFuncProps, ModalFuncReturn, ModalHookApi } from './interface'
+import type { ModalAction, ModalFuncProps, ModalFuncReturn, ModalFuncReturnWithPromise, ModalHookApi, ModalStaticFunctions } from './interface'
 import { CheckCircleFilled, CloseCircleFilled, ExclamationCircleFilled, InfoCircleFilled } from '@antdv-next/icons'
 import { defineComponent, Fragment, h, ref, shallowRef } from 'vue'
 import { isPromise, isRenderable } from '../_util'
@@ -123,15 +123,16 @@ function createDialog(initial: ModalFuncProps, host: DialogHost): DialogHandle {
       'cancelText': c.cancelText,
       'okType': c.okType,
       'okCancel': okCancel,
-      'okButtonProps': c.okButtonProps,
+      // not `confirmLoading`: as on PC the cancel button, mask and ESC keep working while ok is pending
+      'okButtonProps': { ...c.okButtonProps, loading: okLoading.value || c.okButtonProps?.loading },
       'cancelButtonProps': { ...c.cancelButtonProps, loading: cancelLoading.value || c.cancelButtonProps?.loading },
-      'confirmLoading': okLoading.value,
       'actions': c.actions,
       'closable': c.closable ?? false,
       'closeIcon': c.closeIcon,
       'mask': c.mask ?? true,
-      'maskClosable': c.maskClosable ?? false,
+      'maskClosable': (c.mask !== null && typeof c.mask === 'object' ? c.mask.closable : undefined) ?? c.maskClosable ?? false,
       'keyboard': c.keyboard ?? true,
+      'scrollLock': c.scrollLock ?? true,
       'getContainer': c.getContainer,
       'zIndex': c.zIndex,
       'width': c.width,
@@ -162,21 +163,26 @@ function createDialog(initial: ModalFuncProps, host: DialogHost): DialogHandle {
   }
 }
 
-function createApi(host: DialogHost): ModalHookApi {
-  const withType = (type: ModalFuncProps['type']) => (config: ModalFuncProps): ModalFuncReturn => {
-    const { destroy, update } = createDialog({ ...config, type }, host)
-    return { destroy, update }
+type DialogApi = Omit<ModalStaticFunctions, 'warn' | 'destroyAll' | 'useModal'>
+
+function createApi(host: DialogHost, thenable: true): ModalHookApi
+function createApi(host: DialogHost, thenable: false): DialogApi
+function createApi(host: DialogHost, thenable: boolean): DialogApi | ModalHookApi {
+  const open = (config: ModalFuncProps): ModalFuncReturn | ModalFuncReturnWithPromise => {
+    const { destroy, update, result } = createDialog(config, host)
+    if (!thenable)
+      return { destroy, update }
+    // same as the PC hook: `await modal.confirm(...)` resolves true on ok, false otherwise
+    return { destroy, update, then: (resolve, reject) => result.then(resolve, reject) }
   }
+  const withType = (type: ModalFuncProps['type']) => (config: ModalFuncProps) => open({ ...config, type })
   return {
     info: withType('info'),
     success: withType('success'),
     error: withType('error'),
     warning: withType('warning'),
     confirm: withType('confirm'),
-    show(config) {
-      const { destroy, update } = createDialog(config, host)
-      return { destroy, update }
-    },
+    show: open,
     alert(config) {
       return createDialog({ ...config, okCancel: false }, host).result.then(() => {})
     },
@@ -186,7 +192,7 @@ function createApi(host: DialogHost): ModalHookApi {
   }
 }
 
-export const staticApi = createApi(staticHost)
+export const staticApi = createApi(staticHost, false)
 
 export function destroyAll() {
   Array.from(destroyFns).forEach(fn => fn())
@@ -215,5 +221,5 @@ export function useModal(): [ModalHookApi, Component] {
       return () => items.value.map(item => h(Fragment, { key: item.id }, [item.render()]))
     },
   })
-  return [createApi(host), ContextHolder]
+  return [createApi(host, true), ContextHolder]
 }

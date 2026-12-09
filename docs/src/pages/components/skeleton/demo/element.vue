@@ -1,12 +1,13 @@
 <docs lang="zh-CN">
-骨架按钮、头像、输入框和图像，可以自由组合出任意页面的占位效果。
+骨架按钮、头像、输入框、图像和自定义节点，可以自由组合出任意页面的占位效果。`Skeleton.Node` 的默认插槽可以放入任意内容。
 </docs>
 
 <docs lang="en-US">
-Skeleton button, avatar, input and image, which can be freely combined into a placeholder for any page.
+Skeleton button, avatar, input, image and node, which can be freely combined into a placeholder for any page. The default slot of `Skeleton.Node` takes any content.
 </docs>
 
 <script setup lang="ts">
+import { PlayCircleOutlined } from '@antdv-next/icons'
 import { ref } from 'vue'
 
 const active = ref(true)
@@ -26,6 +27,12 @@ const active = ref(true)
     <am-flex gap="small">
       <am-skeleton-image :active="active" />
       <am-skeleton-image :active="active" :size="[160, 96]" />
+    </am-flex>
+    <am-flex gap="small">
+      <am-skeleton-node :active="active" :styles="{ content: { width: '160px', fontSize: '32px' } }">
+        <PlayCircleOutlined />
+      </am-skeleton-node>
+      <am-skeleton-node :active="active" />
     </am-flex>
     <am-flex align="center" justify="space-between">
       <span>Active</span>

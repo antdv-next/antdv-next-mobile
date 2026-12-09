@@ -33,7 +33,7 @@ API 与 Antdv Next 的 `Button` 对齐：`type` 是 `color` + `variant` 的语�
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | type | 按钮类型，`color` 与 `variant` 的语法糖 | `'default' \| 'primary' \| 'dashed' \| 'text' \| 'link'` | `'default'` |
-| color | 按钮颜色 | `'default' \| 'primary' \| 'danger' \| 'success' \| 'warning'` | - |
+| color | 按钮颜色 | `'default' \| 'primary' \| 'danger' \| 'success' \| 'warning'` | 仅设置 `variant="solid"` 时为 `primary` |
 | variant | 按钮变体 | `'solid' \| 'outlined' \| 'dashed' \| 'filled' \| 'text' \| 'link'` | - |
 | danger | 危险按钮，等价于 `color="danger"` | `boolean` | `false` |
 | ghost | 幽灵按钮，背景透明，用于深色或图片背景 | `boolean` | `false` |
@@ -42,11 +42,12 @@ API 与 Antdv Next 的 `Button` 对齐：`type` 是 `color` + `variant` 的语�
 | shape | 按钮形状 | `'default' \| 'round' \| 'circle'` | `'default'` |
 | icon | 图标，同名插槽优先 | `VueNode` | - |
 | iconPlacement | 图标位置 | `'start' \| 'end'` | `'start'` |
-| loading | 加载中状态，可配置延迟与自定义图标 | `boolean \| { delay?: number, icon?: VueNode }` | `false` |
+| loading | 加载中状态，可配置延迟与自定义图标（`loadingIcon` 插槽优先） | `boolean \| { delay?: number, icon?: RenderNodeFn }` | `false` |
 | disabled | 禁用状态 | `boolean` | `false` |
 | href | 设置后渲染为 `<a>` | `string` | - |
 | target | 同 `<a>` 的 `target`，`href` 存在时生效 | `string` | - |
 | htmlType | 原生 `button` 的 `type` | `'button' \| 'submit' \| 'reset'` | `'button'` |
+| autoFocus | 挂载后自动获取焦点 | `boolean` | `false` |
 | rootClass | 根节点类名 | `string` | - |
 | classes | 语义化结构类名 | `Record<'root' \| 'icon' \| 'content', string>` | - |
 | styles | 语义化结构样式 | `Record<'root' \| 'icon' \| 'content', CSSProperties>` | - |
@@ -63,6 +64,7 @@ API 与 Antdv Next 的 `Button` 对齐：`type` 是 `color` + `variant` 的语�
 | --- | --- |
 | default | 按钮内容 |
 | icon | 自定义图标，优先于 `icon` 属性 |
+| loadingIcon | 自定义加载图标，优先于 `loading.icon` |
 
 ## 主题变量 {#design-token}
 
@@ -80,5 +82,11 @@ API 与 Antdv Next 的 `Button` 对齐：`type` 是 `color` + `variant` 的语�
 ## 与 PC 端的差异 {#diff}
 
 - 新增 `success`、`warning` 两种 `color`，不支持 PC 端的预设色板色（如 `magenta`）。
+- `color`、`variant` 各自独立生效并可与 `type` / `danger` 组合（如 `type="primary" variant="outlined"`、单独的 `color="success"`）；PC 端单独的 `color` 不生效，单独的 `variant` 在设置了 `type` / `danger` 时也不生效。`color` 优先于 `danger`。
+- `type="link"` 对应的颜色类名为 `am-button-color-primary`，没有 PC 端的 `link` 颜色。
 - 不支持 `autoInsertSpace`，移动端不在两个汉字之间插入空格。
+- `classes` / `styles` 仅支持对象形式，不支持函数形式。
+- `ConfigProvider` 没有 `button` 全局配置（`variant`、`color`、`shape`、`loadingIcon` 等），请使用 `theme.components.Button`、`loading.icon` 或 `loadingIcon` 插槽。
+- 不支持 `prefixCls`，类名前缀固定为 `am-button`。
+- `size` 取值为 `'small' | 'middle' | 'large'`，不接受 PC 端的 `'medium'` 别名。
 - 没有 hover 态与波纹动效，按压反馈使用 `:active`。

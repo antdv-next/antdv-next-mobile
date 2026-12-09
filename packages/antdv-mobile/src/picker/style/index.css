@@ -46,6 +46,13 @@
   color: var(--am-picker-trigger-placeholder-color);
 }
 
+.am-picker-trigger-prefix {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--am-picker-trigger-icon-color);
+}
+
 .am-picker-trigger-suffix {
   display: inline-flex;
   flex: none;
@@ -222,6 +229,14 @@
 .am-picker-popup-confirm {
   color: var(--am-picker-popup-confirm-color);
   text-align: end;
+}
+
+.am-picker-popup-footer {
+  flex: none;
+  box-sizing: border-box;
+  padding: var(--am-padding-sm) var(--am-padding);
+  color: var(--am-color-text-secondary);
+  font-size: var(--am-font-size);
 }
 
 /* keep the title centred when one of the buttons is hidden */

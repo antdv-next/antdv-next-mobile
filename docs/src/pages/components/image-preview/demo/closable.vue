@@ -1,9 +1,9 @@
 <docs lang="zh-CN">
-`closable` 显示关闭图标；`closeOnClick` 与 `swipeToClose` 设为 `false` 后只能通过关闭图标关闭。`doubleTapZoom` 可以指定双击放大的倍数，`maxZoom` 限制最大缩放。
+`closable` 显示关闭图标；`closeOnClick` 与 `swipeToClose` 设为 `false` 后只能通过关闭图标关闭。`doubleTapZoom` 可以指定双击放大的倍数，`maxScale` 限制最大缩放。
 </docs>
 
 <docs lang="en-US">
-`closable` shows the close icon; with `closeOnClick` and `swipeToClose` set to `false`, the preview can only be closed through the close icon. `doubleTapZoom` specifies the double-tap zoom-in scale, and `maxZoom` limits the maximum zoom.
+`closable` shows the close icon; with `closeOnClick` and `swipeToClose` set to `false`, the preview can only be closed through the close icon. `doubleTapZoom` specifies the double-tap zoom-in scale, and `maxScale` limits the maximum zoom.
 </docs>
 
 <script setup lang="ts">
@@ -39,6 +39,6 @@ const open = ref(false)
     :close-on-click="false"
     :swipe-to-close="false"
     :double-tap-zoom="3"
-    :max-zoom="5"
+    :max-scale="5"
   />
 </template>

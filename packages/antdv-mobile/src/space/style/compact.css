@@ -283,6 +283,30 @@
   border-color: transparent;
 }
 
+.am-space-addon-underlined {
+  background: transparent;
+  border-width: 0 0 var(--am-line-width);
+  border-radius: 0;
+}
+
+.am-space-addon-status-error {
+  --am-space-addon-color: var(--am-color-error);
+  --am-space-addon-border-color: var(--am-color-error);
+}
+
+.am-space-addon-status-warning {
+  --am-space-addon-color: var(--am-color-warning);
+  --am-space-addon-border-color: var(--am-color-warning);
+}
+
+.am-space-addon-filled.am-space-addon-status-error {
+  --am-space-addon-bg: var(--am-color-error-bg);
+}
+
+.am-space-addon-filled.am-space-addon-status-warning {
+  --am-space-addon-bg: var(--am-color-warning-bg);
+}
+
 .am-space-addon-disabled {
   color: var(--am-color-text-disabled);
   cursor: not-allowed;

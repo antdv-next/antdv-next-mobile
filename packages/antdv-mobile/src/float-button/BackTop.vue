@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { BackTopEmits, BackTopProps, BackTopSlots } from './interface'
 import { VerticalAlignTopOutlined } from '@antdv-next/icons'
-import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
-import { cancelRaf, getScrollTop, isRenderable, raf, setScrollTop } from '../_util'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { cancelRaf, getScrollTop, isRenderable, isWindow, raf, setScrollTop } from '../_util'
 import { useEventListener } from '../_util/hooks'
 import RenderNode from '../_util/RenderNode'
 import FloatButton from './FloatButton.vue'
@@ -17,30 +17,51 @@ const props = withDefaults(defineProps<BackTopProps>(), {
   icon: undefined,
   content: undefined,
   type: 'default',
+  showProgress: false,
+  disabled: undefined,
 })
 const emit = defineEmits<BackTopEmits>()
 defineSlots<BackTopSlots>()
 
 const visible = ref(false)
+const progress = ref(0)
+const buttonRef = ref<InstanceType<typeof FloatButton> | null>(null)
 const scrollTarget = shallowRef<HTMLElement | Window>()
 let rafId = -1
 
-function getTarget() {
-  return props.target?.() ?? window
+/** `document` (a common PC value) scrolls through its window */
+function getTarget(): HTMLElement | Window {
+  const target = props.target?.() ?? window
+  // `nodeType` instead of `instanceof`: the document may belong to another realm (iframe)
+  return (target as Node).nodeType === 9 ? (target as Document).defaultView ?? window : target as HTMLElement | Window
+}
+
+function getProgress(target: HTMLElement | Window) {
+  const el = isWindow(target) ? target.document.documentElement : target
+  const max = el.scrollHeight - el.clientHeight
+  return max > 0 ? Math.min(Math.max(getScrollTop(target) / max, 0), 1) : 0
 }
 
 function onScroll() {
   const target = scrollTarget.value
-  if (target)
-    visible.value = getScrollTop(target) >= props.visibilityHeight
+  if (!target)
+    return
+  visible.value = getScrollTop(target) >= props.visibilityHeight
+  if (props.showProgress)
+    progress.value = getProgress(target)
 }
 
+const progressStyle = computed(() => (props.showProgress ? { '--am-float-button-progress': `${progress.value}turn` } : undefined))
+
 useEventListener('scroll', onScroll, { target: scrollTarget, passive: true })
+// the scrollable distance changes with the viewport (rotation, keyboard), same as PC
+useEventListener('resize', onScroll, { passive: true })
 
 onMounted(() => {
   scrollTarget.value = getTarget()
   onScroll()
 })
+watch(() => props.showProgress, onScroll)
 onBeforeUnmount(() => cancelRaf(rafId))
 
 function easeInOutCubic(t: number) {
@@ -70,16 +91,25 @@ function onClick(event: MouseEvent) {
   scrollToTop()
   emit('click', event)
 }
+
+defineExpose({
+  nativeElement: computed(() => buttonRef.value?.nativeElement ?? null),
+})
 </script>
 
 <template>
   <Transition name="am-fade">
     <FloatButton
       v-show="visible"
+      ref="buttonRef"
       v-bind="$attrs"
       class="am-back-top"
+      :class="{ 'am-float-button-progress': showProgress }"
+      :style="progressStyle"
       :type="type"
       :shape="shape"
+      :html-type="htmlType"
+      :disabled="disabled"
       :badge="badge"
       :content="content"
       :aria-label="ariaLabel"

@@ -12,6 +12,9 @@
   --am-float-button-content-font-size: 10px;
   --am-float-button-border-radius: var(--am-border-radius);
   --am-float-button-shadow: var(--am-box-shadow);
+  --am-float-button-progress-width: 2px;
+  --am-float-button-progress-color: var(--am-color-primary);
+  --am-float-button-progress-rail-color: var(--am-color-border-secondary);
   --am-float-button-group-gap: var(--am-margin-sm);
 
   position: fixed;
@@ -64,6 +67,37 @@
 .am-float-button-primary {
   color: var(--am-float-button-primary-color);
   background: var(--am-float-button-primary-bg);
+}
+
+.am-float-button-disabled,
+.am-float-button-disabled:active {
+  cursor: not-allowed;
+  opacity: var(--am-opacity-disabled);
+}
+
+/* BackTop `showProgress`: the ring is the border box, the button background covers the padding box */
+.am-float-button-progress {
+  background-image:
+    linear-gradient(var(--am-float-button-bg), var(--am-float-button-bg)),
+    conic-gradient(
+      var(--am-float-button-progress-color) var(--am-float-button-progress, 0turn),
+      var(--am-float-button-progress-rail-color) 0
+    );
+  background-clip: padding-box, border-box;
+  background-origin: border-box;
+  border: var(--am-float-button-progress-width) solid transparent;
+}
+
+.am-float-button-progress.am-float-button-primary {
+  --am-float-button-progress-color: var(--am-float-button-primary-color);
+  --am-float-button-progress-rail-color: var(--am-float-button-primary-bg);
+
+  background-image:
+    linear-gradient(var(--am-float-button-primary-bg), var(--am-float-button-primary-bg)),
+    conic-gradient(
+      var(--am-float-button-progress-color) var(--am-float-button-progress, 0turn),
+      var(--am-float-button-progress-rail-color) 0
+    );
 }
 
 .am-float-button-draggable {

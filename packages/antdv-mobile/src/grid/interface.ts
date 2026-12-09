@@ -6,7 +6,7 @@ export type RowJustify = 'start' | 'end' | 'center' | 'space-around' | 'space-be
 export type RowGutter = number | string
 
 export interface RowProps {
-  /** Spacing between columns, `[horizontal, vertical]` for both directions. Numbers are px. */
+  /** Spacing between columns, `[horizontal, vertical]` for both directions. Numbers are lengths on the design (`addUnit`). */
   gutter?: RowGutter | [RowGutter, RowGutter]
   align?: RowAlign
   justify?: RowJustify
@@ -79,7 +79,7 @@ export interface GridProps {
   items?: GridItemType[]
   /** Number of columns */
   columns?: Numeric
-  /** Spacing between items, `[horizontal, vertical]` for both directions. Numbers are px. */
+  /** Spacing between items, `[horizontal, vertical]` for both directions. Numbers are lengths on the design (`addUnit`). */
   gap?: GridGap | [GridGap, GridGap]
   /** Show the hairlines between items */
   bordered?: boolean
@@ -89,7 +89,7 @@ export interface GridProps {
   orientation?: GridOrientation
   /** Press feedback and button semantics on the items */
   clickable?: boolean
-  /** Size of the icons. Numbers are px. */
+  /** Size of the icons. Numbers are lengths on the design (`addUnit`). */
   iconSize?: Numeric
   rootClass?: string
   classes?: GridSemanticClassNames

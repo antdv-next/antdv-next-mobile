@@ -6,7 +6,7 @@ import { computed, ref } from 'vue'
 import { Spinner } from '../_base'
 import { isRenderable } from '../_util'
 import RenderNode from '../_util/RenderNode'
-import { useSize } from '../config-provider/context'
+import { useConfig, useSize, useVirtual } from '../config-provider/context'
 import { useUnit } from '../config-provider/unit'
 import { useLocale } from '../locale'
 import VirtualList from '../virtual-list/VirtualList.vue'
@@ -21,12 +21,15 @@ const props = withDefaults(defineProps<ListProps>(), {
   mode: 'default',
   bordered: true,
   loading: false,
-  virtual: false,
+  virtual: undefined,
 })
 const emit = defineEmits<ListEmits>()
 const slots = defineSlots<ListSlots>()
 
 const size = useSize(() => props.size)
+const config = useConfig()
+// own prop > ConfigProvider `virtual` > off
+const mergedVirtual = useVirtual(() => props.virtual, false)
 const emptyLocale = useLocale('Empty')
 const commonLocale = useLocale('common')
 
@@ -48,7 +51,7 @@ function getKey(item: any, index: number): Key {
 const ITEM_HEIGHTS = { small: 40, middle: 48, large: 56 }
 
 const listRef = ref<VirtualListExpose>()
-const isVirtual = computed(() => props.virtual && !!props.dataSource)
+const isVirtual = computed(() => mergedVirtual.value && !!props.dataSource)
 // the presets are units, `itemHeight` is a number on the design of the user
 const { unitsToDesign } = useUnit()
 const rowHeight = computed(() => props.itemHeight ?? unitsToDesign(ITEM_HEIGHTS[size.value ?? 'middle']))
@@ -88,6 +91,7 @@ const classNames = computed(() => [
         v-if="isVirtual"
         ref="listRef"
         class="am-list-virtual-list"
+        virtual
         :data="dataSource"
         :height="height"
         :item-height="rowHeight"
@@ -103,7 +107,9 @@ const classNames = computed(() => [
         <template v-if="showEmpty || loading" #footer>
           <div v-if="showEmpty" class="am-list-empty">
             <slot name="emptyText">
-              <RenderNode :node="locale?.emptyText ?? emptyLocale.description" />
+              <RenderNode v-if="locale?.emptyText != null" :node="locale.emptyText" />
+              <RenderNode v-else-if="config.renderEmpty.value" :node="config.renderEmpty.value('List')" />
+              <RenderNode v-else :node="emptyLocale.description" />
             </slot>
           </div>
           <div v-if="loading" class="am-list-spin">
@@ -122,7 +128,9 @@ const classNames = computed(() => [
         </template>
         <div v-if="showEmpty" class="am-list-empty">
           <slot name="emptyText">
-            <RenderNode :node="locale?.emptyText ?? emptyLocale.description" />
+            <RenderNode v-if="locale?.emptyText != null" :node="locale.emptyText" />
+            <RenderNode v-else-if="config.renderEmpty.value" :node="config.renderEmpty.value('List')" />
+            <RenderNode v-else :node="emptyLocale.description" />
           </slot>
         </div>
         <div v-if="loading" class="am-list-spin">

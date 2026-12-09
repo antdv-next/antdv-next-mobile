@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CSSProperties } from 'vue'
-import type { BadgeProps, BadgeSlots } from './interface'
-import { computed } from 'vue'
+import type { BadgeProps, BadgeRef, BadgeSlots } from './interface'
+import { computed, shallowRef } from 'vue'
 import { BaseBadge } from '../_base'
 import { addUnit, isNumeric, isRenderable, toDesignUnit } from '../_util'
 import RenderNode from '../_util/RenderNode'
@@ -20,6 +20,8 @@ const props = withDefaults(defineProps<BadgeProps>(), {
 })
 const slots = defineSlots<BadgeSlots>()
 
+const rootRef = shallowRef<HTMLElement | null>(null)
+
 const isEmpty = (val: unknown) => !isRenderable(val)
 const isPrimitive = (val: unknown): val is string | number => typeof val === 'string' || typeof val === 'number'
 
@@ -27,8 +29,12 @@ const hasStatus = computed(() => !isEmpty(props.status) || !isEmpty(props.color)
 const isCustomCount = computed(() => !!slots.count || (!isEmpty(props.count) && !isPrimitive(props.count)))
 const hasText = computed(() => !!slots.text || !isEmpty(props.text))
 
+/** Same as PC: a hidden zero does not count, so a `status` badge keeps its dot when the count drops to 0. */
+const isHiddenZero = computed(() => (props.count === 0 || props.count === '0') && !props.showZero)
+
 /** No wrapped content + status / color and nothing to count: a status dot with text. */
-const isStatusMode = computed(() => !slots.default && hasStatus.value && !isCustomCount.value && (isEmpty(props.count) || hasText.value))
+const isStatusMode = computed(() => !slots.default && hasStatus.value && !isCustomCount.value
+  && (isEmpty(props.count) || hasText.value || (isHiddenZero.value && !isEmpty(props.status))))
 
 // wrapped content with only `status` / `color` shows as a dot; visibility and count text are BaseBadge's job
 const isDot = computed(() => props.dot || (hasStatus.value && isEmpty(props.count)))
@@ -87,10 +93,16 @@ const indicatorClass = computed(() => [
   colorClass.value,
   props.classes?.indicator,
 ])
+
+defineExpose<BadgeRef>({
+  get nativeElement() {
+    return rootRef.value
+  },
+})
 </script>
 
 <template>
-  <span v-bind="$attrs" :class="classNames" :style="styles?.root">
+  <span ref="rootRef" v-bind="$attrs" :class="classNames" :style="styles?.root">
     <slot />
     <template v-if="isStatusMode">
       <span

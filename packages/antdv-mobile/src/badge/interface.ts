@@ -16,7 +16,8 @@ export type BadgePresetColor
     | 'volcano'
     | 'gold'
     | 'lime'
-export type BadgeSize = 'default' | 'middle' | 'small'
+/** Same values as PC: `'medium'` and `'middle'` are the regular size; `'default'` is a deprecated alias of both. */
+export type BadgeSize = 'small' | 'middle' | 'medium' | 'default'
 export type BadgeOffset = [number | string, number | string]
 
 export interface BadgeSemanticClassNames {
@@ -46,12 +47,18 @@ export interface BadgeProps {
   status?: BadgeStatus
   /** Text next to the status dot */
   text?: VueNode
+  /** Size of the count badge. `'default'` is deprecated, use `'middle'` / `'medium'`. */
   size?: BadgeSize
   /** Native `title` of the indicator, `null` / `false` removes it */
   title?: string | null | false
   rootClass?: string
   classes?: BadgeSemanticClassNames
   styles?: BadgeSemanticStyles
+}
+
+export interface BadgeRef {
+  /** Root element */
+  nativeElement: HTMLElement | null
 }
 
 export interface BadgeSlots {
@@ -81,6 +88,11 @@ export interface BadgeRibbonProps {
   rootClass?: string
   classes?: BadgeRibbonSemanticClassNames
   styles?: BadgeRibbonSemanticStyles
+}
+
+export interface BadgeRibbonRef {
+  /** Root (wrapper) element */
+  nativeElement: HTMLElement | null
 }
 
 export interface BadgeRibbonSlots {

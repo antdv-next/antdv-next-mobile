@@ -107,6 +107,12 @@
   white-space: nowrap;
 }
 
+/* `count.max` exceeded */
+.am-input-out-of-range .am-input-count,
+.am-textarea-out-of-range .am-textarea-count {
+  color: var(--am-color-error);
+}
+
 .am-input-clear,
 .am-textarea-clear {
   display: inline-flex;
@@ -371,6 +377,12 @@
   display: inline-flex;
   align-items: center;
   font-size: 1.05em;
+}
+
+.am-input-search-button-icon,
+.am-input-search-button-content {
+  display: inline-flex;
+  align-items: center;
 }
 
 .am-input-search-button,

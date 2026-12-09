@@ -6,7 +6,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { isRenderable } from '../_util'
 import RenderNode from '../_util/RenderNode'
 import { useLocale } from '../locale'
-import { countText, useInput } from './useInput'
+import { useInput } from './useInput'
 import '../style'
 import './style/index.css'
 
@@ -18,6 +18,7 @@ const props = withDefaults(defineProps<TextAreaProps>(), {
   rows: 2,
   autoSize: false,
   showCount: false,
+  spellcheck: undefined,
   allowClear: false,
   clearTrigger: 'focus',
 })
@@ -38,7 +39,14 @@ const {
   variant,
   readOnly,
   fieldId,
+  getNativeValue,
+  countVisible,
+  countFormatter,
+  countInfo,
+  countLabel,
+  outOfRange,
   handleInput,
+  handleNativeChange,
   handleCompositionStart,
   handleCompositionEnd,
   handleFocus,
@@ -47,6 +55,7 @@ const {
   focus,
   blur,
   select,
+  setSelectionRange,
 } = useInput(props, emit as any, textAreaRef)
 
 const clearIcon = computed(() => (typeof props.allowClear === 'object' ? props.allowClear?.clearIcon : undefined))
@@ -57,10 +66,6 @@ const showClear = computed(() =>
   && value.value !== ''
   && (props.clearTrigger === 'always' || focused.value),
 )
-
-const count = computed(() => countText(value.value))
-const countFormatter = computed(() => (typeof props.showCount === 'object' ? props.showCount?.formatter : undefined))
-const countInfo = computed(() => ({ value: value.value, count: count.value, maxLength: props.maxlength }))
 
 // ---------- autoSize ----------
 const autoHeight = ref<CSSProperties>()
@@ -101,7 +106,7 @@ function resize() {
   }
   if (height !== lastHeight) {
     if (lastHeight !== -1)
-      emit('resize', { height })
+      emit('resize', { width: el.offsetWidth, height })
     lastHeight = height
   }
 }
@@ -109,7 +114,7 @@ function resize() {
 watch([value, () => props.autoSize, () => props.rows], () => nextTick(resize), { deep: true })
 onMounted(() => {
   resize()
-  if (props.autofocus)
+  if (props.autoFocus || props.autofocus)
     textAreaRef.value?.focus()
 })
 
@@ -125,6 +130,7 @@ const classNames = computed(() => [
     'am-textarea-disabled': disabled.value,
     'am-textarea-readonly': readOnly.value,
     'am-textarea-focused': focused.value,
+    'am-textarea-out-of-range': outOfRange.value,
     'am-textarea-autosize': !!props.autoSize,
     'am-textarea-allow-clear': !!props.allowClear,
     [`am-textarea-status-${status.value}`]: !!status.value,
@@ -137,16 +143,23 @@ const classNames = computed(() => [
 
 function handleKeydown(event: KeyboardEvent) {
   emit('keydown', event)
-  if (event.key === 'Enter' && !event.isComposing)
+  if (event.key === 'Enter' && !event.isComposing) {
+    // a `lazy` field commits its draft before the enter key is reported
+    handleNativeChange(event)
     emit('pressEnter', event)
+  }
 }
 
 const instance: TextAreaInstance = {
   focus,
   blur,
   select,
+  setSelectionRange,
   get textArea() {
     return textAreaRef.value
+  },
+  get resizableTextArea() {
+    return { textArea: textAreaRef.value }
   },
   get nativeElement() {
     return rootRef.value
@@ -163,18 +176,24 @@ defineExpose(instance)
       class="am-textarea-input"
       :class="classes?.textarea"
       :style="[autoHeight, styles?.textarea]"
-      :value="value"
+      :value="getNativeValue()"
       :name="name"
       :rows="nativeRows"
       :placeholder="placeholder"
       :disabled="disabled"
       :readonly="readOnly"
       :maxlength="maxlength"
-      :inputmode="inputmode as any"
+      :minlength="minlength"
+      :inputmode="(inputMode ?? inputmode) as any"
       :enterkeyhint="enterkeyhint as any"
-      :autocomplete="autocomplete"
+      :autocomplete="autoComplete ?? autocomplete"
+      :autocapitalize="autocapitalize"
+      :autocorrect="autocorrect"
+      :spellcheck="spellcheck"
+      :tabindex="tabindex"
       :aria-invalid="status === 'error' || undefined"
       @input="handleInput"
+      @change="handleNativeChange"
       @compositionstart="handleCompositionStart"
       @compositionend="handleCompositionEnd"
       @focus="handleFocus"
@@ -197,9 +216,9 @@ defineExpose(instance)
         <CloseCircleFilled v-else />
       </slot>
     </span>
-    <span v-if="showCount" class="am-textarea-count" :class="classes?.count" :style="styles?.count">
+    <span v-if="countVisible" class="am-textarea-count" :class="classes?.count" :style="styles?.count">
       <RenderNode v-if="countFormatter" :node="countFormatter" :params="countInfo" />
-      <template v-else>{{ maxlength !== undefined ? `${count} / ${maxlength}` : count }}</template>
+      <template v-else>{{ countLabel }}</template>
     </span>
   </span>
 </template>

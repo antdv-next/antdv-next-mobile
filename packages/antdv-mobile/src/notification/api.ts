@@ -1,4 +1,4 @@
-import type { Component } from 'vue'
+import type { Component, MaybeRef } from 'vue'
 import type { Key } from '../_util/type'
 import type {
   NotificationApi,
@@ -11,7 +11,7 @@ import type {
   NotificationNotice,
   NotificationPlacement,
 } from './interface'
-import { defineComponent, h, shallowReactive, shallowRef } from 'vue'
+import { defineComponent, h, shallowReactive, shallowRef, unref } from 'vue'
 import { inBrowser } from '../_util'
 import { nextZIndex } from '../_util/hooks'
 import { mountComponent } from '../_util/mount'
@@ -37,7 +37,22 @@ function toEdge(placement: NotificationPlacement | undefined): NotificationEdge 
   return placement?.startsWith('bottom') ? 'bottom' : 'top'
 }
 
-function createManager(config: NotificationConfig, ensureHolder: (holderProps: () => Record<string, any>) => void): Manager {
+/** the `aria-*` attributes of a closable config go to the close button */
+function pickAria(source: Record<string, any> | undefined): Record<string, any> | undefined {
+  if (!source)
+    return undefined
+  let result: Record<string, any> | undefined
+  Object.keys(source).forEach((name) => {
+    if (name.startsWith('aria-') && source[name] !== undefined) {
+      result = result || {}
+      result[name] = source[name]
+    }
+  })
+  return result
+}
+
+/** `getConfig` is read on every open / render, so a reactive config stays live */
+function createManager(getConfig: () => NotificationGlobalConfig, ensureHolder: (holderProps: () => Record<string, any>) => void): Manager {
   const notices = shallowRef<NotificationNotice[]>([])
   const zIndex = shallowRef<number>()
   const records = new Map<Key, NoticeRecord>()
@@ -54,20 +69,26 @@ function createManager(config: NotificationConfig, ensureHolder: (holderProps: (
     }
   }
 
-  const holderProps = () => ({
-    notices: notices.value,
-    zIndex: zIndex.value,
-    top: config.top,
-    bottom: config.bottom,
-    stack: config.stack,
-    getContainer: config.getContainer,
-    onClose: (key: Key) => remove(key, true),
-  })
+  const holderProps = () => {
+    const config = getConfig()
+    return {
+      notices: notices.value,
+      zIndex: zIndex.value,
+      top: config.top,
+      bottom: config.bottom,
+      stack: config.stack,
+      getContainer: config.getContainer,
+      classes: config.classes,
+      styles: config.styles,
+      onClose: (key: Key) => remove(key, true),
+    }
+  }
 
   function open(args: NotificationArgsProps) {
     if (!inBrowser)
       return
     ensureHolder(holderProps)
+    const config = getConfig()
 
     const key = args.key ?? `am-notification-${++seed}`
     const prev = records.get(key)
@@ -96,12 +117,13 @@ function createManager(config: NotificationConfig, ensureHolder: (holderProps: (
       closable: closableArg !== false,
       closeIcon,
       closeDisabled: closable?.disabled,
+      closeProps: pickAria(closable),
       role: args.role,
       class: args.class,
       style: args.style,
       classes: { ...config.classes, ...args.classes },
       styles: { ...config.styles, ...args.styles },
-      props: args.props,
+      props: args.props ?? config.props,
       onClick: args.onClick,
     }
     records.set(key, { notice, onClose: args.onClose, onClosableClose: closable?.onClose })
@@ -114,6 +136,7 @@ function createManager(config: NotificationConfig, ensureHolder: (holderProps: (
     notices.value = [...notices.value, notice]
     const { maxCount } = config
     if (typeof maxCount === 'number' && maxCount > 0) {
+      // unlike PC the evicted notification is closed, not dropped: its `onClose` is called (as `message` does)
       while (notices.value.length > maxCount)
         remove(notices.value[0].key, true)
     }
@@ -168,15 +191,15 @@ function ensureStaticHolder(holderProps: () => Record<string, any>) {
   current.unmount = mounted.unmount
 }
 
-const staticManager: Manager = createManager(globalOptions, ensureStaticHolder)
+const staticManager: Manager = createManager(() => globalOptions, ensureStaticHolder)
 
 function pickInstance(manager: Manager): NotificationInstance {
   const { open, destroy, success, error, info, warning } = manager
   return { open, destroy, success, error, info, warning }
 }
 
-function useNotification(config: NotificationConfig = {}): [NotificationInstance, Component] {
-  const manager = createManager(config, () => {})
+function useNotification(config?: MaybeRef<NotificationConfig>): [NotificationInstance, Component] {
+  const manager = createManager(() => unref(config) ?? {}, () => {})
   const ContextHolder = defineComponent({
     name: 'AmNotificationContextHolder',
     setup() {

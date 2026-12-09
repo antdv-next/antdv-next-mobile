@@ -3,6 +3,7 @@ import type { ImagePreviewImage } from '../image-preview/interface'
 import type { ImagePreviewGroupConfig, ImagePreviewGroupEmits, ImagePreviewGroupProps, ImagePreviewGroupSlots } from './interface'
 import { computed, provide, ref, shallowReactive } from 'vue'
 import { clamp } from '../_util'
+import RenderNode from '../_util/RenderNode'
 import ImagePreview from '../image-preview/ImagePreview.vue'
 import { imagePreviewGroupContextKey } from './context'
 
@@ -42,12 +43,8 @@ const open = computed(() => config.value.open ?? innerOpen.value)
 const current = computed(() => clamp(config.value.current ?? innerCurrent.value, 0, Math.max(images.value.length - 1, 0)))
 
 const previewProps = computed(() => {
-  const { open: _open, src: _src, current: _current, maxScale, minScale, ...rest } = config.value
-  return {
-    ...rest,
-    ...(maxScale !== undefined ? { maxZoom: maxScale } : {}),
-    ...(minScale !== undefined ? { minZoom: minScale } : {}),
-  }
+  const { open: _open, src: _src, current: _current, countRender: _countRender, ...rest } = config.value
+  return rest
 })
 
 function setOpen(value: boolean, index = current.value) {
@@ -96,7 +93,17 @@ provide(imagePreviewGroupContextKey, {
     :open="open"
     :current="current"
     :images="images"
+    :fallback="fallback"
+    :classes="classes?.popup"
+    :styles="styles?.popup"
     @update:open="setOpen($event)"
     @update:current="setCurrent"
-  />
+    @after-open-change="emit('afterOpenChange', $event)"
+  >
+    <template v-if="$slots.countRender || config.countRender" #index="{ current: index, total }">
+      <slot name="countRender" :current="index + 1" :total="total">
+        <RenderNode :node="() => config.countRender?.(index + 1, total)" />
+      </slot>
+    </template>
+  </ImagePreview>
 </template>

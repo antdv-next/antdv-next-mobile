@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import { h, nextTick } from 'vue'
+import { defineComponent, h, nextTick } from 'vue'
 import Popover from '..'
 import ConfigProvider from '../../config-provider'
 import { computePosition, parsePlacement } from '../position'
@@ -183,6 +183,151 @@ describe('Popover', () => {
     const el = container.querySelector('.am-popover')!
     expect(el).not.toBeNull()
     expect(el.classList.contains('am-theme-dark')).toBe(true)
+  })
+
+  it('falls back to getPopupContainer of ConfigProvider (called with the trigger), the prop wins', async () => {
+    const byConfig = document.createElement('div')
+    const byProp = document.createElement('div')
+    document.body.append(byConfig, byProp)
+    const getPopupContainer = vi.fn((_node?: HTMLElement) => byConfig)
+    const wrapper = mount(ConfigProvider, {
+      props: { getPopupContainer },
+      slots: { default: () => h(Popover, { open: true, content: 'c' }, { default: () => 'x' }) },
+    })
+    await nextTick()
+    await nextTick()
+    expect(byConfig.querySelector('.am-popover')).not.toBeNull()
+    expect(getPopupContainer).toHaveBeenCalledWith(wrapper.find('.am-popover-trigger').element)
+
+    getPopupContainer.mockClear()
+    mount(ConfigProvider, {
+      props: { getPopupContainer },
+      slots: { default: () => h(Popover, { open: true, content: 'c', getPopupContainer: () => byProp }, { default: () => 'x' }) },
+    })
+    await nextTick()
+    await nextTick()
+    expect(byProp.querySelector('.am-popover')).not.toBeNull()
+    expect(getPopupContainer).not.toHaveBeenCalled()
+  })
+
+  it('stays closed when there is no title, content or actions (uncontrolled)', async () => {
+    const wrapper = mountPopover({ content: undefined })
+    const trigger = wrapper.find('.am-popover-trigger')
+    await trigger.trigger('click')
+    ;(wrapper.vm as any).show()
+    await nextTick()
+    expect(wrapper.emitted('openChange')).toBeUndefined()
+    expect(wrapper.emitted('update:open')).toBeUndefined()
+    expect(popup()).toBeNull()
+    expect(trigger.classes()).not.toContain('am-popover-trigger-open')
+
+    // content arrived: it opens as usual
+    await wrapper.setProps({ content: 'loaded' })
+    await trigger.trigger('click')
+    await nextTick()
+    expect(wrapper.emitted('openChange')![0]).toEqual([true])
+    expect(isVisible()).toBe(true)
+  })
+
+  it('opens with only a content slot or only actions, and paints nothing when controlled and empty', async () => {
+    const slotOnly = mountPopover({ content: undefined }, { content: () => h('i', { class: 'slot-content' }) })
+    await slotOnly.find('.am-popover-trigger').trigger('click')
+    await nextTick()
+    expect(isVisible()).toBe(true)
+    slotOnly.unmount()
+    document.body.innerHTML = ''
+
+    const controlled = mountPopover({ content: undefined, open: true })
+    await nextTick()
+    expect(isVisible()).toBe(false)
+    expect(controlled.find('.am-popover-trigger').classes()).not.toContain('am-popover-trigger-open')
+    await controlled.setProps({ actions: [{ key: 'a', text: 'A' }] })
+    await nextTick()
+    await nextTick()
+    expect(isVisible()).toBe(true)
+    expect(popup()!.querySelectorAll('.am-popover-menu-item')).toHaveLength(1)
+  })
+
+  it('follows a conditional content slot', async () => {
+    const Host = defineComponent({
+      props: { filled: Boolean },
+      setup(props) {
+        return () => h(Popover, null, {
+          default: () => h('button', { class: 'trigger' }, 'trigger'),
+          ...(props.filled ? { content: () => h('i', { class: 'slot-content' }) } : {}),
+        })
+      },
+    })
+    const wrapper = mount(Host, { attachTo: document.body })
+    const trigger = wrapper.find('.am-popover-trigger')
+    await trigger.trigger('click')
+    await nextTick()
+    expect(popup()).toBeNull()
+
+    await wrapper.setProps({ filled: true })
+    await trigger.trigger('click')
+    await nextTick()
+    expect(isVisible()).toBe(true)
+    expect(popup()!.querySelector('.am-popover-content .slot-content')).not.toBeNull()
+
+    // the slot went away while open: nothing empty is painted
+    await wrapper.setProps({ filled: false })
+    await wait()
+    expect(isVisible()).toBe(false)
+    expect(trigger.classes()).not.toContain('am-popover-trigger-open')
+  })
+
+  it('does not ask a controlled parent to open an empty popover', async () => {
+    const wrapper = mountPopover({ content: undefined, open: false })
+    await wrapper.find('.am-popover-trigger').trigger('click')
+    ;(wrapper.vm as any).show()
+    await nextTick()
+    expect(wrapper.emitted('update:open')).toBeUndefined()
+    expect(wrapper.emitted('openChange')).toBeUndefined()
+
+    // open but empty: the trigger can still ask to close
+    await wrapper.setProps({ open: true })
+    await wrapper.find('.am-popover-trigger').trigger('click')
+    expect(wrapper.emitted('update:open')).toEqual([[false]])
+  })
+
+  it('emits afterOpenChange once the animation has finished', async () => {
+    const wrapper = mountPopover()
+    const trigger = wrapper.find('.am-popover-trigger')
+    await trigger.trigger('click')
+    await wait()
+    expect(wrapper.emitted('afterOpenChange')).toEqual([[true]])
+    await trigger.trigger('click')
+    await wait()
+    expect(wrapper.emitted('afterOpenChange')).toEqual([[true], [false]])
+  })
+
+  it('exposes forceAlign (alias updatePosition), nativeElement and popupElement', async () => {
+    const wrapper = mountPopover({ placement: 'bottom' })
+    const vm = wrapper.vm as any
+    const trigger = wrapper.find('.am-popover-trigger').element as HTMLElement
+    expect(vm.nativeElement).toBe(trigger)
+    expect(vm.popupElement).toBeUndefined()
+    const rect = { left: 100, top: 100, width: 40, height: 20, right: 140, bottom: 120, x: 100, y: 100, toJSON() {} }
+    trigger.getBoundingClientRect = () => rect
+    vm.show()
+    await nextTick()
+    await nextTick()
+    await nextTick()
+    expect(vm.popupElement).toBe(popup())
+    expect(popup()!.style.left).toBe('120px')
+
+    // the trigger moved: nothing changes until forceAlign is called
+    rect.left = 200
+    rect.top = 200
+    vm.forceAlign()
+    await nextTick()
+    expect(popup()!.style.left).toBe('220px')
+    expect(popup()!.style.top).toBe('230px')
+    rect.left = 240
+    vm.updatePosition()
+    await nextTick()
+    expect(popup()!.style.left).toBe('260px')
   })
 
   it('positions the popup next to the trigger', async () => {

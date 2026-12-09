@@ -119,6 +119,19 @@ const mergedClosable = computed<TourClosableConfig | null>(() => {
   return rootConfig === 'empty' ? {} : rootConfig
 })
 
+// `aria-*` / `data-*` / `role` keys of the closable config land on the close button
+const closeAttrs = computed(() => {
+  const attrs: Record<string, unknown> = { 'aria-label': commonLocale.value.close }
+  const config = mergedClosable.value as Record<string, unknown> | null
+  if (config) {
+    for (const key of Object.keys(config)) {
+      if ((key === 'role' || key.startsWith('aria-') || key.startsWith('data-')) && config[key] !== undefined)
+        attrs[key] = config[key]
+    }
+  }
+  return attrs
+})
+
 // ---------- semantic classes / styles: step > tour ----------
 const mergedClasses = computed(() => ({ ...props.classes, ...step.value.classes }))
 const mergedStyles = computed(() => ({ ...props.styles, ...step.value.styles }))
@@ -486,7 +499,7 @@ defineExpose<TourExpose>({ updatePosition: measure })
               class="am-tour-close"
               :class="mergedClasses.close"
               :style="mergedStyles.close"
-              :aria-label="commonLocale.close"
+              v-bind="closeAttrs"
               @click="close"
             >
               <slot name="closeIcon" v-bind="stepInfo">

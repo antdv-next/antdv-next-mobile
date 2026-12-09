@@ -387,4 +387,142 @@ describe('Upload', () => {
     expect(disabled.find('.am-upload').classes()).toContain('am-upload-disabled')
     expect(disabled.find('.am-upload-item-remove').exists()).toBe(false)
   })
+
+  it('openFileDialogOnClick: false leaves opening the picker to chooseFile()', async () => {
+    const wrapper = mount(Upload, { props: { openFileDialogOnClick: false } })
+    const click = vi.spyOn(wrapper.find('input').element as HTMLInputElement, 'click').mockImplementation(() => {})
+    await wrapper.find('.am-upload-trigger').trigger('click')
+    expect(click).not.toHaveBeenCalled()
+    ;(wrapper.vm as any).chooseFile()
+    expect(click).toHaveBeenCalledTimes(1)
+
+    await wrapper.setProps({ openFileDialogOnClick: true })
+    await wrapper.find('.am-upload-trigger').trigger('click')
+    expect(click).toHaveBeenCalledTimes(2)
+  })
+
+  it('accept config: format goes to the input, a filter function drops files silently', async () => {
+    const filter = vi.fn((file: File) => file.name.endsWith('.png'))
+    const wrapper = mount(Upload, { props: { accept: { format: '.png', filter } } })
+    expect(wrapper.find('input').attributes('accept')).toBe('.png')
+    await pick(wrapper, [makeFile('a.png'), makeFile('b.txt', 'text/plain')])
+    expect(filter).toHaveBeenCalledTimes(2)
+    // same shape as the PC `VcFile`: the picked file already carries its uid
+    expect(typeof (filter.mock.calls[0][0] as any).uid).toBe('string')
+    expect((filter.mock.calls[0][0] as any).uid).toBe((last(wrapper.emitted('update:fileList'))[0] as UploadFile[])[0].uid)
+    expect(last(wrapper.emitted('update:fileList'))[0]).toMatchObject([{ name: 'a.png' }])
+    expect(wrapper.emitted('exceed')).toBeUndefined()
+
+    await pick(wrapper, [makeFile('c.txt', 'text/plain')])
+    expect(wrapper.emitted('update:fileList')).toHaveLength(1)
+
+    const native = mount(Upload, { props: { accept: { format: 'image/*', filter: 'native' } } })
+    expect(native.find('input').attributes('accept')).toBe('image/*')
+    await pick(native, [makeFile('b.txt', 'text/plain')])
+    expect(last(native.emitted('update:fileList'))[0]).toHaveLength(1)
+  })
+
+  it('showRemoveIcon / showPreviewIcon accept a function per file', async () => {
+    const locked: UploadFile = { uid: '-2', name: 'locked.png', status: 'done', url: 'https://example.com/locked.png' }
+    const wrapper = mount(Upload, {
+      props: {
+        defaultFileList: [done, locked],
+        showUploadList: {
+          showRemoveIcon: (file: UploadFile) => file.uid !== '-2',
+          showPreviewIcon: (file: UploadFile) => file.uid !== '-2',
+        },
+      },
+    })
+    const items = wrapper.findAll('.am-upload-item')
+    expect(items[0].find('.am-upload-item-remove').exists()).toBe(true)
+    expect(items[1].find('.am-upload-item-remove').exists()).toBe(false)
+
+    await items[1].trigger('click')
+    await nextTick()
+    expect(wrapper.emitted('preview')).toHaveLength(1)
+    expect(q('.am-image-preview')).toBeNull()
+    await items[0].trigger('click')
+    await nextTick()
+    expect(wrapper.emitted('preview')).toHaveLength(2)
+    expect(q('.am-image-preview')).not.toBeNull()
+  })
+
+  it('showRemoveIcon function hides the badge for a falsy result (same as PC)', () => {
+    const wrapper = mount(Upload, {
+      props: { defaultFileList: [done], showUploadList: { showRemoveIcon: (() => undefined) as any } },
+    })
+    expect(wrapper.find('.am-upload-item-remove').exists()).toBe(false)
+  })
+
+  it('showUploadList.removeIcon: node, function and slot priority', () => {
+    const node = mount(Upload, {
+      props: { defaultFileList: [done], showUploadList: { removeIcon: h('i', { class: 'rm-node' }) } },
+    })
+    expect(node.find('.am-upload-item-remove .rm-node').exists()).toBe(true)
+    expect(node.find('.am-upload-item-remove .anticon-close').exists()).toBe(false)
+
+    const fn = mount(Upload, {
+      props: { defaultFileList: [done], showUploadList: { removeIcon: (file: UploadFile) => h('i', { class: 'rm-fn' }, file.name) } },
+    })
+    expect(fn.find('.am-upload-item-remove .rm-fn').text()).toBe('done.png')
+
+    const slot = mount(Upload, {
+      props: { defaultFileList: [done], showUploadList: { removeIcon: 'prop' } },
+      slots: { removeIcon: ({ file }: { file: UploadFile }) => h('i', { class: 'rm-slot' }, file.uid) },
+    })
+    expect(slot.find('.am-upload-item-remove').text()).toBe('-1')
+
+    expect(mount(Upload, { props: { defaultFileList: [done] } }).find('.am-upload-item-remove .anticon-close').exists()).toBe(true)
+  })
+
+  it('showUploadList.extra renders after the name of the text list', () => {
+    const files: UploadFile[] = [
+      { uid: '1', name: 'a.pdf', status: 'done', size: 2048 },
+      { uid: '2', name: 'b.pdf', status: 'uploading', percent: 30 },
+      { uid: '3', name: 'c.pdf', status: 'error' },
+      { uid: '4', name: 'd.pdf', status: 'done' },
+    ]
+    const extra = (file: UploadFile) => (file.size ? `${file.size / 1024} KB` : null)
+    const wrapper = mount(Upload, { props: { listType: 'text', defaultFileList: files, showUploadList: { extra } } })
+    const items = wrapper.findAll('.am-upload-item')
+    expect(items[0].find('.am-upload-item-extra').text()).toBe('2 KB')
+    expect(items[1].find('.am-upload-item-extra').text()).toBe('30%')
+    expect(items[2].find('.am-upload-item-extra').text()).toBe('上传失败')
+    expect(items[3].find('.am-upload-item-extra').exists()).toBe(false)
+
+    const node = mount(Upload, { props: { listType: 'text', defaultFileList: [files[0]], showUploadList: { extra: 'static' } } })
+    expect(node.find('.am-upload-item-extra').text()).toBe('static')
+
+    const slot = mount(Upload, {
+      props: { listType: 'text', defaultFileList: [files[0]], showUploadList: { extra: 'prop' } },
+      slots: { extra: ({ file }: { file: UploadFile }) => `slot ${file.uid}` },
+    })
+    expect(slot.find('.am-upload-item-extra').text()).toBe('slot 1')
+
+    // the grid has no room for it
+    const card = mount(Upload, { props: { defaultFileList: [files[0]], showUploadList: { extra: 'static' } } })
+    expect(card.find('.am-upload-item-extra').exists()).toBe(false)
+  })
+
+  it('locale prop is merged over the ConfigProvider locale', () => {
+    const wrapper = mount(ConfigProvider, {
+      props: { locale: enUS },
+      slots: {
+        default: () => h(Upload, {
+          listType: 'text',
+          defaultFileList: [{ uid: '1', name: 'a.pdf', status: 'error' }],
+          locale: { upload: 'Add receipt', uploadError: 'Failed, tap to retry' },
+        }),
+      },
+    })
+    expect(wrapper.find('.am-upload-trigger').text()).toBe('Add receipt')
+    expect(wrapper.find('.am-upload-trigger').attributes('aria-label')).toBe('Add receipt')
+    expect(wrapper.find('.am-upload-item-extra').text()).toBe('Failed, tap to retry')
+    expect(wrapper.find('.am-upload-item-remove').attributes('aria-label')).toBe(enUS.Upload.removeFile)
+  })
+
+  it('exposes nativeElement', () => {
+    const wrapper = mount(Upload)
+    expect((wrapper.vm as any).nativeElement).toBe(wrapper.element)
+  })
 })

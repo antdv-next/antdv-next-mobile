@@ -20,16 +20,22 @@ export interface PaginationProps {
   total?: number
   pageSize?: number
   /** `prev` / `next` buttons with `current / total` in the middle */
-  simple?: boolean
+  /** The object form is accepted for PC compatibility; the mobile pager is always read-only */
+  simple?: boolean | { readOnly?: boolean }
   disabled?: boolean
   size?: SizeType
+  /** Horizontal alignment of the pager; centered when unset */
+  align?: 'start' | 'center' | 'end'
   /** Show fewer page items (no siblings around the current page) */
   showLessItems?: boolean
   hideOnSinglePage?: boolean
-  showTotal?: (total: number, range: [number, number]) => VNodeChild
-  itemRender?: (page: number, type: PaginationItemType, element: VNodeChild) => VNodeChild
+  showTotal?: (total: number, range: [number, number]) => VueNode
+  /** `element` is the resolved default content (never a render function), the result may be any `VueNode` */
+  itemRender?: (page: number, type: PaginationItemType, element: VNodeChild) => VueNode
   prevIcon?: VueNode
   nextIcon?: VueNode
+  jumpPrevIcon?: VueNode
+  jumpNextIcon?: VueNode
   rootClass?: string
   classes?: PaginationSemanticClassNames
   styles?: PaginationSemanticStyles
@@ -45,4 +51,6 @@ export interface PaginationSlots {
   showTotal?: (ctx: { total: number, range: [number, number] }) => any
   prevIcon?: () => any
   nextIcon?: () => any
+  jumpPrevIcon?: () => any
+  jumpNextIcon?: () => any
 }

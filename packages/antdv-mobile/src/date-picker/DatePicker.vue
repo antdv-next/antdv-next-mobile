@@ -1,15 +1,24 @@
 <script setup lang="ts">
 import type { Dayjs } from 'dayjs'
-import type { DatePickerEmits, DatePickerProps, DatePickerSlots, DatePickerValue } from './interface'
-import dayjs from 'dayjs'
+import type {
+  DatePickerEmits,
+  DatePickerPopupSemanticClassNames,
+  DatePickerPopupSemanticStyles,
+  DatePickerProps,
+  DatePickerSlots,
+  DatePickerValue,
+} from './interface'
 import { computed, markRaw, shallowRef, watch } from 'vue'
+import { isRenderable } from '../_util'
 import { useControlled } from '../_util/hooks'
+import RenderNode from '../_util/RenderNode'
 import { useLocale } from '../locale'
 import PickerPopup from '../picker/PickerPopup.vue'
 import PickerTrigger from '../picker/PickerTrigger.vue'
-import { usePickerField } from '../picker/usePickerField'
+import { normalizePopupClasses, normalizePopupStyles, usePickerField } from '../picker/usePickerField'
+import DatePickerPresets from './DatePickerPresets.vue'
 import DatePickerView from './DatePickerView.vue'
-import { createDateContext, formatDate, settleDate, toDayjs, toValue } from './util'
+import { createDateContext, formatDate, getOpenDate, settleDate, toDayjs, toValue } from './util'
 import '../style'
 import './style/index.css'
 
@@ -19,16 +28,20 @@ const props = withDefaults(defineProps<DatePickerProps>(), {
   picker: 'date',
   showTime: false,
   use12Hours: undefined,
+  hideDisabledOptions: undefined,
   open: undefined,
   defaultOpen: false,
   disabled: undefined,
   allowClear: false,
   trigger: true,
+  prefix: undefined,
+  suffix: undefined,
   suffixIcon: undefined,
+  renderExtraFooter: undefined,
   getContainer: undefined,
   maskClosable: true,
   destroyOnHidden: false,
-  virtual: true,
+  virtual: undefined,
 })
 const emit = defineEmits<DatePickerEmits>()
 defineSlots<DatePickerSlots>()
@@ -39,7 +52,7 @@ const ctx = computed(() => createDateContext(props, locale.value))
 const fallbackFormat = computed(() => (typeof ctx.value.format === 'string' ? ctx.value.format : undefined))
 const parse = (value: DatePickerValue | null | undefined) => toDayjs(value, props.valueFormat, fallbackFormat.value)
 
-const { open, setOpen, toggle, disabled, commit } = usePickerField(props, (value) => {
+const { open, setOpen, toggle, disabled, commit, setTriggerRef, expose } = usePickerField(props, (value) => {
   emit('update:open', value)
   emit('openChange', value)
 })
@@ -53,7 +66,7 @@ const label = computed(() => formatDate(ctx.value, valueDate.value))
 
 /** date of the wheels while the popup is open */
 const pending = shallowRef<Dayjs>()
-const initialDate = () => settleDate(ctx.value, valueDate.value ?? parse(props.defaultPickerValue) ?? dayjs())
+const initialDate = () => settleDate(ctx.value, valueDate.value ?? getOpenDate(props, fallbackFormat.value))
 
 watch(open, (val) => {
   if (val)
@@ -72,16 +85,31 @@ function update(date: Dayjs | null) {
   commit()
 }
 
-function onSelect(next: DatePickerValue) {
-  const date = next as Dayjs
+function select(date: Dayjs) {
   pending.value = date
-  emit('select', toValue(ctx.value, date), formatDate(ctx.value, date))
+  const next = toValue(ctx.value, date)
+  const text = formatDate(ctx.value, date)
+  emit('select', next, text)
+  emit('calendarChange', next, text)
+}
+
+function onSelect(next: DatePickerValue) {
+  select(next as Dayjs)
+}
+
+/** a preset moves the wheels, the value is committed on confirm */
+function onPreset(index: number) {
+  const preset = props.presets?.[index]
+  const date = parse(typeof preset?.value === 'function' ? preset.value() : preset?.value)
+  if (date)
+    select(settleDate(ctx.value, date))
 }
 
 function onConfirm() {
   const date = settleDate(ctx.value, pending.value ?? initialDate())
   if (!valueDate.value || !valueDate.value.isSame(date))
     update(date)
+  emit('ok', toValue(ctx.value, date))
   emit('confirm', toValue(ctx.value, date), formatDate(ctx.value, date))
   setOpen(false)
 }
@@ -96,7 +124,10 @@ function onClear() {
   emit('clear')
 }
 
-defineExpose({ toggle })
+const popupClasses = computed(() => normalizePopupClasses<DatePickerPopupSemanticClassNames>(props.classes?.popup))
+const popupStyles = computed(() => normalizePopupStyles<DatePickerPopupSemanticStyles>(props.styles?.popup))
+
+defineExpose(expose)
 </script>
 
 <template>
@@ -105,6 +136,7 @@ defineExpose({ toggle })
     v-else-if="trigger"
     v-bind="$attrs"
     :id="id"
+    :ref="setTriggerRef"
     class="am-date-picker"
     :label="label"
     :placeholder="placeholder ?? (picker === 'time' ? timeLocale.placeholder : locale.placeholder)"
@@ -114,6 +146,8 @@ defineExpose({ toggle })
     :status="status"
     :variant="variant"
     :size="size"
+    :prefix="prefix"
+    :suffix="suffix"
     :suffix-icon="suffixIcon"
     :root-class="rootClass"
     :classes="classes"
@@ -121,6 +155,12 @@ defineExpose({ toggle })
     @click="toggle()"
     @clear="onClear"
   >
+    <template v-if="$slots.prefix" #prefix>
+      <slot name="prefix" />
+    </template>
+    <template v-if="$slots.suffix" #suffix="info">
+      <slot name="suffix" v-bind="info" />
+    </template>
     <template v-if="$slots.suffixIcon" #suffixIcon>
       <slot name="suffixIcon" />
     </template>
@@ -144,6 +184,13 @@ defineExpose({ toggle })
       <slot name="title" />
     </template>
     <slot name="header" />
+    <DatePickerPresets
+      v-if="presets?.length"
+      :presets="presets"
+      :root-class="popupClasses.presets"
+      :root-style="popupStyles.presets"
+      @select="onPreset"
+    />
     <DatePickerView
       :value="pending"
       :picker="picker"
@@ -157,13 +204,21 @@ defineExpose({ toggle })
       :hour-step="hourStep"
       :minute-step="minuteStep"
       :second-step="secondStep"
+      :hide-disabled-options="hideDisabledOptions"
       :filter="filter"
       :render-label="renderLabel"
       :item-height="itemHeight"
       :visible-item-count="visibleItemCount"
       :virtual="virtual"
+      :classes="{ root: popupClasses.content, item: popupClasses.item }"
+      :styles="{ root: popupStyles.content, item: popupStyles.item }"
       @change="onSelect"
     />
     <slot name="footer" />
+    <template v-if="$slots.renderExtraFooter || isRenderable(renderExtraFooter)" #footer>
+      <slot name="renderExtraFooter" :mode="picker">
+        <RenderNode :node="renderExtraFooter" :params="picker" />
+      </slot>
+    </template>
   </PickerPopup>
 </template>

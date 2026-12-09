@@ -20,6 +20,7 @@ API 与 Antdv Next 的 `InputNumber` 对齐，移动端默认使用 `mode="spinn
 <demo src="./demo/formatter.vue">精度与格式化</demo>
 <demo src="./demo/size.vue">尺寸与形态</demo>
 <demo src="./demo/mode.vue">输入框模式与自定义按钮</demo>
+<demo src="./demo/allow-clear.vue">清除按钮与小数分隔符</demo>
 <demo src="./demo/disabled.vue">状态</demo>
 <demo src="./demo/form.vue" full>在表单中使用</demo>
 
@@ -37,18 +38,20 @@ API 与 Antdv Next 的 `InputNumber` 对齐，移动端默认使用 `mode="spinn
 | precision | 数值精度（小数位数） | `number` | - |
 | mode | 展示模式：`spinner` 为两侧带按钮的步进器，`input` 为撑满宽度的输入框 | `'spinner' \| 'input'` | `'spinner'` |
 | controls | 是否显示增减按钮，也可设置自定义图标 | `boolean \| { upIcon?: VueNode, downIcon?: VueNode }` | `true` |
-| formatter | 指定输入框展示值的格式 | `(value: number \| string, info: { userTyping: boolean, input: string }) => string` | - |
+| formatter | 指定输入框展示值的格式；仅在提交时（失焦 / 步进 / 外部赋值）调用，`info.userTyping` 恒为 `false` | `(value: number \| string, info: { userTyping: boolean, input: string }) => string` | - |
 | parser | 指定从 `formatter` 里转换回数字的方式 | `(displayValue: string) => number \| string` | - |
+| decimalSeparator | 小数点分隔符（如 `','`），展示时替换小数点，输入时还原；设置 `formatter` / `parser` 后不生效 | `string` | - |
 | stringMode | 字符值模式，`change` 返回字符串（保留精度与末尾 0） | `boolean` | `false` |
 | changeOnBlur | 失焦时是否提交（修正范围、格式化）输入的内容 | `boolean` | `true` |
 | keyboard | 是否启用键盘上下键步进 | `boolean` | `true` |
 | longPress | 长按按钮是否连续步进 | `boolean` | `true` |
 | disabled | 禁用 | `boolean` | `false` |
 | readOnly | 只读（也可写作 `readonly`） | `boolean` | `false` |
+| allowClear | 是否显示清除按钮，清空后的值为 `null` | `boolean` \| [AllowClearConfig](#allowclearconfig) | `false` |
 | prefix | 前缀，同名插槽优先 | `VueNode` | - |
 | suffix | 后缀，同名插槽优先 | `VueNode` | - |
 | placeholder | 占位文本 | `string` | - |
-| status | 校验状态 | `'error' \| 'warning'` | - |
+| status | 校验状态 | `'error' \| 'warning' \| 'success' \| 'validating'` | - |
 | size | 尺寸 | `'small' \| 'middle' \| 'large'` | `'middle'` |
 | variant | 形态变体 | `'outlined' \| 'filled' \| 'borderless' \| 'underlined'` | `'outlined'`（表单内为 `'borderless'`） |
 | inputmode | 虚拟键盘类型，需要输入负数时可设为 `'text'` | `string` | `'decimal'` |
@@ -56,8 +59,8 @@ API 与 Antdv Next 的 `InputNumber` 对齐，移动端默认使用 `mode="spinn
 | name | 原生 `name` | `string` | - |
 | id | 原生输入框的 `id`，在 `FormItem` 中默认使用字段 id | `string` | - |
 | rootClass | 根节点类名 | `string` | - |
-| classes | 语义化结构类名 | `Record<'root' \| 'input' \| 'prefix' \| 'suffix' \| 'action', string>` | - |
-| styles | 语义化结构样式 | `Record<'root' \| 'input' \| 'prefix' \| 'suffix' \| 'action', CSSProperties>` | - |
+| classes | 语义化结构类名 | `Record<'root' \| 'input' \| 'prefix' \| 'suffix' \| 'clear' \| 'action', string>` | - |
+| styles | 语义化结构样式 | `Record<'root' \| 'input' \| 'prefix' \| 'suffix' \| 'clear' \| 'action', CSSProperties>` | - |
 
 ### 事件 {#events}
 
@@ -70,6 +73,7 @@ API 与 Antdv Next 的 `InputNumber` 对齐，移动端默认使用 `mode="spinn
 | pressEnter | 按下回车的回调 | `(event: KeyboardEvent) => void` |
 | focus | 获得焦点 | `(event: FocusEvent) => void` |
 | blur | 失去焦点 | `(event: FocusEvent) => void` |
+| clear | 点击清除按钮时触发 | `() => void` |
 
 ### 插槽 {#slots}
 
@@ -79,12 +83,21 @@ API 与 Antdv Next 的 `InputNumber` 对齐，移动端默认使用 `mode="spinn
 | suffix | 后缀，优先于 `suffix` 属性 |
 | upIcon | 自定义「加」按钮图标，优先于 `controls.upIcon` |
 | downIcon | 自定义「减」按钮图标，优先于 `controls.downIcon` |
+| clearIcon | 自定义清除图标，优先于 `allowClear.clearIcon` |
+
+### AllowClearConfig {#allowclearconfig}
+
+| 属性 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| clearIcon | 自定义清除图标，同名插槽优先 | `VueNode` | - |
+| disabled | 是否禁用（隐藏）清除按钮 | `boolean` | `false` |
+| label | 清除按钮的无障碍名称 | `string` | 语言包中的「清除」 |
 
 ### 方法 {#methods}
 
 | 方法 | 说明 | 类型 |
 | --- | --- | --- |
-| focus | 获取焦点 | `(options?: FocusOptions) => void` |
+| focus | 获取焦点，`cursor` 指定聚焦后的光标位置（`'all'` 为全选） | `(options?: { preventScroll?: boolean, cursor?: 'start' \| 'end' \| 'all' }) => void` |
 | blur | 取消焦点 | `() => void` |
 | input | 原生 `input` 元素 | `HTMLInputElement` |
 | nativeElement | 根元素 | `HTMLElement` |
@@ -108,11 +121,18 @@ API 与 Antdv Next 的 `InputNumber` 对齐，移动端默认使用 `mode="spinn
 | `--am-input-number-action-color` | 按钮图标颜色 | `var(--am-color-primary)` |
 | `--am-input-number-action-background` | 按钮背景色 | `var(--am-color-fill-tertiary)` |
 | `--am-input-number-action-active-background` | 按钮按压背景色 | `var(--am-color-fill)` |
+| `--am-input-number-clear-size` | 清除图标大小 | `16px` |
 
 ## 与 PC 端的差异 {#diff}
 
 - 默认 `mode="spinner"`（PC 默认为 `input`）：− / + 按钮位于两侧，触控区域更大，支持长按连续步进（`longPress`）。
-- `inputmode` 默认为 `'decimal'` 以唤起数字键盘。
-- 不支持 `addonBefore` / `addonAfter`、`allowClear`、`changeOnWheel`、`type`，以及鼠标类事件；`step` 事件的 `emitter` 没有 `'wheel'`。
+- `controls` 仅作用于 `mode="spinner"`，`mode="input"` 不渲染步进按钮（PC 的悬浮小箭头无法触控）；禁用 / 只读时按钮保留并置为禁用（PC 会隐藏），避免步进器宽度跳动。
+- `inputmode` 默认为 `'decimal'` 以唤起数字键盘；不支持 `type`（`type="number"` 在移动端浏览器上会破坏格式化与光标），请用 `inputmode` 选择键盘。
+- `allowClear` 的清除按钮在有内容时始终显示（无悬浮态）；步进器模式下会预留按钮位置；`allowClear` 配置不支持 `tabIndex`。
+- `formatter` 只在提交时（失焦 / 步进 / 外部赋值）调用，输入过程中不格式化，因此 `info.userTyping` 恒为 `false`、`info.input` 恒为 `''`。
+- 新增 `longPress`、`inputmode` 属性与 `upIcon` / `downIcon` 插槽；`autofocus` / `name` / `id` / `readonly` 为显式属性并作用于原生 input，其余 attrs（含 `tabindex`）落在根节点。
+- 不支持 `changeOnWheel`（`step` 事件的 `emitter` 没有 `'wheel'`）以及 PC 已废弃的 `addonBefore` / `addonAfter`、`bordered`（请使用 `Space.Compact`、`variant`）。
+- 鼠标类事件与 `keydown` / `keyup` / `compositionstart` / `compositionend` / `beforeinput` 不是组件事件，监听器会作为原生事件落在根节点上。
+- `classes` / `styles` 仅支持对象形式，且没有 `actions`（两个按钮分列两侧，没有共同的容器，请使用 `action`）。
 - `stringMode` 基于原生数值运算，不提供超出 `Number` 精度的高精度小数支持。
-- `classes` / `styles` 仅支持对象形式。
+- `min` / `max` 缺省时不限制范围。

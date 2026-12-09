@@ -9,6 +9,7 @@
   --am-typography-title-margin-bottom: 0.5em;
   --am-typography-paragraph-margin-bottom: 1em;
   --am-typography-action-color: var(--am-color-link);
+  --am-typography-link-color: var(--am-color-link);
   --am-typography-action-gap: 4px;
   --am-typography-code-bg: var(--am-color-fill-secondary);
   --am-typography-mark-bg: color-mix(in srgb, var(--am-color-warning) 35%, transparent);
@@ -19,6 +20,23 @@
   font-family: var(--am-font-family);
   line-height: var(--am-typography-line-height);
   overflow-wrap: break-word;
+}
+
+/* ---------- link (before the types so `type` / `disabled` win) ---------- */
+.am-typography-link {
+  --am-typography-color: var(--am-typography-link-color);
+
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.am-typography-link:active {
+  opacity: var(--am-opacity-active);
+}
+
+.am-typography-link.am-typography-disabled:active {
+  opacity: 1;
 }
 
 /* ---------- types ---------- */
@@ -191,7 +209,8 @@
   max-width: 100%;
 }
 
-.am-typography-text.am-typography-ellipsis {
+.am-typography-text.am-typography-ellipsis,
+.am-typography-link.am-typography-ellipsis {
   display: inline-flex;
   vertical-align: bottom;
 }
@@ -242,8 +261,9 @@
   float: left;
 }
 
-/* Text nested in a title / paragraph follows the size of its parent. */
-.am-typography .am-typography-text {
+/* Text / Link nested in a title / paragraph follows the size of its parent. */
+.am-typography .am-typography-text,
+.am-typography .am-typography-link {
   font-size: inherit;
   line-height: inherit;
 }

@@ -40,12 +40,12 @@ API 与 Antdv Next 的 `Modal` 对齐，外观为移动端常见的 iOS 风格�
 | okType | 确认按钮类型 | `'default' \| 'primary' \| 'danger' \| 'dashed' \| 'link' \| 'text'` | `'primary'` |
 | okButtonProps | 确认按钮的 props | [ButtonProps](/components/button#props) | - |
 | cancelButtonProps | 取消按钮的 props | [ButtonProps](/components/button#props) | - |
-| confirmLoading | 确定按钮 loading | `boolean` | `false` |
+| confirmLoading | 确定按钮 loading。为 `true` 时取消按钮、遮罩、关闭按钮与 ESC 均不会关闭对话框 | `boolean` | `false` |
 | okCancel | 是否显示取消按钮。为 `false` 时只有一个按钮，默认文字为 `知道了` | `boolean` | `true` |
-| closable | 是否显示右上角的关闭按钮 | `boolean` | `false` |
+| closable | 是否显示右上角的关闭按钮，可传入对象进一步配置 | `boolean` \| [ClosableType](#closabletype) | `false` |
 | closeIcon | 自定义关闭图标，设为 `null` 或 `false` 时隐藏关闭按钮 | `VueNode` | `<CloseOutlined />` |
-| mask | 是否显示遮罩 | `boolean` | `true` |
-| maskClosable | 点击遮罩是否允许关闭 | `boolean` | `true` |
+| mask | 是否显示遮罩，可传入对象配置模糊与点击关闭 | `boolean` \| [MaskType](#masktype) | `true` |
+| maskClosable | 点击遮罩是否允许关闭，`mask.closable` 优先 | `boolean` | `true` |
 | centered | 垂直居中展示。移动端始终居中，仅为与 PC 端保持一致而保留 | `boolean` | `true` |
 | keyboard | 是否支持按 ESC 关闭 | `boolean` | `true` |
 | destroyOnHidden | 关闭时销毁对话框里的子元素 | `boolean` | `false` |
@@ -54,6 +54,7 @@ API 与 Antdv Next 的 `Modal` 对齐，外观为移动端常见的 iOS 风格�
 | zIndex | 层级 | `number` | 自动递增 |
 | width | 宽度，最大不超过屏幕宽度减 `48px` | `number \| string` | `300` |
 | scrollLock | 打开时是否锁定页面滚动 | `boolean` | `true` |
+| loading | 内容加载中：内容区显示加载指示器，并隐藏底部 | `boolean` | `false` |
 | image | 对话框顶部的图片地址 | `string` | - |
 | actions | 操作按钮列表，替代默认的确定取消按钮，超过 2 个时纵向排列 | [ModalAction](#modalaction)[] | - |
 | closeOnAction | 点击操作按钮后是否关闭 | `boolean` | `false` |
@@ -70,7 +71,7 @@ API 与 Antdv Next 的 `Modal` 对齐，外观为移动端常见的 iOS 风格�
 | --- | --- | --- |
 | update:open | 可见状态变化 | `(open: boolean) => void` |
 | ok | 点击确定回调 | `(event: MouseEvent) => void` |
-| cancel | 点击遮罩、右上角关闭按钮、取消按钮或按下 ESC 的回调 | `(event?: Event) => void` |
+| cancel | 点击遮罩、右上角关闭按钮、取消按钮或按下 ESC 的回调，`confirmLoading` 期间不触发 | `(event?: Event) => void` |
 | action | 点击 `actions` 中的操作按钮（`onClick` 返回的 Promise 完成后）触发 | `(action: ModalAction, index: number) => void` |
 | afterClose | 对话框完全关闭后的回调 | `() => void` |
 | afterOpenChange | 打开和关闭动画结束后的回调 | `(open: boolean) => void` |
@@ -86,6 +87,23 @@ API 与 Antdv Next 的 `Modal` 对齐，外观为移动端常见的 iOS 风格�
 | okText | 确认按钮文字 | - |
 | cancelText | 取消按钮文字 | - |
 | closeIcon | 自定义关闭图标 | - |
+
+### ClosableType
+
+| 属性 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| closeIcon | 自定义关闭图标，优先于 `closeIcon` 属性 | `VueNode` | - |
+| disabled | 关闭按钮是否禁用 | `boolean` | `false` |
+| onClose | 触发 `ok` 或 `cancel` 事件之后调用 | `() => void` | - |
+| afterClose | 对话框完全关闭后调用 | `() => void` | - |
+
+### MaskType
+
+| 属性 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| enabled | 是否显示遮罩 | `boolean` | `true` |
+| blur | 遮罩是否带模糊效果 | `boolean` | `false` |
+| closable | 点击遮罩是否允许关闭，优先于 `maskClosable` | `boolean` | `true`（静态方法为 `false`） |
 
 ### ModalAction
 
@@ -104,7 +122,7 @@ API 与 Antdv Next 的 `Modal` 对齐，外观为移动端常见的 iOS 风格�
 - `Modal.info(config)`
 - `Modal.success(config)`
 - `Modal.error(config)`
-- `Modal.warning(config)`
+- `Modal.warning(config)`（别名 `Modal.warn`）
 - `Modal.show(config)`：不带预设类型的对话框，通常与 `actions` 搭配
 - `Modal.alert(config): Promise<void>`：只有一个按钮的提示框，关闭后 Promise 完成
 - `Modal.confirmAsync(config): Promise<boolean>`：确认框的 Promise 形式，确定为 `true`，取消为 `false`
@@ -140,11 +158,13 @@ modal.destroy()
 | actions | 操作按钮列表，替代默认按钮 | `ModalAction[]` | - |
 | closeOnAction | 点击操作按钮后是否关闭 | `boolean` | `true` |
 | footer | 底部内容，设为 `null` 时不显示底部 | `VueNode` | - |
-| closable | 是否显示右上角的关闭按钮 | `boolean` | `false` |
+| closable | 是否显示右上角的关闭按钮 | `boolean` \| [ClosableType](#closabletype) | `false` |
 | closeIcon | 自定义关闭图标 | `VueNode` | - |
-| mask | 是否显示遮罩 | `boolean` | `true` |
-| maskClosable | 点击遮罩是否允许关闭 | `boolean` | `false` |
+| mask | 是否显示遮罩 | `boolean` \| [MaskType](#masktype) | `true` |
+| maskClosable | 点击遮罩是否允许关闭，`mask.closable` 优先 | `boolean` | `false` |
 | keyboard | 是否支持按 ESC 关闭 | `boolean` | `true` |
+| centered | 移动端始终居中，仅为与 PC 端保持一致而保留 | `boolean` | `true` |
+| scrollLock | 打开时是否锁定页面滚动 | `boolean` | `true` |
 | getContainer | 指定挂载的节点 | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
 | zIndex | 层级 | `number` | 自动递增 |
 | width | 宽度 | `number \| string` | `300` |
@@ -169,7 +189,8 @@ import { Modal } from '@antdv-next/mobile'
 const [modal, ContextHolder] = Modal.useModal()
 
 async function onDelete() {
-  const confirmed = await modal.confirmAsync({ title: '确定删除吗？' })
+  // 与 PC 端一致：返回值可以直接 await，确定为 true，其余为 false
+  const confirmed = await modal.confirm({ title: '确定删除吗？' })
 }
 </script>
 
@@ -181,7 +202,11 @@ async function onDelete() {
 </template>
 ```
 
+与 PC 端一致，也可以直接具名引入：`import { useModal } from '@antdv-next/mobile'`。
+
 `modal` 上有 `info`、`success`、`error`、`warning`、`confirm`、`show`、`alert`、`confirmAsync` 方法，对话框渲染在 `<ContextHolder />` 所在的位置，因此可以获得 `ConfigProvider` 的主题、语言以及 `provide` 的上下文。
+
+与静态方法不同，`info` / `success` / `error` / `warning` / `confirm` / `show` 的返回值除了 `update`、`destroy` 之外还带有 `then`，可以直接 `await`：点击确定时得到 `true`，取消、点击遮罩或被销毁时得到 `false`。
 
 ## 主题变量 {#design-token}
 
@@ -204,11 +229,14 @@ async function onDelete() {
 ## 与 PC 端的差异 {#diff}
 
 - 外观为 iOS 风格的居中对话框，`centered` 始终生效，默认宽度为 `300px`（PC 端为 `520px`），不支持响应式断点宽度。
-- `closable` 默认值为 `false`（PC 端为 `true`）。`maskClosable` 与 PC 端一致默认为 `true`，静态方法默认为 `false`；仅支持布尔值的 `mask`，不支持 `mask.blur` / `mask.closable` 配置。
+- `closable` 默认值为 `false`（PC 端为 `true`），对象形式不支持 `aria-*` 属性。`maskClosable` 未被废弃，与 `mask.closable` 同时可用。
+- `afterClose` / `afterOpenChange` 是事件（`@after-close`、`@after-open-change`），而不是函数属性。
 - 底部按钮为通栏的文字按钮：`okButtonProps` / `cancelButtonProps` 仍可透传 `ButtonProps`（如 `disabled`、`loading`、`danger`），`okType` 映射为按钮颜色。
-- `footer` 插槽的参数为 `{ ok, cancel, confirmLoading }`，而非 PC 端的 `{ originNode, extra }`。
+- `footer` 不支持函数形式，`footer` 插槽的参数为 `{ ok, cancel, confirmLoading }`，而非 PC 端的 `{ originNode, extra }`。
+- `loading` 显示加载指示器而非骨架屏。
+- 语义化结构没有 `wrapper`；`header` 指标题上方的图片 / `header` 插槽区域，而不是包裹标题的头部。`classes` / `styles` 仅支持对象形式。
 - 新增 `content`、`okCancel`、`image`、`actions`、`closeOnAction` 属性，`header` 插槽与 `action` 事件。
-- 静态方法新增 `Modal.show`、`Modal.alert`、`Modal.confirmAsync`；`info` 等方法的图标显示在标题上方，`confirm` 默认不显示图标。静态方法不支持 `autoFocusButton`。
-- `Modal.useModal()` 返回的 `ContextHolder` 是一个组件，用法与 PC 端一致。
-- 不支持 `modalRender`、`mousePosition`、`focusable`、`loading`、`wrapClassName`、`wrapProps`、`transitionName`、`maskTransitionName`。
-- `classes` / `styles` 仅支持对象形式。
+- 静态方法新增 `Modal.show`、`Modal.alert`、`Modal.confirmAsync`，没有 `Modal.config`（静态对话框跟随 `ConfigProvider.config()`）；`info` 等方法的图标显示在标题上方，`confirm` 默认不显示图标，不传 `type` 时没有预设类型。
+- 静态方法中点击遮罩、关闭按钮或按下 ESC 与点击取消按钮一样遵循 `onCancel(close)` / Promise 的规则（PC 端总是直接关闭）；`onOk` / `onCancel` 返回的 Promise 被 reject 时保持打开且不会抛出。
+- 不支持 `modalRender`、`mousePosition`、`focusable`、`focusTriggerAfterClose`、`autoFocusButton`、`wrapClassName`、`wrapProps`、`transitionName`、`maskTransitionName`，以及 PC 端已废弃的 `destroyOnClose`、`bodyStyle`、`maskStyle` 和 `prefixCls`。
+- 不支持通过 `ConfigProvider` 的 `modal` 属性进行全局配置，主题变量请使用 `theme.components.Modal`。

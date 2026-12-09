@@ -19,12 +19,14 @@ const props = withDefaults(defineProps<PickerProps>(), {
   disabled: undefined,
   allowClear: false,
   trigger: true,
+  prefix: undefined,
+  suffix: undefined,
   suffixIcon: undefined,
   getContainer: undefined,
   maskClosable: true,
   destroyOnHidden: false,
   loading: false,
-  virtual: true,
+  virtual: undefined,
   optionRender: undefined,
 })
 const emit = defineEmits<PickerEmits>()
@@ -32,7 +34,7 @@ defineSlots<PickerSlots>()
 
 const locale = useLocale('Picker')
 
-const { open, setOpen, toggle, disabled, commit } = usePickerField(props, (value) => {
+const { open, setOpen, toggle, disabled, commit, setTriggerRef, expose } = usePickerField(props, (value) => {
   emit('update:open', value)
   emit('openChange', value)
 })
@@ -100,7 +102,7 @@ function onClear() {
   emit('clear')
 }
 
-defineExpose({ toggle })
+defineExpose(expose)
 </script>
 
 <template>
@@ -117,15 +119,19 @@ defineExpose({ toggle })
     v-else-if="trigger"
     v-bind="$attrs"
     :id="id"
+    :ref="setTriggerRef"
     class="am-picker"
     :label="label"
     :placeholder="placeholder ?? locale.placeholder"
     :open="open"
     :disabled="disabled"
     :allow-clear="allowClear"
+    :loading="loading"
     :status="status"
     :variant="variant"
     :size="size"
+    :prefix="prefix"
+    :suffix="suffix"
     :suffix-icon="suffixIcon"
     :root-class="rootClass"
     :classes="classes"
@@ -133,6 +139,12 @@ defineExpose({ toggle })
     @click="toggle()"
     @clear="onClear"
   >
+    <template v-if="$slots.prefix" #prefix>
+      <slot name="prefix" />
+    </template>
+    <template v-if="$slots.suffix" #suffix="info">
+      <slot name="suffix" v-bind="info" />
+    </template>
     <template v-if="$slots.suffixIcon" #suffixIcon>
       <slot name="suffixIcon" />
     </template>

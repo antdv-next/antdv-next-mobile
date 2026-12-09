@@ -34,7 +34,8 @@ const successPercent = computed(() => (props.success?.percent === undefined ? un
 const status = computed(() => {
   if (props.status)
     return props.status
-  return Math.max(percent.value, successPercent.value ?? 0) >= 100 ? 'success' : 'normal'
+  // as on PC: once `success.percent` is given, it alone decides the automatic success status
+  return Math.trunc(successPercent.value ?? percent.value) >= 100 ? 'success' : 'normal'
 })
 
 const mergedRailColor = computed(() => props.railColor ?? props.trailColor)
@@ -123,24 +124,34 @@ const successTrackStyle = computed<CSSProperties>(() => ({
 }))
 
 // ---------- steps ----------
-const stepsConfig = computed(() => {
+/** Shared by the line and the ring: number of steps, gap, finished steps and the color of a step. */
+const stepsInfo = computed(() => {
   if (!props.steps)
     return undefined
-  const count = typeof props.steps === 'number' ? props.steps : props.steps.count
+  const rawCount = Number(typeof props.steps === 'number' ? props.steps : props.steps.count)
+  const count = Number.isFinite(rawCount) ? Math.max(Math.floor(rawCount), 0) : 0
   const gap = typeof props.steps === 'number' ? undefined : props.steps.gap
   const rounding = props.rounding ?? Math.round
   const current = rounding(count * (percent.value / 100))
-  const [width, height] = sizeConfig.value
   const colors = props.strokeColor
   return {
+    count,
     gap,
-    items: Array.from({ length: Math.max(Math.floor(count), 0) }, (_, index) => {
-      const active = index < current
-      let background: string | undefined
-      if (active)
-        background = Array.isArray(colors) ? (colors[index] ?? colors[colors.length - 1]) : solidColor.value
-      else
-        background = mergedRailColor.value
+    current,
+    color: (index: number) => (Array.isArray(colors) ? (colors[index] ?? colors[colors.length - 1]) : solidColor.value),
+  }
+})
+
+const stepsConfig = computed(() => {
+  const info = stepsInfo.value
+  if (!info || isCircle.value)
+    return undefined
+  const [width, height] = sizeConfig.value
+  return {
+    gap: info.gap,
+    items: Array.from({ length: info.count }, (_, index) => {
+      const active = index < info.current
+      const background = active ? info.color(index) : mergedRailColor.value
       return {
         active,
         style: {
@@ -175,11 +186,34 @@ const circle = computed(() => {
   const arc = circumference * ((360 - gapDegree) / 360)
   const linecap = props.strokeLinecap
   const dash = (value: number) => `${(arc * value) / 100} ${circumference}`
+  const start = center + gapDegree / 2
+
+  // segmented ring: `gap` is a length on the 100 x 100 canvas (2 by default, as on PC)
+  const info = stepsInfo.value
+  let steps: { active: boolean, stroke: string | undefined, dash: string, transform: string }[] | undefined
+  // no step to draw (`count: 0`): keep the plain ring instead of an empty svg
+  if (isCircle.value && info && info.count > 0) {
+    const slot = arc / info.count
+    const gap = clamp(Number(info.gap ?? 2) || 0, 0, slot)
+    steps = Array.from({ length: info.count }, (_, index) => {
+      const active = index < info.current
+      // half a gap on both sides keeps the ring symmetrical around its opening
+      const offset = index * slot + gap / 2
+      return {
+        active,
+        stroke: active ? info.color(index) : mergedRailColor.value,
+        dash: `${slot - gap} ${circumference}`,
+        transform: `rotate(${start + (offset / circumference) * 360} 50 50)`,
+      }
+    })
+  }
+
   return {
     strokeWidth,
     radius,
     linecap,
-    transform: `rotate(${center + gapDegree / 2} 50 50)`,
+    steps,
+    transform: `rotate(${start} 50 50)`,
     rail: dash(100),
     track: dash(percent.value),
     success: dash(successPercent.value ?? 0),
@@ -207,7 +241,8 @@ const classNames = computed(() => [
   `am-progress-status-${status.value}`,
   {
     'am-progress-dashboard': props.type === 'dashboard',
-    'am-progress-steps': !!stepsConfig.value && !isCircle.value,
+    'am-progress-steps': !!stepsConfig.value,
+    'am-progress-circle-steps': !!circle.value.steps,
     'am-progress-small': isSmall.value,
     'am-progress-show-info': props.showInfo,
     [`am-progress-line-align-${percentPosition.value.align}`]: !isCircle.value,
@@ -240,12 +275,33 @@ const innerInfo = computed(() => !isCircle.value && !stepsConfig.value && percen
     <!-- circle / dashboard -->
     <div v-if="isCircle" class="am-progress-body" :class="classes?.body" :style="[circleStyle, styles?.body]">
       <svg class="am-progress-circle-svg" viewBox="0 0 100 100" aria-hidden="true">
-        <defs v-if="gradientStops">
+        <defs v-if="gradientStops && !circle.steps">
           <linearGradient :id="gradientId" x1="100%" y1="0%" x2="0%" y2="0%">
             <stop v-for="stop in gradientStops" :key="stop.offset" :offset="stop.offset" :stop-color="stop.color" />
           </linearGradient>
         </defs>
+        <template v-if="circle.steps">
+          <circle
+            v-for="(item, index) in circle.steps"
+            :key="index"
+            class="am-progress-circle-step"
+            :class="[
+              item.active ? 'am-progress-track' : 'am-progress-rail',
+              item.active ? classes?.track : classes?.rail,
+            ]"
+            :style="[{ stroke: item.stroke }, item.active ? styles?.track : styles?.rail]"
+            cx="50"
+            cy="50"
+            fill="none"
+            :r="circle.radius"
+            :stroke-width="circle.strokeWidth"
+            stroke-linecap="butt"
+            :stroke-dasharray="item.dash"
+            :transform="item.transform"
+          />
+        </template>
         <circle
+          v-if="!circle.steps"
           class="am-progress-rail"
           :class="classes?.rail"
           :style="[{ stroke: mergedRailColor }, styles?.rail]"
@@ -259,6 +315,7 @@ const innerInfo = computed(() => !isCircle.value && !stepsConfig.value && percen
           :transform="circle.transform"
         />
         <circle
+          v-if="!circle.steps"
           class="am-progress-track"
           :class="[{ 'am-progress-track-empty': percent === 0 }, classes?.track]"
           :style="[{ stroke: trackStroke }, styles?.track]"
@@ -272,10 +329,10 @@ const innerInfo = computed(() => !isCircle.value && !stepsConfig.value && percen
           :transform="circle.transform"
         />
         <circle
-          v-if="successPercent !== undefined"
+          v-if="!circle.steps && successPercent !== undefined"
           class="am-progress-track am-progress-track-success"
-          :class="{ 'am-progress-track-empty': successPercent === 0 }"
-          :style="{ stroke: success?.strokeColor }"
+          :class="[{ 'am-progress-track-empty': successPercent === 0 }, classes?.track]"
+          :style="[{ stroke: success?.strokeColor }, styles?.track]"
           cx="50"
           cy="50"
           fill="none"
@@ -350,7 +407,8 @@ const innerInfo = computed(() => !isCircle.value && !stepsConfig.value && percen
           <div
             v-if="successPercent !== undefined"
             class="am-progress-track am-progress-track-success"
-            :style="successTrackStyle"
+            :class="classes?.track"
+            :style="[successTrackStyle, styles?.track]"
           />
         </div>
       </div>

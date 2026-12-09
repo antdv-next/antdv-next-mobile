@@ -5,6 +5,7 @@ import type { VirtualListEmits, VirtualListProps, VirtualListScrollToConfig, Vir
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { addUnit } from '../_util'
 import { useVirtualRange } from '../_util/hooks'
+import { useVirtual } from '../config-provider/context'
 import { useUnit } from '../config-provider/unit'
 import '../style'
 import './style/index.css'
@@ -13,14 +14,15 @@ defineOptions({ name: 'AmVirtualList', inheritAttrs: false })
 
 const props = withDefaults(defineProps<VirtualListProps>(), {
   data: () => [],
-  virtual: true,
+  virtual: undefined,
   fixed: false,
   overscan: 4,
   component: 'div',
 })
 const emit = defineEmits<VirtualListEmits>()
 defineSlots<VirtualListSlots>()
-
+// own prop > ConfigProvider `virtual` > on
+const mergedVirtual = useVirtual(() => props.virtual)
 /** viewport used before the container is measured (SSR, jsdom, display: none) */
 const FALLBACK_VIEWPORT_ITEMS = 12
 const REACH_END_THRESHOLD = 40
@@ -70,7 +72,7 @@ const range = useVirtualRange({
     return typeof props.height === 'number' ? designToPx(props.height) : itemSize.value * FALLBACK_VIEWPORT_ITEMS
   },
   overscan: () => props.overscan,
-  enabled: () => props.virtual,
+  enabled: () => mergedVirtual.value,
 })
 
 const visibleItems = computed(() => {
@@ -253,7 +255,7 @@ function scrollTo(target: number | VirtualListScrollToConfig) {
   }
 
   apply()
-  if (!props.fixed && props.virtual)
+  if (!props.fixed && mergedVirtual.value)
     settle = { apply, until: Date.now() + SETTLE_WINDOW }
 }
 
@@ -282,13 +284,13 @@ defineExpose({
     <div
       class="am-virtual-list-holder"
       :class="classes?.holder"
-      :style="[virtual ? { height: `${range.totalSize.value}px` } : undefined, styles?.holder]"
+      :style="[mergedVirtual ? { height: `${range.totalSize.value}px` } : undefined, styles?.holder]"
     >
       <component
         :is="component"
         class="am-virtual-list-inner"
         :class="classes?.list"
-        :style="[virtual ? { transform: `translate3d(0, ${range.offsetBefore.value}px, 0)` } : undefined, styles?.list]"
+        :style="[mergedVirtual ? { transform: `translate3d(0, ${range.offsetBefore.value}px, 0)` } : undefined, styles?.list]"
       >
         <div
           v-for="entry in visibleItems"

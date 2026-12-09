@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { StatisticTimerEmits, StatisticTimerProps, StatisticTimerSlots } from './interface'
+import type { StatisticRef, StatisticTimerEmits, StatisticTimerProps, StatisticTimerRef, StatisticTimerSlots } from './interface'
 import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import Statistic from './Statistic.vue'
 import { formatTimeStr, parseTime } from './utils'
@@ -38,23 +38,39 @@ function stop() {
   }
 }
 
+function isExpired() {
+  return down.value && target.value <= Date.now()
+}
+
+/** target the `finish` event was emitted for: a countdown finishes once, also across `KeepAlive` activations */
+let finishedFor: number | undefined
+
+function finish() {
+  stop()
+  if (finishedFor !== target.value) {
+    finishedFor = target.value
+    emit('finish')
+  }
+}
+
 function tick() {
   diff.value = getDiff()
   emit('change', diff.value)
-  if (down.value && target.value <= Date.now()) {
-    stop()
-    emit('finish')
-    return false
-  }
-  return true
+  if (isExpired())
+    finish()
 }
 
 function start() {
   stop()
   diff.value = getDiff()
-  // An already expired countdown just shows zero, like antdv-next.
-  if (down.value && target.value <= Date.now())
+  // An already expired countdown shows zero and reports `change` + `finish` once, like antdv-next.
+  if (isExpired()) {
+    if (finishedFor !== target.value) {
+      emit('change', diff.value)
+      finish()
+    }
     return
+  }
   timer = setInterval(tick, REFRESH_INTERVAL)
 }
 
@@ -62,14 +78,26 @@ onMounted(start)
 onActivated(start)
 onDeactivated(stop)
 onBeforeUnmount(stop)
-watch(() => [props.value, props.type], start)
+watch(() => [props.value, props.type], () => {
+  finishedFor = undefined
+  start()
+})
 
 const formatted = computed(() => formatTimeStr(diff.value, props.format))
 const time = computed(() => parseTime(diff.value))
+
+const statisticRef = ref<StatisticRef | null>(null)
+
+defineExpose<StatisticTimerRef>({
+  get nativeElement() {
+    return statisticRef.value?.nativeElement ?? null
+  },
+})
 </script>
 
 <template>
   <Statistic
+    ref="statisticRef"
     class="am-statistic-timer"
     :title="title"
     :prefix="prefix"

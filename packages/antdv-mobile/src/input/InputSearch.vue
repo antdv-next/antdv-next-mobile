@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { CSSProperties } from 'vue'
+import type { ButtonSemanticClassNames, ButtonSemanticStyles } from '../button/interface'
 import type { InputFocusOptions, InputInstance, InputSearchEmits, InputSearchProps, InputSearchSlots } from './interface'
 import { SearchOutlined } from '@antdv-next/icons'
 import { computed, ref } from 'vue'
@@ -23,7 +25,8 @@ const props = withDefaults(defineProps<InputSearchProps>(), {
   prefix: undefined,
   suffix: undefined,
   variant: undefined,
-  inputmode: 'search',
+  showCount: false,
+  spellcheck: undefined,
   enterkeyhint: 'search',
   enterButton: undefined,
   searchIcon: undefined,
@@ -48,7 +51,7 @@ const focused = ref(false)
 
 const [rawValue, setRawValue] = useControlled<InputSearchProps, 'value', string | number | null>(props, 'value', {
   defaultValue: () => props.defaultValue ?? '',
-  onChange: value => emit('update:value', String(value ?? '')),
+  onChange: value => emit('update:value', (value ?? '') as string),
 })
 const value = computed(() => String(rawValue.value ?? ''))
 
@@ -56,12 +59,44 @@ const hasEnterButton = computed(() => !!slots.enterButton || (isRenderable(props
 const customEnterButton = computed(() => (props.enterButton === true ? undefined : props.enterButton))
 const cancelVisible = computed(() => props.showCancel && (focused.value || value.value !== ''))
 
-function handleUpdate(next: string) {
-  if (next !== value.value)
+// `input` is the native control, like PC
+const inputClasses = computed(() => {
+  const { input, prefix, suffix, clear, count } = props.classes ?? {}
+  return { input, prefix, suffix, clear, count }
+})
+const inputStyles = computed(() => {
+  const { input, prefix, suffix, clear, count } = props.styles ?? {}
+  return { input, prefix, suffix, clear, count }
+})
+// `button` is a class / style of the button itself, or the semantic parts of a Button (PC shape)
+const buttonClasses = computed<ButtonSemanticClassNames>(() => {
+  const button = props.classes?.button
+  return typeof button === 'string' ? { root: button } : button ?? {}
+})
+const buttonStyles = computed<ButtonSemanticStyles>(() => {
+  const button = props.styles?.button as Record<string, any> | undefined
+  if (!button)
+    return {}
+  // `content` is also a css property, so only an object value marks the semantic form
+  const semantic = 'root' in button || 'icon' in button || (typeof button.content === 'object' && button.content !== null)
+  return semantic ? button as ButtonSemanticStyles : { root: button as CSSProperties }
+})
+
+// a `number` with `v-model:value.number`
+function handleUpdate(next: string | number) {
+  if (next !== rawValue.value)
     setRawValue(next)
 }
 
-function triggerSearch(event?: Event, source: 'input' | 'clear' = 'input', nextValue = value.value) {
+/** With `v-model:value.lazy` the field may hold text that is not committed yet: search what is shown, like PC. */
+function getSearchValue() {
+  const el = inputRef.value?.input
+  if (!props.valueModifiers?.lazy || !el)
+    return value.value
+  return props.valueModifiers.trim ? el.value.trim() : el.value
+}
+
+function triggerSearch(event?: Event, source: 'input' | 'clear' = 'input', nextValue = getSearchValue()) {
   if (disabled.value || props.loading)
     return
   emit('search', nextValue, event, { source })
@@ -90,6 +125,10 @@ function handleBlur(event: FocusEvent) {
 }
 
 function handleCancel() {
+  // an uncommitted `lazy` draft must not be committed by the blur below
+  const el = inputRef.value?.input
+  if (el && props.valueModifiers?.lazy)
+    el.value = ''
   if (value.value !== '')
     setRawValue('')
   inputRef.value?.blur()
@@ -114,6 +153,8 @@ defineExpose({
   focus: (options?: InputFocusOptions) => inputRef.value?.focus(options),
   blur: () => inputRef.value?.blur(),
   select: () => inputRef.value?.select(),
+  setSelectionRange: (start: number, end: number, direction?: 'forward' | 'backward' | 'none') =>
+    inputRef.value?.setSelectionRange(start, end, direction),
   get input() {
     return inputRef.value?.input
   },
@@ -129,8 +170,8 @@ defineExpose({
       :id="id"
       ref="inputRef"
       class="am-input-search-input"
-      :root-class="classes?.input"
-      :styles="{ root: styles?.input }"
+      :classes="inputClasses"
+      :styles="inputStyles"
       type="search"
       :value="value"
       :placeholder="placeholder ?? locale.placeholder"
@@ -143,10 +184,21 @@ defineExpose({
       :size="size"
       :status="status"
       :variant="mergedVariant"
-      :inputmode="inputmode"
+      :input-mode="inputMode ?? inputmode ?? 'search'"
       :enterkeyhint="enterkeyhint"
-      :autofocus="autofocus"
-      :autocomplete="autocomplete"
+      :auto-focus="autoFocus || autofocus"
+      :auto-complete="autoComplete ?? autocomplete"
+      :minlength="minlength"
+      :pattern="pattern"
+      :autocapitalize="autocapitalize"
+      :autocorrect="autocorrect"
+      :spellcheck="spellcheck"
+      :tabindex="tabindex"
+      :change-on-composing="changeOnComposing"
+      :value-modifiers="valueModifiers"
+      :count="count"
+      :show-count="showCount"
+      :align="align"
       :name="name"
       @update:value="handleUpdate"
       @change="emit('change', $event)"
@@ -155,6 +207,10 @@ defineExpose({
       @focus="handleFocus"
       @blur="handleBlur"
       @clear="handleClear"
+      @keydown="emit('keydown', $event)"
+      @keyup="emit('keyup', $event)"
+      @compositionstart="emit('compositionstart', $event)"
+      @compositionend="emit('compositionend', $event)"
     >
       <template #prefix>
         <slot name="prefix">
@@ -179,15 +235,27 @@ defineExpose({
       v-if="hasEnterButton"
       type="button"
       class="am-input-search-button"
-      :class="classes?.button"
-      :style="styles?.button"
+      :class="buttonClasses.root"
+      :style="buttonStyles.root"
       :disabled="disabled || loading"
       @mousedown.prevent
       @click="triggerSearch($event)"
     >
       <slot name="enterButton">
-        <RenderNode v-if="customEnterButton !== undefined" :node="customEnterButton" />
-        <SearchOutlined v-else />
+        <span
+          v-if="customEnterButton !== undefined"
+          class="am-input-search-button-content"
+          :class="buttonClasses.content"
+          :style="buttonStyles.content"
+        >
+          <RenderNode :node="customEnterButton" />
+        </span>
+        <span v-else class="am-input-search-button-icon" :class="buttonClasses.icon" :style="buttonStyles.icon">
+          <slot name="searchIcon">
+            <RenderNode v-if="isRenderable(searchIcon)" :node="searchIcon" />
+            <SearchOutlined v-else />
+          </slot>
+        </span>
       </slot>
     </button>
     <button

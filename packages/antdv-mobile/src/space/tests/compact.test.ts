@@ -1,11 +1,11 @@
-import type { SpaceCompactProps } from '..'
+import type { SpaceCompactProps, SpaceCompactRef } from '..'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import { h } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import Space, { SpaceAddon, SpaceCompact } from '..'
 import Button from '../../button'
 import ConfigProvider from '../../config-provider'
-import Form from '../../form'
+import Form, { FormItem } from '../../form'
 import Input, { InputSearch, TextArea } from '../../input'
 import InputNumber from '../../input-number'
 import Picker from '../../picker'
@@ -84,6 +84,32 @@ describe('Space.Compact', () => {
       expect(buttons[1].classes()).toContain('am-compact-vertical-last-item')
       expect(buttons[0].classes()).not.toContain('am-compact-item')
     }
+  })
+
+  it('orientation wins over vertical, which wins over direction (PC precedence)', () => {
+    const mountWith = (props: SpaceCompactProps) => mount(SpaceCompact, { props, slots: { default: () => [h(Button, null, () => 'A')] } })
+    const horizontal = mountWith({ orientation: 'horizontal', vertical: true })
+    expect(horizontal.classes()).not.toContain('am-space-compact-vertical')
+    expect(horizontal.find('.am-button').classes()).toContain('am-compact-item')
+    expect(mountWith({ orientation: 'vertical', vertical: false }).classes()).toContain('am-space-compact-vertical')
+    expect(mountWith({ vertical: false, direction: 'vertical' }).classes()).not.toContain('am-space-compact-vertical')
+    expect(mountWith({ vertical: true, direction: 'horizontal' }).classes()).toContain('am-space-compact-vertical')
+  })
+
+  it('renders nothing without children and exposes nativeElement', async () => {
+    expect(mount(SpaceCompact).find('.am-space-compact').exists()).toBe(false)
+    const show = ref(false)
+    const compact = ref<SpaceCompactRef>()
+    const wrapper = mount(defineComponent({
+      setup: () => () => h(SpaceCompact, { ref: compact }, () => [show.value ? h(Button, null, () => 'A') : null]),
+    }))
+    expect(wrapper.find('.am-space-compact').exists()).toBe(false)
+    expect(compact.value!.nativeElement).toBeNull()
+    show.value = true
+    await nextTick()
+    expect(wrapper.find('.am-space-compact').exists()).toBe(true)
+    expect(wrapper.find('.am-button').classes()).toEqual(expect.arrayContaining(['am-compact-first-item', 'am-compact-last-item']))
+    expect(compact.value!.nativeElement).toBe(wrapper.find('.am-space-compact').element)
   })
 
   it('group size applies to items; an item size still wins; ConfigProvider is the fallback', () => {
@@ -210,5 +236,30 @@ describe('Space.Addon', () => {
     ]))
     expect(wrapper.attributes('data-x')).toBe('1')
     expect(mount(SpaceAddon).classes()).toContain('am-space-addon-outlined')
+  })
+
+  it('supports the underlined variant', () => {
+    const wrapper = mount(SpaceAddon, { props: { variant: 'underlined' }, slots: { default: () => 'kg' } })
+    expect(wrapper.classes()).toContain('am-space-addon-underlined')
+    expect(wrapper.classes()).not.toContain('am-space-addon-outlined')
+  })
+
+  it('status: error / warning add a class, other values do not; follows Form.Item', () => {
+    const mountWith = (status?: 'error' | 'warning' | 'success' | 'validating' | '') =>
+      mount(SpaceAddon, { props: { status }, slots: { default: () => 'x' } })
+    expect(mountWith('error').classes()).toContain('am-space-addon-status-error')
+    expect(mountWith('warning').classes()).toContain('am-space-addon-status-warning')
+    for (const status of ['success', 'validating', '', undefined] as const)
+      expect(mountWith(status).classes().some(cls => cls.includes('-status-'))).toBe(false)
+
+    const inForm = mount(Form, {
+      slots: {
+        default: () => h(FormItem, { validateStatus: 'error' }, () =>
+          h(SpaceCompact, null, () => [h(SpaceAddon, null, () => '+86'), h(SpaceAddon, { status: 'warning' }, () => 'kg')])),
+      },
+    })
+    const addons = inForm.findAll('.am-space-addon')
+    expect(addons[0].classes()).toContain('am-space-addon-status-error')
+    expect(addons[1].classes()).toContain('am-space-addon-status-warning')
   })
 })

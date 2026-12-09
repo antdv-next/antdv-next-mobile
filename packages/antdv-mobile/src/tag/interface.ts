@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'vue'
+import type { AriaAttributes, CSSProperties } from 'vue'
 import type { SizeType, VueNode } from '../_util/type'
 
 export type TagPresetColor
@@ -18,10 +18,16 @@ export type TagPresetColor
 export type TagStatusColor = 'success' | 'processing' | 'error' | 'default' | 'warning'
 export type TagVariant = 'filled' | 'solid' | 'outlined'
 
-export interface TagClosableConfig {
+/**
+ * Every `aria-*` and `data-*` key is forwarded to the close button,
+ * `aria-label` falls back to the locale text.
+ */
+export interface TagClosableConfig extends AriaAttributes {
+  /** Custom close icon, wins over the `closeIcon` prop */
   closeIcon?: VueNode
-  /** `aria-label` of the close button */
+  /** @deprecated use `'aria-label'` (the PC key) instead */
   ariaLabel?: string
+  [key: `data-${string}`]: unknown
 }
 
 export interface TagSemanticClassNames {
@@ -90,6 +96,8 @@ export interface CheckableTagEmits {
   'update:checked': [checked: boolean]
   'change': [checked: boolean]
   'click': [event: MouseEvent]
+  /** Emitted before the built-in toggle. Call `event.preventDefault()` to veto it. */
+  'keydown': [event: KeyboardEvent]
 }
 
 export interface CheckableTagSlots {

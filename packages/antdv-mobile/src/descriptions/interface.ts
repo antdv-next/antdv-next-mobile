@@ -15,7 +15,7 @@ export interface DescriptionsItemType {
   key?: Key
   label?: VueNode
   content?: VueNode
-  /** @deprecated Please use `content` instead */
+  /** @deprecated Mobile only compatibility alias (antd React), please use `content` instead */
   children?: VueNode
   /** Number of columns to take, `'filled'` takes the rest of the row */
   span?: number | 'filled'
@@ -23,6 +23,24 @@ export interface DescriptionsItemType {
   style?: CSSProperties
   classes?: DescriptionsCellSemanticClassNames
   styles?: DescriptionsCellSemanticStyles
+}
+
+/** Props of `Descriptions.Item` (template authoring); `class` / `style` are taken from the attrs */
+export interface DescriptionsItemProps {
+  label?: VueNode
+  content?: VueNode
+  /** Number of columns to take, `'filled'` takes the rest of the row */
+  span?: number | 'filled'
+  classes?: DescriptionsCellSemanticClassNames
+  styles?: DescriptionsCellSemanticStyles
+}
+
+export interface DescriptionsItemSlots {
+  /** Content of the item */
+  default?: () => any
+  label?: () => any
+  /** Same as `default`, wins over it */
+  content?: () => any
 }
 
 export interface DescriptionsRenderParams {
@@ -74,8 +92,14 @@ export interface DescriptionsProps {
 }
 
 export interface DescriptionsSlots {
+  /** `Descriptions.Item` children, used when `items` is not set */
+  default?: () => any
   title?: () => any
   extra?: () => any
   labelRender?: (params: DescriptionsRenderParams) => any
   contentRender?: (params: DescriptionsRenderParams) => any
+}
+
+export interface DescriptionsRef {
+  nativeElement: HTMLDivElement | undefined
 }

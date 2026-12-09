@@ -19,7 +19,7 @@ defineOptions({ name: 'AmListy', inheritAttrs: false })
 const props = withDefaults(defineProps<ListyProps>(), {
   items: () => [],
   sticky: false,
-  virtual: true,
+  virtual: undefined,
   rowHoverable: true,
   // font height (22) + `--am-listy-item-padding-block` (12) * 2
 })

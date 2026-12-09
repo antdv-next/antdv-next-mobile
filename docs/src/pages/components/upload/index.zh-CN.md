@@ -26,6 +26,7 @@ API 与 Antdv Next 的 `Upload` 对齐：`fileList`（`v-model:fileList`）、`a
 <demo src="./demo/before-upload.vue">上传前校验</demo>
 <demo src="./demo/before-remove.vue">删除前确认</demo>
 <demo src="./demo/custom.vue">自定义触发区域与列数</demo>
+<demo src="./demo/source.vue">选择来源与文件过滤</demo>
 <demo src="./demo/text.vue">文件列表</demo>
 
 ## API
@@ -36,7 +37,7 @@ API 与 Antdv Next 的 `Upload` 对齐：`fileList`（`v-model:fileList`）、`a
 | --- | --- | --- | --- |
 | fileList | 文件列表（受控），支持 `v-model:fileList` | [UploadFile](#uploadfile)`[]` | - |
 | defaultFileList | 默认的文件列表（非受控） | [UploadFile](#uploadfile)`[]` | - |
-| accept | 接受上传的文件类型，同原生 `accept` | `string` | - |
+| accept | 接受上传的文件类型，同原生 `accept`；传入对象时可用 `filter` 函数过滤所选文件，详见 [AcceptConfig](#acceptconfig) | `string \| `[AcceptConfig](#acceptconfig) | - |
 | multiple | 是否支持多选文件 | `boolean` | `false` |
 | maxCount | 限制上传数量，达到后隐藏上传按钮；为 `1` 时新文件会替换当前文件 | `number` | - |
 | maxSize | 单个文件的大小上限（字节），超出的文件不会加入列表并触发 `exceed` | `number` | - |
@@ -51,8 +52,10 @@ API 与 Antdv Next 的 `Upload` 对齐：`fileList`（`v-model:fileList`）、`a
 | beforeUpload | 上传文件之前的钩子。返回 `false`（或 Promise reject）时文件加入列表但不上传；返回 `Upload.LIST_IGNORE` 时不加入列表；resolve `File` / `Blob` 时上传该对象 | `(file: UploadRawFile, fileList: UploadRawFile[]) => boolean \| string \| Blob \| void \| Promise<...>` | - |
 | beforeRemove | 删除文件之前的钩子，返回 `false`（或 Promise resolve `false` / reject）时不删除 | `(file: UploadFile) => boolean \| void \| Promise<boolean \| void>` | - |
 | listType | 列表的展示方式 | `'picture-card' \| 'text'` | `'picture-card'` |
-| showUploadList | 是否展示文件列表，可设为对象单独控制 `showPreviewIcon`（点击预览）与 `showRemoveIcon`（删除角标） | `boolean \| { showPreviewIcon?: boolean, showRemoveIcon?: boolean }` | `true` |
+| showUploadList | 是否展示文件列表，可设为对象单独配置，详见 [showUploadList](#showuploadlist) | `boolean \| `[ShowUploadList](#showuploadlist) | `true` |
 | capture | 直接调起相机，同原生 `capture` | `boolean \| 'user' \| 'environment'` | - |
+| openFileDialogOnClick | 点击上传按钮时是否打开文件选择；设为 `false` 后可自行调用 `chooseFile()`（如先弹出动作面板） | `boolean` | `true` |
+| locale | 当前实例的文案，会与 `ConfigProvider` 的语言包合并 | `{ upload?, uploading?, uploadError?, removeFile?, previewFile? }`（均为 `string`） | - |
 | previewFile | 自定义缩略图的生成逻辑 | `(file: File \| Blob) => Promise<string>` | - |
 | isImageUrl | 自定义文件是否以图片缩略图展示 | `(file: UploadFile) => boolean` | - |
 | iconRender | 自定义非图片文件的图标，同名插槽优先 | `(file: UploadFile, listType?: UploadListType) => VueNode` | - |
@@ -78,6 +81,8 @@ API 与 Antdv Next 的 `Upload` 对齐：`fileList`（`v-model:fileList`）、`a
 | default | 自定义上传按钮的内容 | - |
 | itemRender | 自定义列表项 | `{ file: UploadFile, index: number, fileList: UploadFile[], actions: { preview, remove, retry } }` |
 | iconRender | 自定义非图片文件的图标 | `{ file: UploadFile, listType: UploadListType }` |
+| removeIcon | 自定义删除角标的图标，优先于 `showUploadList.removeIcon` | `{ file: UploadFile }` |
+| extra | `text` 列表中文件名后的额外内容，优先于 `showUploadList.extra` | `{ file: UploadFile }` |
 
 ### 方法 {#methods}
 
@@ -86,6 +91,23 @@ API 与 Antdv Next 的 `Upload` 对齐：`fileList`（`v-model:fileList`）、`a
 | chooseFile | 打开文件选择 | `() => void` |
 | upload | 重新上传列表中的某个文件 | `(file: UploadFile) => void` |
 | abort | 中断某个文件（或全部文件）的上传请求 | `(file?: UploadFile) => void` |
+| nativeElement | 根节点 DOM 元素 | `HTMLDivElement \| null` |
+
+### showUploadList {#showuploadlist}
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| showPreviewIcon | 点击已上传的图片时是否打开内置预览，函数可按文件控制 | `boolean \| ((file: UploadFile) => boolean)` | `true` |
+| showRemoveIcon | 是否显示删除角标，函数可按文件控制 | `boolean \| ((file: UploadFile) => boolean)` | `true` |
+| removeIcon | 自定义删除角标的图标；同名插槽优先 | `VueNode \| ((file: UploadFile) => VueNode)` | - |
+| extra | 文件名后的额外信息（如文件大小），仅 `text` 列表生效，上传中 / 失败时显示进度与错误文案；同名插槽优先 | `VueNode \| ((file: UploadFile) => VueNode)` | - |
+
+### AcceptConfig {#acceptconfig}
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| format | 接受的文件类型，同原生 `accept` | `string` | - |
+| filter | 文件过滤规则。`'native'` 只使用浏览器原生过滤；函数返回 `false` 的文件会被直接丢弃（不触发任何事件），适合原生 `accept` 不生效的 WebView | `'native' \| ((file: UploadRawFile) => boolean)` | - |
 
 ### UploadFile {#uploadfile}
 
@@ -100,6 +122,7 @@ API 与 Antdv Next 的 `Upload` 对齐：`fileList`（`v-model:fileList`）、`a
 | originFileObj | 原始的 `File` 对象 | `UploadRawFile` |
 | response | 服务端响应内容 | `any` |
 | error | 上传失败的错误信息 | `any` |
+| xhr | 上传请求的 `XMLHttpRequest` 对象（默认请求成功后写入） | `XMLHttpRequest` |
 | size / type / lastModified | 同 `File` 的对应属性 | - |
 
 ### RequestOptions {#request-options}
@@ -137,11 +160,15 @@ API 与 Antdv Next 的 `Upload` 对齐：`fileList`（`v-model:fileList`）、`a
 
 ## 与 PC 端的差异 {#diff}
 
-- `listType` 默认为 `picture-card`（PC 为 `text`），只支持 `picture-card` 与 `text`；宫格通过 `columns` 设置列数。
+- `listType` 默认为 `picture-card`（PC 为 `text`），只支持 `picture-card` 与 `text`（没有 `picture` / `picture-circle`）；宫格通过 `columns` 设置列数。
 - 删除拦截使用 `beforeRemove` 属性（PC 为 `onRemove` 的返回值），`remove` 事件仅在删除后通知；`preview` 为事件。
 - 未设置 `action` 与 `customRequest` 时不发起请求，文件直接以 `done` 状态加入列表，便于随表单一起提交。
 - 达到 `maxCount` 后隐藏上传按钮；新增 `maxSize` 属性与 `exceed` 事件。
-- 上传失败的文件点击即可重试；点击已上传的图片会打开内置的 [ImagePreview](/components/image-preview)（`preview` 属性可关闭）。
-- `itemRender` 仅提供插槽，参数为 `{ file, index, fileList, actions }`（没有 `originNode`）。
-- 新增 `capture`（PC 同名）、`chooseFile` / `upload` / `abort` 方法。
-- 不支持拖拽上传（`Upload.Dragger`）、`directory`、`pastable`、`openFileDialogOnClick`、`progress`、`picture` / `picture-circle` 列表、下载相关配置以及对象形式的 `accept`。
+- 没有悬浮操作图标：点击已上传的图片会打开内置的 [ImagePreview](/components/image-preview)（`preview` 属性或 `showPreviewIcon` 可关闭），点击失败的文件重试，角标删除。因此不支持 `showDownloadIcon` / `downloadIcon` / `previewIcon` 与 `download` 事件；`showUploadList.extra` 仅在 `text` 列表生效。
+- 上传进度以遮罩加百分比展示，不支持 `progress`。
+- `itemRender` 仅提供插槽，参数为 `{ file, index, fileList, actions: { preview, remove, retry } }`（没有 `originNode` 与 `actions.download`）；`showUploadList.removeIcon` / `extra` 额外提供同名插槽。
+- `locale` 多一个 `upload`（上传按钮文案），没有 `downloadFile`。
+- 新增 `capture`（PC 同名）与 `chooseFile` / `upload` / `abort` 方法；`nativeElement` 为根节点 `div`。
+- 不支持拖拽上传（`Upload.Dragger`、`type`、`drop` 事件）、`directory`、`pastable` 与 `focus` 事件等桌面端交互。
+- `classes` / `styles` 只支持对象形式；不支持通过 `ConfigProvider` 全局配置 `accept` / `customRequest` 等属性。
+- 类型以组件名为前缀：`UploadRawFile`（PC `VcFile`）、`UploadShowUploadList`（PC `ShowUploadListInterface`）、`UploadAcceptConfig`（PC `AcceptConfig`）。`UploadFile` 没有 `fileName` / `linkProps` / `crossorigin` / `preview` 等字段。

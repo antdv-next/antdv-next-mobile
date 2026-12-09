@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { RadioChangeEvent, RadioGroupEmits, RadioGroupProps, RadioGroupSlots, RadioOptionType } from './interface'
 import { computed, provide, useId } from 'vue'
-import { useControlled } from '../_util/hooks'
+import { useControlled, useOrientation } from '../_util/hooks'
 import RenderNode from '../_util/RenderNode'
 import { useDisabled, useSize } from '../config-provider/context'
 import { useFormItemInputContext } from '../form/context'
@@ -37,7 +37,7 @@ const mergedOptions = computed<RadioOptionType[]>(() =>
   ),
 )
 
-const isVertical = computed(() => props.vertical ?? props.orientation === 'vertical')
+const [, isVertical] = useOrientation(() => props.orientation, () => props.vertical)
 const isButton = computed(() => props.optionType === 'button')
 
 function select(event: RadioChangeEvent) {
@@ -100,6 +100,7 @@ const classNames = computed(() => [
         :required="option.required"
         :class="option.class"
         :style="option.style"
+        @change="option.onChange?.($event)"
       >
         <slot name="labelRender" :item="option" :index="index">
           <RenderNode v-if="labelRender" :node="labelRender" :params="{ item: option, index }" />

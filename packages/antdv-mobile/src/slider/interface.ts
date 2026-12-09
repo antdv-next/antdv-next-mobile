@@ -17,6 +17,13 @@ export interface SliderTooltipConfig {
   formatter?: ((value: number) => VueNode) | null
 }
 
+export interface SliderRangeConfig {
+  /** Drag the selected track to move both handles together, keeping their distance */
+  draggableTrack?: boolean
+}
+
+export type SliderAriaValueFormat = (value: number) => string
+
 export interface SliderSemanticClassNames {
   root?: string
   rail?: string
@@ -32,15 +39,17 @@ export interface SliderSemanticStyles {
 }
 
 export interface SliderProps {
-  /** Current value, `[number, number]` when `range`; supports `v-model:value` */
+  /** Current value, `[number, number]` when `range` (at most two handles); supports `v-model:value` */
   value?: number | number[]
   defaultValue?: number | number[]
   min?: number
   max?: number
   /** Step, `null` makes `marks` (plus `min` / `max`) the only selectable values */
   step?: number | null
-  /** Dual thumb mode */
-  range?: boolean
+  /** Dual thumb mode, or a config object (`{ draggableTrack }`) that also enables it */
+  range?: boolean | SliderRangeConfig
+  /** Start value of the highlighted track in single mode, defaults to `min` */
+  startPoint?: number
   disabled?: boolean
   marks?: SliderMarks
   /** Show a dot for every step */
@@ -56,6 +65,11 @@ export interface SliderProps {
   tooltip?: SliderTooltipConfig
   id?: string
   ariaLabelForHandle?: string | string[]
+  ariaLabelledByForHandle?: string | string[]
+  ariaDescribedByForHandle?: string | string[]
+  ariaRequired?: boolean
+  /** Returns the `aria-valuetext` of a handle */
+  ariaValueTextFormatterForHandle?: SliderAriaValueFormat | SliderAriaValueFormat[]
   rootClass?: string
   classes?: SliderSemanticClassNames
   styles?: SliderSemanticStyles

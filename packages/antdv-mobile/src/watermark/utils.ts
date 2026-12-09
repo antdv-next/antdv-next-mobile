@@ -1,9 +1,48 @@
-import type { WatermarkFont } from './interface'
+import type { WatermarkContent, WatermarkFont, WatermarkText } from './interface'
+import { toRaw } from 'vue'
 
 /** Line gap between multi-line text, same as antdv-next. */
 export const FONT_GAP = 3
 
 export type ResolvedFont = Required<WatermarkFont>
+
+export interface WatermarkContentLine {
+  text: string
+  font: ResolvedFont
+}
+
+function isWatermarkText(content: WatermarkContent | null | undefined): content is WatermarkText {
+  return typeof content === 'object' && content !== null && !Array.isArray(content)
+}
+
+/** Canvas `font` shorthand of a resolved font (`none` is not a valid font-style and would void the whole value). */
+export function getCanvasFont(font: ResolvedFont, ratio = 1, lineHeight?: number) {
+  const fontStyle = font.fontStyle === 'none' ? 'normal' : font.fontStyle
+  const mergedLineHeight = lineHeight === undefined ? '' : `/${lineHeight}px`
+  return `${fontStyle} normal ${font.fontWeight} ${Number(font.fontSize) * ratio}px${mergedLineHeight} ${font.fontFamily}`
+}
+
+/** One entry per line: the font of a `WatermarkText` is merged over the base font (`undefined` fields are ignored). */
+export function getContentLines(
+  content: WatermarkContent | WatermarkContent[] | undefined | null,
+  font: ResolvedFont,
+): WatermarkContentLine[] {
+  if (content === undefined || content === null)
+    return []
+  const list = Array.isArray(content) ? content : [content]
+  return list.map((item) => {
+    const merged: Record<string, unknown> = { ...font }
+    const override: Record<string, unknown> = isWatermarkText(item) ? { ...item.font } : {}
+    Object.keys(override).forEach((key) => {
+      if (override[key] !== undefined)
+        merged[key] = override[key]
+    })
+    // a gradient / pattern read from reactive props is a proxy, which the canvas does not accept as `fillStyle`
+    merged.color = toRaw(merged.color)
+    const text = isWatermarkText(item) ? item.text : item
+    return { text: String(text ?? ''), font: merged as unknown as ResolvedFont }
+  })
+}
 
 function prepareCanvas(width: number, height: number, ratio = 1) {
   const canvas = document.createElement('canvas')
@@ -28,24 +67,24 @@ export function getCanvasContext() {
   }
 }
 
-/** Size of one watermark: explicit `width` / `height`, otherwise measured from the text. */
+/** Size of one watermark: explicit `width` / `height`, otherwise measured from the text (every line with its own font). */
 export function getMarkSize(
   ctx: CanvasRenderingContext2D,
-  options: { width?: number, height?: number, image?: string, content?: string | string[], font: ResolvedFont },
+  options: { width?: number, height?: number, image?: string, lines: WatermarkContentLine[] },
 ): [width: number, height: number] {
-  const { width, height, image, content, font } = options
+  const { width, height, image, lines } = options
   let defaultWidth = 120
   let defaultHeight = 64
-  if (!image && ctx.measureText) {
-    ctx.font = `${Number(font.fontSize)}px ${font.fontFamily}`
-    const contents = Array.isArray(content) ? content : [content]
-    const sizes = contents.map((item) => {
-      const metrics = ctx.measureText(item ?? '')
+  if (!image && ctx.measureText && lines.length) {
+    const sizes = lines.map(({ text, font }) => {
+      ctx.font = getCanvasFont(font)
+      const metrics = ctx.measureText(text)
       const lineHeight = (metrics.fontBoundingBoxAscent ?? 0) + (metrics.fontBoundingBoxDescent ?? 0)
       return [metrics.width, lineHeight || Number(font.fontSize) * 1.2]
     })
     defaultWidth = Math.ceil(Math.max(...sizes.map(size => size[0]!)))
-    defaultHeight = Math.ceil(Math.max(...sizes.map(size => size[1]!))) * contents.length + (contents.length - 1) * FONT_GAP
+    // every line is rounded up on its own: lines of one font keep the height of 0.2.0 (`ceil(lineHeight) * lines`)
+    defaultHeight = sizes.reduce((total, size) => total + Math.ceil(size[1]!), 0) + (lines.length - 1) * FONT_GAP
   }
   return [width ?? defaultWidth, height ?? defaultHeight]
 }
@@ -55,12 +94,11 @@ export function getMarkSize(
  * Returns `[dataURL, tileWidth, tileHeight]` in css pixels, or `null` when no canvas is available.
  */
 export function getClips(
-  content: string | string[] | HTMLImageElement,
+  content: WatermarkContentLine[] | HTMLImageElement,
   rotate: number,
   ratio: number,
   width: number,
   height: number,
-  font: ResolvedFont,
   gapX: number,
   gapY: number,
 ): [dataURL: string, width: number, height: number] | null {
@@ -69,20 +107,20 @@ export function getClips(
   if (!ctx)
     return null
 
-  if (typeof content === 'object' && !Array.isArray(content)) {
+  if (!Array.isArray(content)) {
     ctx.drawImage(content, 0, 0, contentWidth, contentHeight)
   }
   else {
-    const { color, fontSize, fontStyle, fontWeight, fontFamily, textAlign } = font
-    const mergedFontSize = Number(fontSize) * ratio
-    ctx.font = `${fontStyle} normal ${fontWeight} ${mergedFontSize}px/${height}px ${fontFamily}`
-    ctx.fillStyle = color
-    ctx.textAlign = textAlign
     ctx.textBaseline = 'top'
-    const contents = Array.isArray(content) ? content : [content]
-    const x = textAlign === 'center' ? contentWidth / 2 : textAlign === 'right' || textAlign === 'end' ? contentWidth : 0
-    contents.forEach((item, index) => {
-      ctx.fillText(item ?? '', x, index * (mergedFontSize + FONT_GAP * ratio))
+    let lineTop = 0
+    content.forEach(({ text, font }) => {
+      const { color, textAlign } = font
+      ctx.font = getCanvasFont(font, ratio, height)
+      ctx.fillStyle = color
+      ctx.textAlign = textAlign
+      const x = textAlign === 'center' ? contentWidth / 2 : textAlign === 'right' || textAlign === 'end' ? contentWidth : 0
+      ctx.fillText(text, x, lineTop)
+      lineTop += Number(font.fontSize) * ratio + FONT_GAP * ratio
     })
   }
 
@@ -137,6 +175,9 @@ export function getClips(
     return null
 
   const drawImg = (targetX = 0, targetY = 0) => {
+    // a zero sized source (e.g. `width: 0`) makes `drawImage` throw
+    if (cutWidth <= 0 || cutHeight <= 0)
+      return
     fCtx.drawImage(rCanvas, cutLeft, cutTop, cutWidth, cutHeight, targetX, targetY, cutWidth, cutHeight)
   }
   drawImg()

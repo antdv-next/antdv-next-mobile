@@ -2,6 +2,7 @@
 import type { InputOTPEmits, InputOTPInstance, InputOTPProps, InputOTPSlots } from './interface'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { isRenderable } from '../_util'
+import { setInputCursor } from '../_util/focus'
 import { useControlled } from '../_util/hooks'
 import RenderNode from '../_util/RenderNode'
 import { useDisabled, useSize } from '../config-provider/context'
@@ -51,15 +52,8 @@ const activeIndex = computed(() => Math.min(chars.value.length, props.length - 1
 const maskChar = computed(() => (typeof props.mask === 'string' && props.mask ? Array.from(props.mask)[0] : '•'))
 
 function moveCaretToEnd() {
-  const el = inputRef.value
-  if (!el)
-    return
-  try {
-    el.setSelectionRange(el.value.length, el.value.length)
-  }
-  catch {
-    // selection is not supported for this input type
-  }
+  if (inputRef.value)
+    setInputCursor(inputRef.value, 'end')
 }
 
 function handleInput(event: Event) {
@@ -158,8 +152,8 @@ defineExpose(instance)
     <template v-for="(char, index) in cells" :key="index">
       <span
         class="am-otp-cell"
-        :class="[{ 'am-otp-cell-active': focused && index === activeIndex, 'am-otp-cell-filled': !!char }, classes?.cell]"
-        :style="styles?.cell"
+        :class="[{ 'am-otp-cell-active': focused && index === activeIndex, 'am-otp-cell-filled': !!char }, classes?.input, classes?.cell]"
+        :style="[styles?.input, styles?.cell]"
         aria-hidden="true"
       >
         <template v-if="char">{{ mask ? maskChar : char }}</template>

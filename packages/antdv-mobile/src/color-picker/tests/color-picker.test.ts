@@ -1,6 +1,6 @@
-import type { Color, ColorPickerPanelRenderInfo } from '..'
+import type { Color, ColorPickerPanelRenderInfo, ColorPickerProps, ColorPickerValueType, ColorValueType } from '..'
 import { DOMWrapper, mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { computed, h, nextTick } from 'vue'
 import ColorPicker, { ColorPickerPanel } from '..'
 import ConfigProvider from '../../config-provider'
@@ -594,5 +594,19 @@ describe('ColorPicker', () => {
     expect(ColorPicker.Panel).toBe(ColorPickerPanel)
     expect(ColorPicker.name).toBe('AmColorPicker')
     expect(ColorPickerPanel.name).toBe('AmColorPickerPanel')
+  })
+})
+
+describe('colorValueType', () => {
+  it('is the PC name of the value type', () => {
+    expectTypeOf<ColorValueType>().toEqualTypeOf<ColorPickerValueType>()
+    expectTypeOf<ColorValueType>().toEqualTypeOf<NonNullable<ColorPickerProps['value']> | null>()
+
+    const values: ColorValueType[] = ['#1677ff', new AggregationColor('#52c41a'), null]
+    const texts = values.map((value) => {
+      const wrapper = mount(ColorPicker, { props: { value, showText: true } })
+      return wrapper.find('.am-color-picker-trigger-text').text()
+    })
+    expect(texts).toEqual(['#1677FF', '#52C41A', '无色'])
   })
 })

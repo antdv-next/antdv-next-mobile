@@ -39,6 +39,8 @@ API 与 Antdv Next 的 `Segmented` 对齐，选中滑块带有平滑的滑动动
 | disabled | 是否禁用 | `boolean` | `false` |
 | vertical | 垂直排列 | `boolean` | `false` |
 | orientation | 排列方向，优先于 `vertical` | `'horizontal' \| 'vertical'` | `'horizontal'` |
+| iconRender | 自定义图标，优先于 `option.icon`，无返回内容时回退到 `option.icon`；同名插槽优先 | `(option: SegmentedLabeledOption) => VNodeChild` | - |
+| labelRender | 自定义文本，优先于 `option.label`，无返回内容时回退到 `option.label`；同名插槽优先 | `(option: SegmentedLabeledOption) => VNodeChild` | - |
 | rootClass | 根节点类名 | `string` | - |
 | classes | 语义化结构类名 | `Record<'root' \| 'item' \| 'icon' \| 'label', string>` | - |
 | styles | 语义化结构样式 | `Record<'root' \| 'item' \| 'icon' \| 'label', CSSProperties>` | - |
@@ -51,7 +53,8 @@ API 与 Antdv Next 的 `Segmented` 对齐，选中滑块带有平滑的滑动动
 | value | 选项的值 | `string \| number` | - |
 | icon | 选项图标 | `VueNode` | - |
 | disabled | 是否禁用该选项 | `boolean` | `false` |
-| className | 选项类名 | `string` | - |
+| class | 选项类名 | `string` | - |
+| ~~className~~ | 已废弃，请使用 `class` | `string` | - |
 
 ### 事件 {#events}
 
@@ -64,8 +67,8 @@ API 与 Antdv Next 的 `Segmented` 对齐，选中滑块带有平滑的滑动动
 
 | 插槽 | 说明 | 参数 |
 | --- | --- | --- |
-| iconRender | 自定义图标，优先于 `option.icon` | `SegmentedLabeledOption` |
-| labelRender | 自定义文本，优先于 `option.label` | `SegmentedLabeledOption` |
+| iconRender | 自定义图标，优先于 `iconRender` 属性与 `option.icon` | `SegmentedLabeledOption` |
+| labelRender | 自定义文本，优先于 `labelRender` 属性与 `option.label` | `SegmentedLabeledOption` |
 
 ## 主题变量 {#design-token}
 
@@ -86,7 +89,12 @@ API 与 Antdv Next 的 `Segmented` 对齐，选中滑块带有平滑的滑动动
 
 ## 与 PC 端的差异 {#diff}
 
-- 选项不支持 `tooltip`（移动端没有 hover），也没有 hover 态，按压反馈使用 `:active`。
+- 选项不支持 `tooltip` 与 `title`（移动端没有 hover），也没有 hover 态，按压反馈使用 `:active`。
 - 不支持 `name`：选项使用 `role="radio"` 的元素实现，不渲染原生 `<input type="radio">`。
+- 键盘操作只支持 `Enter` 选中聚焦的选项，不支持方向键切换。
 - `options` 的值类型固定为 `string | number`，不提供泛型参数。
-- 未受控且未设置 `defaultValue` 时默认选中第一项。
+- `classes` / `styles` 只支持对象形式，不支持函数形式，也不能通过 `ConfigProvider` 全局配置；主题通过 `theme.components.Segmented` 定制。
+- `size` 取值为 `'small' | 'middle' | 'large'`，不接受 PC 端的 `'medium'` 别名。
+- `iconRender` / `labelRender` 收到的原始值选项会补全为 `{ label, value }`（PC 端只有 `value`）。
+- `iconRender` 优先于 `option.icon`（PC 端 `option.icon` 优先）。
+- 选项的 `className` 为早期版本的命名，已废弃，请使用与 PC 端一致的 `class`。

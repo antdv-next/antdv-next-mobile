@@ -1,4 +1,8 @@
 <script setup lang="ts">
+// The illustration is also used on its own (`Result.PRESENTED_IMAGE_*`), so it brings its styles.
+import '../style'
+import './style/index.css'
+
 defineOptions({ name: 'AmResultExceptionImage' })
 
 defineProps<{ status: string }>()
