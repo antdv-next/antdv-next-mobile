@@ -1,5 +1,6 @@
+import type { InputEmits, InputOTPEmits, InputPasswordEmits, InputSearchEmits, TextAreaEmits } from '..'
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { computed, h, nextTick } from 'vue'
 import Input, { InputOTP, InputPassword, InputSearch, TextArea } from '..'
 import ConfigProvider from '../../config-provider'
@@ -576,7 +577,41 @@ describe('PC parity', () => {
     expect(wrapper.emitted('update:value')![2]).toEqual(['abc'])
   })
 
-  it('v-model:value.lazy commits on the native change event or on enter', async () => {
+  it('v-model:value.lazy: enter in a TextArea is a newline, not a commit', async () => {
+    const wrapper = mount(TextArea, { props: { valueModifiers: { lazy: true } }, attachTo: document.body })
+    const el = wrapper.find('textarea')
+    await el.trigger('focus')
+    el.element.value = 'a'
+    await el.trigger('input')
+    await el.trigger('keydown', { key: 'Enter' })
+    el.element.value = 'a\n'
+    await el.trigger('input')
+    expect(wrapper.emitted('pressEnter')).toHaveLength(1)
+    expect(wrapper.emitted('update:value')).toBeUndefined()
+    expect(wrapper.emitted('change')).toBeUndefined()
+    await el.trigger('change')
+    expect(wrapper.emitted('update:value')).toEqual([['a\n']])
+    expect(wrapper.emitted('change')).toHaveLength(1)
+  })
+
+  it('update:value is typed string | number (the `.number` modifier)', () => {
+    expectTypeOf<InputEmits['update:value']>().toEqualTypeOf<[value: string | number]>()
+    expectTypeOf<TextAreaEmits['update:value']>().toEqualTypeOf<[value: string | number]>()
+    expectTypeOf<InputSearchEmits['update:value']>().toEqualTypeOf<[value: string | number]>()
+    expectTypeOf<InputPasswordEmits['update:value']>().toEqualTypeOf<[value: string | number]>()
+    expectTypeOf<InputOTPEmits['update:value']>().toEqualTypeOf<[value: string]>()
+  })
+
+  it('v-model:value.number reaches InputSearch / InputPassword / TextArea as a number', async () => {
+    for (const Comp of [InputSearch, InputPassword, TextArea]) {
+      const wrapper = mount(Comp as any, { props: { valueModifiers: { number: true } }, attachTo: document.body })
+      await wrapper.find('input, textarea').setValue('12')
+      expect(wrapper.emitted('update:value')![0]).toEqual([12])
+      wrapper.unmount()
+    }
+  })
+
+  it('v-model:value.lazy commits on the native change event, a single line field also on enter', async () => {
     const wrapper = mount(TextArea, { props: { valueModifiers: { lazy: true } }, attachTo: document.body })
     const el = wrapper.find('textarea')
     await el.trigger('focus')

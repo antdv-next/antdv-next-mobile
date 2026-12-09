@@ -72,7 +72,7 @@ API 与 Antdv Next 的 `Input` 对齐，移动端字号不小于 16px（避免 i
 
 | 事件 | 说明 | 类型 |
 | --- | --- | --- |
-| update:value | 值变化时触发；使用 `.number` 修饰符时可能为 `number` | `(value: string) => void` |
+| update:value | 值变化时触发；使用 `.number` 修饰符且内容可解析为数字时为 `number`，否则为 `string` | `(value: string \| number) => void` |
 | change | 输入框内容变化时触发（与 PC 一致，每次输入都会触发） | `(event: Event) => void` |
 | input | 同 `change`；使用 `.lazy` 修饰符时仍在每次输入时触发 | `(event: Event) => void` |
 | pressEnter | 按下回车时触发 | `(event: KeyboardEvent) => void` |
@@ -130,6 +130,8 @@ interface CountConfig {
 | 事件 | 说明 | 类型 |
 | --- | --- | --- |
 | resize | `autoSize` 导致高度变化时触发 | `({ width: number, height: number }) => void` |
+
+回车在 TextArea 中是换行：`pressEnter` 照常触发，但使用 `.lazy` 修饰符时只在失焦（原生 `change`）时提交值，而 Input 在回车时也会提交。
 
 ### InputSearch {#input-search}
 
@@ -245,7 +247,6 @@ interface CountConfig {
 - `allowClear` 的对象形式只支持 `clearIcon`（没有 `disabled` / `tabIndex`）；没有 ConfigProvider 的 `input` / `textArea` / `inputSearch` 全局配置。
 - `classes` / `styles` 仅支持对象形式，并多出 `clear`。
 - 新增 `align`、`clearTrigger`、`enterkeyhint`、`name` 与 `input` 事件；清除按钮默认只在聚焦且有内容时显示（`clearTrigger="always"` 与 PC 一致）；字数默认按用户感知的字符计数。
-- `update:value` 的类型声明为 `string`，使用 `.number` 修饰符时运行时为 `number`。
 - `TextArea` 不支持拖拽调整大小与 `mousedown` 事件，`resize` 只在 `autoSize` 改变高度时触发；另外暴露 `select()`、`setSelectionRange()` 与 `textArea`。
 - `InputSearch` 是移动端搜索栏：默认 `filled` 胶囊形、`allowClear` 开启、输入框内带搜索图标（`searchIcon` 同时作用于它），`enterButton` 为文字样式的按钮而不是主按钮；`type` 固定为 `search`；新增 `showCancel`、`cancelText`、`round`、`cancel` 事件与 `cancel` 语义节点；回车搜索后自动失焦以收起键盘。
 - `InputPassword` 的 `visibilityToggle` 只支持 `boolean`（受控显隐使用 `v-model:icon-visible`），不支持 `action="hover"`。

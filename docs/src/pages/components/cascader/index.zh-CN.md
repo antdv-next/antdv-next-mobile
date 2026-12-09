@@ -80,7 +80,7 @@ API 与 Antdv Next 的 `Cascader` 对齐：`options`、`fieldNames`、`value`（
 | filter | 自定义匹配：`path` 符合条件时返回 `true`。默认匹配路径中任意选项的 `label`（不区分大小写） | `(inputValue: string, path: CascaderOption[], fieldNames) => boolean` | - |
 | render | 自定义搜索结果的内容，默认以 ` / ` 连接各级文字并高亮关键字。`prefixCls` 为 `'am-cascader-view'` | `(inputValue: string, path: CascaderOption[], prefixCls: string, fieldNames) => VNodeChild` | - |
 | sort | 对搜索结果排序 | `(a: CascaderOption[], b: CascaderOption[], inputValue: string, fieldNames) => number` | - |
-| limit | 搜索结果的最大数量，`false` 表示不限制 | `number \| false` | `50` |
+| limit | 搜索结果的最大数量，`false`、`0` 或负数表示不限制 | `number \| false` | `50` |
 | searchValue | 搜索框的值（受控） | `string` | - |
 | onSearch | 搜索文字变化时的回调，同 `search` 事件 | `(value: string) => void` | - |
 

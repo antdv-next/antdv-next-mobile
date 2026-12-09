@@ -39,7 +39,7 @@ The API is aligned with `Select` of Antdv Next: `options`, `fieldNames`, `value`
 | showSearch | Show a search box at the top of the popup, see [showSearch](#showsearch) for the object form | `boolean \| SelectSearchConfig` | `false` |
 | filterOption | Whether to filter options by the input. `false` disables local filtering (for remote search); a function customizes the filter logic | `boolean \| ((input: string, option: SelectOption) => boolean)` | `true` (matches label and description) |
 | filterSort | Sort function of the options: orders the top-level options / groups and the options inside every group, `info.searchValue` is the text of the search box | `(optionA: SelectOption, optionB: SelectOption, info: { searchValue: string }) => number` | - |
-| optionFilterProp | Option field matched by the built-in filter, an array matches any of the fields | `string \| string[]` | `label` and `description` |
+| optionFilterProp | Option field matched by the built-in filter, an array matches any of the fields; an empty string or array is the same as not set | `string \| string[]` | `label` and `description` |
 | searchValue (v-model) | Text of the search box, applied whenever it changes; typing emits `update:searchValue` and `search` | `string` | - |
 | optionRender | Customize the option content, the same-named slot takes precedence | `(info: { option: SelectOption, info: { index: number }, index: number, selected: boolean }) => VueNode` | - |
 | labelRender | Customize how selected items are displayed in the trigger, the same-named slot takes precedence | `(item: { label, value }) => VueNode` | - |

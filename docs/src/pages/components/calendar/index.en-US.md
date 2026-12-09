@@ -51,7 +51,7 @@ It is displayed in a bottom popup by default and controlled with `v-model:open`;
 | okText | Text of the confirm button | `string` | `'Confirm'` |
 | rowHeight | Height of a date row (px) | `number` | `64` |
 | formatter | Processes each date before rendering: change its text, top / bottom info, class name or type | `(day: CalendarDay) => CalendarDay` | - |
-| cellRender | Custom content of a date cell. The same-named slot takes precedence. A function that declares two parameters is called like PC, with `(date, info)`; a function that declares one receives the `{ date, info, day }` object (former usage, deprecated) | `(date: Dayjs, info: CalendarCellRenderInfo) => VueNode` | - |
+| cellRender | Custom content of a date cell. The same-named slot takes precedence. A function is always called like PC, with `(date, info)`; the day object is in `info.day` | `(date: Dayjs, info: CalendarCellRenderInfo) => VueNode` | - |
 | locale | Texts of this calendar, merged over the locale of ConfigProvider | [CalendarLocale](#calendarlocale) | - |
 | poppable | Whether to display in a bottom popup; `false` for the inline view | `boolean` | `true` |
 | open (v-model) | Whether the popup is open | `boolean` | - |
@@ -100,7 +100,7 @@ The second argument of `cellRender` (`info` in the slot params).
 | type | The type of the cell, always `'date'` | `'date'` |
 | range | Set on the two ends of a range | `'start' \| 'end'` |
 | day | The date object after `formatter` | [CalendarDay](#calendarday) |
-| date | The date of the cell, same as the first argument (compatible with the `{ date, day }` this type was in 0.2.0) | `Dayjs` |
+| date | The date of the cell, same as the first argument | `Dayjs` |
 
 ### CalendarLocale
 
@@ -182,7 +182,7 @@ Customize through `theme.components.Calendar` of `ConfigProvider`, or override t
 - `validRange` is replaced by `minDate` / `maxDate` (as in DatePicker), which also define the range of months that can be scrolled.
 - `value` supports a single date, a range and multiple dates (`selectionMode`), and like DatePicker it supports `valueFormat` and `disabledDate`.
 - `change` receives `(value, dateString)` (as in DatePicker) and only fires on commit; the first argument of `select` is the pending selection, not the tapped date, which is in `selectInfo.date`; `selectInfo.source` is always `'date'`.
-- `cellRender` is called with `(date, info)` as on PC (`{ date, info }` for the slot), but it replaces the whole content of the cell (like `fullCellRender` on PC); return `info.originNode` to keep the default content. `info` has no `prefixCls` / `locale` and adds `day`. `formatter` is recommended when only text info is added.
+- The `cellRender` prop is always called with `(date, info)` as on PC (the slot gets the single object `{ date, info, day }`), but it replaces the whole content of the cell (like `fullCellRender` on PC); return `info.originNode` to keep the default content. `info` has no `prefixCls` / `locale` and adds `day`. `formatter` is recommended when only text info is added. The 0.2.0 object form of the `cellRender` prop, `({ date, day }) =>`, is no longer supported: write `(date, info) =>` and read the day object from `info.day`; the same-named slot is unchanged.
 - `classes` / `styles` accept an object only, not a function; besides the PC keys `root`, `header`, `body`, `content`, `item` and `itemContent` there are `trigger`, `popup`, `month` and `footer`.
 - `locale` is a part of the mobile `Calendar` locale (see [CalendarLocale](#calendarlocale)), not the DatePicker locale used on PC.
 - Added popup APIs (`poppable`, `open`, `showConfirm`, the `confirm` / `cancel` events), trigger APIs (`trigger`, `format`, `placeholder`, `disabled`, `status`, etc., used the same way as other selection form fields) and the `scrollToDate`, `reset` and `toggle` methods; the month list uses virtual scrolling by default (`virtual`).

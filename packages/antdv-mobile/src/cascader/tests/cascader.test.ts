@@ -548,6 +548,13 @@ describe('Cascader PC parity', () => {
     expect(optionsOf(limited.element)).toEqual(['浙江 / 杭州 / 西湖'])
     await limited.setProps({ showSearch: { limit: false, searchValue: '江' } })
     expect(optionsOf(limited.element)).toEqual(['浙江 / 杭州 / 西湖', '浙江 / 杭州 / 余杭', '浙江 / 宁波', '江苏 / 南京'])
+    // PC (@v-c/cascader): only a positive limit truncates, 0 / negative mean no limit
+    for (const limit of [0, -1]) {
+      await limited.setProps({ showSearch: { limit, searchValue: '江' } })
+      expect(optionsOf(limited.element)).toEqual(['浙江 / 杭州 / 西湖', '浙江 / 杭州 / 余杭', '浙江 / 宁波', '江苏 / 南京'])
+      await limited.setProps({ showSearch: { limit, searchValue: '江', sort: (x: any[], y: any[]) => x.length - y.length } })
+      expect(optionsOf(limited.element)).toHaveLength(4)
+    }
   })
 
   it('forwards prefix / suffix (slot wins), the allowClear object and loading to the trigger', async () => {

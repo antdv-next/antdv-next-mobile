@@ -45,7 +45,9 @@ export function searchPaths(
   const names = resolveFieldNames(fieldNames)
   const keyword = input.toLowerCase()
   const { filter, sort } = config
-  const limit = config.limit === false ? Infinity : (config.limit ?? DEFAULT_SEARCH_LIMIT)
+  // same as PC (@v-c/cascader): only a positive number truncates, `false` / `0` / negative mean no limit
+  const rawLimit = config.limit ?? DEFAULT_SEARCH_LIMIT
+  const limit = rawLimit !== false && rawLimit > 0 ? rawLimit : Infinity
   const match = filter
     ? (path: CascaderOption[]) => filter(input, path, names)
     : (path: CascaderOption[]) => path.some(option => String(option[names.label] ?? option[names.value] ?? '').toLowerCase().includes(keyword))

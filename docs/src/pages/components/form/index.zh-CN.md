@@ -70,7 +70,7 @@ API 与 Antdv Next 的 `Form` 对齐：`model` + `rules` 驱动校验，`FormIte
 | submit | 表单提交时触发（校验之前） | `(event: Event) => void` |
 | reset | 表单被原生重置（`htmlType="reset"`）时触发，随后执行 `resetFields` | `(event: Event) => void` |
 | validate | 任一字段校验结束后触发 | `(name: (string \| number)[], status: boolean, errors: string[] \| null) => void` |
-| valuesChange | 字段值变化时触发：用户操作、`setFieldValue` / `setFieldsValue` 或直接修改 `model` 都会触发，`resetFields` 不会 | `(changedValues, values) => void` |
+| valuesChange | 字段值变化时触发：用户操作、`setFieldValue` / `setFieldsValue` / `setFields`（带 `value`）或直接修改 `model` 都会触发，`resetFields` 不会。实例方法每次调用只同步触发一次，`changedValues` 为本次写入的内容 | `(changedValues, values) => void` |
 | fieldsChange | 字段的值或校验状态变化时触发 | `(changedFields: FormFieldData[], allFields: FormFieldData[]) => void` |
 
 ### Form 插槽 {#slots}
@@ -92,7 +92,7 @@ API 与 Antdv Next 的 `Form` 对齐：`model` + `rules` 驱动校验，`FormIte
 | focusField | 聚焦对应字段的控件 | `(name: NamePath) => void` |
 | getFieldValue | 获取字段值 | `(name: NamePath) => any` |
 | getFieldsValue | 获取一组字段值，见 [getFieldsValue](#get-fields-value) | `(nameList?: NamePath[] \| true, filterFunc?: FilterFunc) => Values`<br>`(config: { filter?: FilterFunc }) => Values` |
-| setFieldValue | 设置字段值 | `(name: NamePath, value: any) => void` |
+| setFieldValue | 设置字段值。路径中含 `__proto__` / `constructor` / `prototype` 时忽略 | `(name: NamePath, value: any) => void` |
 | setFieldsValue | 设置一组字段值。普通对象会深度合并进 `model`（未传的同级字段保留），其余值会被克隆 | `(values: Record<string, any>) => void` |
 | setFields | 设置一组字段的值与校验状态 | `(fields: { name, value?, errors?, warnings?, touched?, validating? }[]) => void` |
 | getFieldError / getFieldWarning | 获取字段的错误 / 警告信息 | `(name: NamePath) => string[]` |
@@ -244,5 +244,5 @@ formItem.id.value // 控件 id
 - `tooltip` 基于 `Popover`，点按问号图标打开（PC 为悬停的 `Tooltip`），对象形式接收 `PopoverProps`；`tooltip` 插槽只提供气泡内容。
 - `scrollToFirstError` / `scrollToField` 使用原生 `scrollIntoView`，只支持 `behavior` / `block` / `focus`，默认滚动到屏幕中间且不自动聚焦（避免弹出键盘），可通过 `{ focus: true }` 开启。
 - `validateTrigger` 只支持 `change` / `blur`（没有 `focus`）；`FormItem` 通过 `useFormItemInputContext` 与控件通信，而不是克隆子节点，因此没有 `getFieldInstance`，原生控件需自行处理 `id` 与 `blur`。
-- 通过 `setFieldValue` 修改字段时 `valuesChange` 只同步触发一次（PC 会触发两次）；`isFieldsTouched(true)` 表示「全部字段都变化过」。
+- 通过 `setFieldValue` / `setFieldsValue` / `setFields` 写入时 `valuesChange` 每次调用只同步触发一次（即使写入的是父路径或子路径，涉及多个已注册字段）；`isFieldsTouched(true)` 表示「全部字段都变化过」。
 - `classes` / `styles` 只支持对象形式；不支持 `prefixCls`、`htmlFor`、`FormItem` 的 `trigger`，也没有 `ConfigProvider` 的 `form` 全局配置（校验模板可通过语言包全局设置）。

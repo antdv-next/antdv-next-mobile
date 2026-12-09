@@ -130,7 +130,7 @@ function onFormatChange(value: SegmentedValue) {
           :value="hexValue"
           :disabled="ctx.disabled.value"
           aria-label="hex"
-          @update:value="onHexChange"
+          @update:value="onHexChange(String($event))"
         />
       </div>
       <InputNumber

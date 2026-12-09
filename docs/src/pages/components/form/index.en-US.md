@@ -69,7 +69,7 @@ The API is aligned with `Form` of Antdv Next: validation is driven by `model` + 
 | submit | Triggered when the form is submitted (before validation) | `(event: Event) => void` |
 | reset | Triggered when the form is reset natively (`htmlType="reset"`), `resetFields` runs afterwards | `(event: Event) => void` |
 | validate | Triggered after any field has been validated | `(name: (string \| number)[], status: boolean, errors: string[] \| null) => void` |
-| valuesChange | Triggered when a field value changes: user input, `setFieldValue` / `setFieldsValue` and direct changes of `model` all count, `resetFields` does not | `(changedValues, values) => void` |
+| valuesChange | Triggered when a field value changes: user input, `setFieldValue` / `setFieldsValue` / `setFields` (with a `value`) and direct changes of `model` all count, `resetFields` does not. An instance method fires it once per call, synchronously, with what was written as `changedValues` | `(changedValues, values) => void` |
 | fieldsChange | Triggered when the value or the validation state of a field changes | `(changedFields: FormFieldData[], allFields: FormFieldData[]) => void` |
 
 ### Form Slots {#slots}
@@ -91,7 +91,7 @@ The API is aligned with `Form` of Antdv Next: validation is driven by `model` + 
 | focusField | Focus the control of the field | `(name: NamePath) => void` |
 | getFieldValue | Get the value of a field | `(name: NamePath) => any` |
 | getFieldsValue | Get the values of a set of fields, see [getFieldsValue](#get-fields-value) | `(nameList?: NamePath[] \| true, filterFunc?: FilterFunc) => Values`<br>`(config: { filter?: FilterFunc }) => Values` |
-| setFieldValue | Set the value of a field | `(name: NamePath, value: any) => void` |
+| setFieldValue | Set the value of a field. A path containing `__proto__` / `constructor` / `prototype` is ignored | `(name: NamePath, value: any) => void` |
 | setFieldsValue | Set the values of a set of fields. Plain objects are deep merged into `model` (siblings that are not given are kept), other values are cloned | `(values: Record<string, any>) => void` |
 | setFields | Set the values and validation status of a set of fields | `(fields: { name, value?, errors?, warnings?, touched?, validating? }[]) => void` |
 | getFieldError / getFieldWarning | Get the error / warning messages of a field | `(name: NamePath) => string[]` |
@@ -243,5 +243,5 @@ Customize through `theme.components.Form` of `ConfigProvider`, or override the C
 - `tooltip` is built on `Popover` and opens when the question mark is tapped (a hover `Tooltip` on PC), the object form takes `PopoverProps`; the `tooltip` slot only provides the bubble content.
 - `scrollToFirstError` / `scrollToField` use the native `scrollIntoView` and only support `behavior` / `block` / `focus`; they scroll to the middle of the screen and do not focus by default (to avoid opening the keyboard), enable focusing with `{ focus: true }`.
 - `validateTrigger` only supports `change` / `blur` (no `focus`); `FormItem` talks to the control through `useFormItemInputContext` instead of cloning its child, so there is no `getFieldInstance` and native controls handle `id` and `blur` themselves.
-- `valuesChange` fires once, synchronously, when a field is changed through `setFieldValue` (twice on PC); `isFieldsTouched(true)` means "every field has changed".
+- `valuesChange` fires once per call, synchronously, for a write through `setFieldValue` / `setFieldsValue` / `setFields` (even when a parent or a child path is written and several registered fields are affected); `isFieldsTouched(true)` means "every field has changed".
 - `classes` / `styles` only take the object form; `prefixCls`, `htmlFor`, the `trigger` of `FormItem` and the `form` global config of `ConfigProvider` are not supported (validation templates can be set globally through the locale).

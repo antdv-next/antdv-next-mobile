@@ -536,6 +536,22 @@ describe('Select PC parity', () => {
     expect(optionTexts()).toEqual(['葡萄'])
   })
 
+  it('optionFilterProp: an empty string / array falls back to the default match, like PC', async () => {
+    const wrapper = mount(Select, { props: { options, showSearch: true, defaultOpen: true, optionFilterProp: [] } })
+    await nextTick()
+    await search('蕉')
+    expect(optionTexts()).toEqual(['香蕉'])
+    await wrapper.setProps({ optionFilterProp: '' })
+    expect(optionTexts()).toEqual(['香蕉'])
+    // an empty `showSearch.optionFilterProp` still wins over the top-level prop
+    await wrapper.setProps({ optionFilterProp: 'value', showSearch: { optionFilterProp: [] } })
+    expect(optionTexts()).toEqual(['香蕉'])
+    await wrapper.setProps({ showSearch: { optionFilterProp: '' } })
+    expect(optionTexts()).toEqual(['香蕉'])
+    await wrapper.setProps({ showSearch: true })
+    expect(optionTexts()).toEqual([])
+  })
+
   it('filterSort sorts the top level and the options inside their group, like PC', async () => {
     const grouped = [
       { label: 'B', options: [{ label: 'ad', value: 4 }, { label: 'ac', value: 5 }] },

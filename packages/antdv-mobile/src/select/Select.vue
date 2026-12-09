@@ -210,13 +210,15 @@ const filteredItems = computed(() => {
   if (!props.showSearch || !input || filter === false)
     return flatItems.value
   const keyword = input.toLowerCase()
+  // like PC (`@v-c/select`): an empty `optionFilterProp` (`''` / `[]`) means "not set", the default match applies
   const filterProp = searchConfig.value.optionFilterProp ?? props.optionFilterProp
+  const filterKeys = filterProp ? toArray(filterProp) : []
   const includes = (text: unknown) => String(text ?? '').toLowerCase().includes(keyword)
   const match = (item: FlatItem) => {
     if (typeof filter === 'function')
       return filter(input, item.option)
-    if (filterProp !== undefined)
-      return toArray(filterProp).some(key => includes(item.option[key]))
+    if (filterKeys.length)
+      return filterKeys.some(key => includes(item.option[key]))
     return includes(item.label) || includes(item.option.description)
   }
   const matched = flatItems.value.filter(item => item.group || match(item))

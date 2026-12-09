@@ -51,7 +51,7 @@ const focused = ref(false)
 
 const [rawValue, setRawValue] = useControlled<InputSearchProps, 'value', string | number | null>(props, 'value', {
   defaultValue: () => props.defaultValue ?? '',
-  onChange: value => emit('update:value', (value ?? '') as string),
+  onChange: value => emit('update:value', value ?? ''),
 })
 const value = computed(() => String(rawValue.value ?? ''))
 

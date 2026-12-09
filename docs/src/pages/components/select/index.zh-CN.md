@@ -40,7 +40,7 @@ API 与 Antdv Next 的 `Select` 对齐：`options`、`fieldNames`、`value`、`m
 | showSearch | 在弹层顶部显示搜索框，对象形式见 [showSearch](#showsearch) | `boolean \| SelectSearchConfig` | `false` |
 | filterOption | 是否根据输入项筛选。`false` 关闭本地筛选（用于远程搜索）；函数自定义筛选逻辑 | `boolean \| ((input: string, option: SelectOption) => boolean)` | `true`（匹配 label 与 description） |
 | filterSort | 选项的排序函数，对顶层选项 / 分组以及每个分组内的选项排序，`info.searchValue` 为搜索框的文本 | `(optionA: SelectOption, optionB: SelectOption, info: { searchValue: string }) => number` | - |
-| optionFilterProp | 内置筛选匹配的选项字段，数组时匹配任意一个字段 | `string \| string[]` | `label` 与 `description` |
+| optionFilterProp | 内置筛选匹配的选项字段，数组时匹配任意一个字段；空字符串或空数组等同于未设置 | `string \| string[]` | `label` 与 `description` |
 | searchValue (v-model) | 搜索框的文本，变化时同步到搜索框；输入时触发 `update:searchValue` 与 `search` | `string` | - |
 | optionRender | 自定义选项内容，同名插槽优先 | `(info: { option: SelectOption, info: { index: number }, index: number, selected: boolean }) => VueNode` | - |
 | labelRender | 自定义触发器中已选项的显示内容，同名插槽优先 | `(item: { label, value }) => VueNode` | - |

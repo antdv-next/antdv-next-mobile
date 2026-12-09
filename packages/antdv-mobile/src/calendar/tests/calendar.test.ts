@@ -177,7 +177,7 @@ describe('Calendar', () => {
     expect(first.querySelector('.am-calendar-day-top')!.textContent).toBe('假')
     expect(first.querySelector('.am-calendar-day-bottom')!.textContent).toBe('¥99')
 
-    const cellRender = ({ date }: any) => h('i', { class: 'by-prop' }, date.date())
+    const cellRender = (date: dayjs.Dayjs) => h('i', { class: 'by-prop' }, date.date())
     const byProp = mount(Calendar, { props: { ...base, cellRender } })
     expect(byProp.find('.by-prop').exists()).toBe(true)
     const bySlot = mount(Calendar, { props: { ...base, cellRender }, slots: { cellRender: ({ day }: any) => h('b', { class: 'by-slot' }, day.text) } })
@@ -208,10 +208,6 @@ describe('Calendar', () => {
     expect(calls.find(([item]) => item.format('YYYY-MM-DD') === '2024-01-05')[1].range).toBe('end')
     expect(calls.find(([item]) => item.format('YYYY-MM-DD') === '2024-01-04')[1].range).toBeUndefined()
 
-    // one-parameter functions keep the former object, now with `info`
-    const legacy = mount(Calendar, { props: { ...base, cellRender: (ctx: any) => h('i', { class: 'legacy' }, `${ctx.day.text}-${ctx.info.type}`) } })
-    expect(legacy.find('.legacy').text()).toBe('1-date')
-
     // the slot gets date / info / day
     const bySlot = mount(Calendar, {
       props: { ...base },
@@ -226,19 +222,33 @@ describe('Calendar', () => {
     expect(fixed.find('.am-calendar-day-inner').text()).toBe('x')
   })
 
-  it('cellRender infers both call forms without annotations', () => {
-    // typechecked: neither arrow may fall back to implicit any
-    const pc: CalendarProps = { cellRender: (date, info) => h('i', { class: 'pc' }, `${date.date()}-${info.type}`) }
-    const legacy: CalendarProps = { cellRender: ({ date, day, info }) => h('i', { class: 'old' }, `${date.format('D')}-${day.text}-${info.type}`) }
-    expect(mount(Calendar, { props: { ...base, ...pc } }).find('.pc').text()).toBe('1-date')
-    expect(mount(Calendar, { props: { ...base, ...legacy } }).find('.old').text()).toBe('1-1-date')
+  it('cellRender is called with (date, info) whatever the arity of the function', () => {
+    // typechecked: `current` is a Dayjs, so the one-parameter PC form must get a real date
+    const one: CalendarProps = { cellRender: current => h('i', { class: 'one' }, current.format('D')) }
+    expect(mount(Calendar, { props: { ...base, ...one } }).find('.one').text()).toBe('1')
+    // default and rest parameters do not count in `Function.length` either
+    const byDefault: CalendarProps = { cellRender: (date, info = undefined as any) => h('i', { class: 'def' }, `${date.format('D')}-${info.day.text}`) }
+    expect(mount(Calendar, { props: { ...base, ...byDefault } }).find('.def').text()).toBe('1-1')
+    const rest = (...args: any[]) => h('i', { class: 'rest' }, `${args.length}-${dayjs.isDayjs(args[0])}-${args[1].type}`)
+    expect(mount(Calendar, { props: { ...base, cellRender: rest } }).find('.rest').text()).toBe('2-true-date')
+    // @ts-expect-error the 0.2.0 object form `({ date, day }) =>` is no longer part of the prop type
+    const legacy: CalendarProps = { cellRender: ({ day }) => h('i', day.text) }
+    expect(legacy.cellRender).toBeTypeOf('function')
   })
 
-  it('a 0.2.0 cellRender annotated with CalendarCellRenderInfo still compiles and gets { date, day }', () => {
-    // typechecked: in 0.2.0 `CalendarCellRenderInfo` was the `{ date, day }` object
-    const old: CalendarProps = { cellRender: (info: CalendarCellRenderInfo) => h('i', { class: 'v020' }, `${info.date.date()}-${info.day.text}`) }
-    expect(mount(Calendar, { props: { ...base, ...old } }).find('.v020').text()).toBe('1-1')
-    // the PC `info` carries the date too
+  it('cellRender infers the PC call without annotations', () => {
+    // typechecked: neither arrow may fall back to implicit any
+    const pc: CalendarProps = { cellRender: (date, info) => h('i', { class: 'pc' }, `${date.date()}-${info.type}`) }
+    expect(mount(Calendar, { props: { ...base, ...pc } }).find('.pc').text()).toBe('1-date')
+  })
+
+  it('info carries the date and the day of the cell', () => {
+    const info: CalendarCellRenderInfo[] = []
+    mount(Calendar, { props: { ...base, cellRender: (_date, cell) => {
+      info.push(cell)
+      return null
+    } } })
+    expect(info[0].date.isSame(info[0].day.date)).toBe(true)
     const pc: CalendarProps = { cellRender: (_date, info) => h('i', { class: 'pc-date' }, info.date.format('M/D')) }
     expect(mount(Calendar, { props: { ...base, ...pc } }).find('.pc-date').text()).toBe('1/1')
   })

@@ -71,7 +71,7 @@ The API is aligned with the `Input` of Antdv Next. On mobile the font size is ne
 
 | Event | Description | Type |
 | --- | --- | --- |
-| update:value | Triggered when the value changes; may be a `number` with the `.number` modifier | `(value: string) => void` |
+| update:value | Triggered when the value changes; a `number` with the `.number` modifier when the text parses as one, a `string` otherwise | `(value: string \| number) => void` |
 | change | Triggered when the input content changes (same as PC, fires on every input) | `(event: Event) => void` |
 | input | Same as `change`; still fires on every input with the `.lazy` modifier | `(event: Event) => void` |
 | pressEnter | Triggered when Enter is pressed | `(event: KeyboardEvent) => void` |
@@ -129,6 +129,8 @@ The tag is `<am-textarea>`. It supports all the props, events and methods of Inp
 | Event | Description | Type |
 | --- | --- | --- |
 | resize | Triggered when `autoSize` changes the height | `({ width: number, height: number }) => void` |
+
+Enter is a newline in a TextArea: `pressEnter` still fires, but with the `.lazy` modifier the value is only committed on blur (the native `change`), whereas Input also commits on Enter.
 
 ### InputSearch {#input-search}
 
@@ -244,7 +246,6 @@ Customize through `theme.components.Input` of `ConfigProvider` or by overriding 
 - The object form of `allowClear` only supports `clearIcon` (no `disabled` / `tabIndex`); there is no global `input` / `textArea` / `inputSearch` config on ConfigProvider.
 - `classes` / `styles` only support the object form, and have an extra `clear` key.
 - Adds `align`, `clearTrigger`, `enterkeyhint`, `name` and the `input` event; the clear button is only shown when focused and non-empty by default (`clearTrigger="always"` matches PC); characters are counted as user-perceived characters by default.
-- `update:value` is typed as `string`; with the `.number` modifier it is a `number` at runtime.
 - `TextArea` has no drag resizing and no `mousedown` event, `resize` only fires when `autoSize` changes the height; it additionally exposes `select()`, `setSelectionRange()` and `textArea`.
 - `InputSearch` is a mobile search bar: `filled` capsule shape by default, `allowClear` enabled, a search icon inside the field (`searchIcon` drives it too), and `enterButton` is a text-style button instead of a primary one; `type` is fixed to `search`; adds `showCancel`, `cancelText`, `round`, the `cancel` event and the `cancel` semantic key; it blurs automatically after searching with Enter to dismiss the keyboard.
 - `visibilityToggle` of `InputPassword` only supports `boolean` (use `v-model:icon-visible` for controlled visibility), `action="hover"` is not supported.

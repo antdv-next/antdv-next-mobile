@@ -365,5 +365,7 @@ describe('Tabs', () => {
     expect(wrapper.findAll('.am-tabs-tab')[1].classes()).toContain('am-tabs-tab-active')
     await wrapper.setProps({ items: items.filter(item => item.key !== '2') })
     expect(wrapper.emitted('update:activeKey')![0]).toEqual(['4'])
+    // the user did not switch tabs: `change` stays quiet, like PC
+    expect(wrapper.emitted('change')).toBeUndefined()
   })
 })

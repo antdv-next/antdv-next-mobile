@@ -87,8 +87,11 @@ watch(
     const start = Math.max(0, Math.min(lastActiveIndex, items.length - 1))
     const target = items.slice(start).find(item => !item.disabled)
       ?? items.slice(0, start).reverse().find(item => !item.disabled)
-    if (target)
-      setActiveKey(target.key)
+    // not a user switch: keep `v-model:activeKey` in sync without `change` (same as PC)
+    if (target) {
+      updateActiveKey(target.key)
+      emit('update:activeKey', target.key)
+    }
   },
 )
 

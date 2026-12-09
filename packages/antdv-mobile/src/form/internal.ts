@@ -22,8 +22,11 @@ export interface FormFieldEntity {
   setFieldState: (state: Partial<FormFieldState>) => void
   getElement: () => HTMLElement | undefined
   getId: () => string | undefined
-  /** The next change of the value was already reported through `valuesChange` (`setFieldValue`). */
-  muteValuesChange: () => void
+  /**
+   * The change of the value to `value` was already reported through `valuesChange` by the Form
+   * (`setFieldValue`, `setFieldsValue`, `setFields`): the field does not report it a second time.
+   */
+  muteValuesChange: (value: any) => void
   /** `preserve` of the item, `undefined` falls back to the Form. */
   isPreserve: () => boolean | undefined
 }

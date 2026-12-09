@@ -52,7 +52,7 @@ group:
 | okText | 确认按钮文字 | `string` | `'确定'` |
 | rowHeight | 日期行高（px） | `number` | `64` |
 | formatter | 渲染前加工每个日期：修改文字、上下方信息、类名或类型 | `(day: CalendarDay) => CalendarDay` | - |
-| cellRender | 自定义日期单元格内容，同名插槽优先。声明两个参数的函数与 PC 端一致，以 `(date, info)` 调用；只声明一个参数的函数收到 `{ date, info, day }` 对象（旧用法，已废弃） | `(date: Dayjs, info: CalendarCellRenderInfo) => VueNode` | - |
+| cellRender | 自定义日期单元格内容，同名插槽优先。函数与 PC 端一致，始终以 `(date, info)` 调用，日期对象在 `info.day` 中 | `(date: Dayjs, info: CalendarCellRenderInfo) => VueNode` | - |
 | locale | 当前日历的文案，与 ConfigProvider 的语言包合并 | [CalendarLocale](#calendarlocale) | - |
 | poppable | 是否以底部弹层展示，`false` 为内嵌视图 | `boolean` | `true` |
 | open (v-model) | 弹层是否展开 | `boolean` | - |
@@ -101,7 +101,7 @@ group:
 | type | 单元格类型，固定为 `'date'` | `'date'` |
 | range | 区间的两端 | `'start' \| 'end'` |
 | day | 经过 `formatter` 处理的日期对象 | [CalendarDay](#calendarday) |
-| date | 单元格的日期，与第一个参数相同（兼容 0.2.0 中该类型的 `{ date, day }`） | `Dayjs` |
+| date | 单元格的日期，与第一个参数相同 | `Dayjs` |
 
 ### CalendarLocale
 
@@ -183,7 +183,7 @@ PC 端的 `Calendar` 是一个**数据展示**组件（按月 / 年展示日程�
 - `validRange` 由 `minDate` / `maxDate` 代替（与 DatePicker 一致），它们同时决定可滚动的月份范围。
 - `value` 支持单个日期、区间与多个日期（`selectionMode`），并与 DatePicker 一样支持 `valueFormat` 和 `disabledDate`。
 - `change` 的参数为 `(value, dateString)`（与 DatePicker 一致），只在提交时触发；`select` 的第一个参数是待提交的选择而不是被点击的日期，被点击的日期在 `selectInfo.date` 中，`selectInfo.source` 固定为 `'date'`。
-- `cellRender` 与 PC 端一样以 `(date, info)` 调用（插槽为 `{ date, info }`），但它替换单元格的全部内容（相当于 PC 端的 `fullCellRender`），需要保留默认内容时返回 `info.originNode`；`info` 没有 `prefixCls` / `locale`，多了 `day`。只追加文字信息时更推荐 `formatter`。
+- `cellRender` 属性与 PC 端一样始终以 `(date, info)` 调用（插槽的参数是单个对象 `{ date, info, day }`），但它替换单元格的全部内容（相当于 PC 端的 `fullCellRender`），需要保留默认内容时返回 `info.originNode`；`info` 没有 `prefixCls` / `locale`，多了 `day`。只追加文字信息时更推荐 `formatter`。0.2.0 中 `cellRender` 属性的对象写法 `({ date, day }) =>` 已不再支持，请改为 `(date, info) =>` 并从 `info.day` 读取日期对象；同名插槽的用法不变。
 - `classes` / `styles` 只支持对象，不支持函数；除 PC 端的 `root`、`header`、`body`、`content`、`item`、`itemContent` 外，还有 `trigger`、`popup`、`month`、`footer`。
 - `locale` 是移动端 `Calendar` 语言包的一部分（见 [CalendarLocale](#calendarlocale)），而不是 PC 端的 DatePicker 语言包。
 - 新增弹层相关 API（`poppable`、`open`、`showConfirm`、`confirm` / `cancel` 事件）、触发器相关 API（`trigger`、`format`、`placeholder`、`disabled`、`status` 等，用法与其他选择类表单域一致）以及 `scrollToDate`、`reset`、`toggle` 方法；月份列表默认虚拟滚动（`virtual`）。

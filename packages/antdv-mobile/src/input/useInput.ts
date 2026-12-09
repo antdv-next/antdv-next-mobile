@@ -152,7 +152,7 @@ export function useInput(props: UseInputProps, emit: (event: any, ...args: any[]
       return
     if (justComposed && text === value.value)
       return
-    // `v-model:value.lazy`: the value is committed by the native `change` event (blur / enter).
+    // `v-model:value.lazy`: the value is committed by the native `change` event (blur; Input also on enter).
     if (props.valueModifiers?.lazy) {
       lazyDraft = true
       emit('input', event)

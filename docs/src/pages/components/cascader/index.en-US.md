@@ -79,7 +79,7 @@ Fields of `showSearch` when it is an object:
 | filter | Custom match: return `true` when `path` matches. By default the `label` of any option of the path is matched (case-insensitive) | `(inputValue: string, path: CascaderOption[], fieldNames) => boolean` | - |
 | render | Customize the content of a search result. By default the labels are joined with ` / ` and the keyword is highlighted. `prefixCls` is `'am-cascader-view'` | `(inputValue: string, path: CascaderOption[], prefixCls: string, fieldNames) => VNodeChild` | - |
 | sort | Sort the search results | `(a: CascaderOption[], b: CascaderOption[], inputValue: string, fieldNames) => number` | - |
-| limit | Max number of search results, `false` for no limit | `number \| false` | `50` |
+| limit | Max number of search results; `false`, `0` or a negative number for no limit | `number \| false` | `50` |
 | searchValue | The search text (controlled) | `string` | - |
 | onSearch | Called when the search text changes, same as the `search` event | `(value: string) => void` | - |
 

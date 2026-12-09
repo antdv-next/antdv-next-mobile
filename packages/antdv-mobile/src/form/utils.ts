@@ -26,7 +26,19 @@ export function matchNamePath(namePath: FormInternalNamePath, subNamePath: FormI
   return namePath.length >= subNamePath.length && subNamePath.every((seg, i) => String(seg) === String(namePath[i]))
 }
 
+/** Keys that reach a prototype through plain assignment (a `JSON.parse` payload can own `__proto__`). */
+function isUnsafeKey(key: string | number) {
+  return key === '__proto__' || key === 'constructor' || key === 'prototype'
+}
+
+/** A path with such a segment is never read, written or deleted: it would leave the model for a prototype. */
+export function isUnsafeNamePath(namePath: FormInternalNamePath) {
+  return namePath.some(isUnsafeKey)
+}
+
 export function getValue(store: any, namePath: FormInternalNamePath): any {
+  if (isUnsafeNamePath(namePath))
+    return undefined
   let current = store
   for (let i = 0; i < namePath.length; i += 1) {
     if (current === null || current === undefined)
@@ -38,7 +50,7 @@ export function getValue(store: any, namePath: FormInternalNamePath): any {
 
 /** Sets a value in place (the model is a reactive object owned by the user). */
 export function setValue(store: any, namePath: FormInternalNamePath, value: any) {
-  if (!store || !namePath.length)
+  if (!store || !namePath.length || isUnsafeNamePath(namePath))
     return
   let current = store
   for (let i = 0; i < namePath.length - 1; i += 1) {
@@ -73,12 +85,8 @@ export function cloneValue<T>(value: T): T {
   return value
 }
 
-/** Keys that reach a prototype through plain assignment (a `JSON.parse` payload can own `__proto__`). */
-function isUnsafeKey(key: string) {
-  return key === '__proto__' || key === 'constructor' || key === 'prototype'
-}
-
-function clonePayloadValue(value: any, seen = new Map<object, any>()): any {
+/** Clones a payload without its prototype keys; opaque values are kept by reference. */
+export function clonePayloadValue(value: any, seen = new Map<object, any>()): any {
   const isArray = Array.isArray(value)
   if (!isArray && !isPlainObject(value))
     return value
@@ -120,7 +128,7 @@ export function mergeModelValue(target: Record<string, any>, source: Record<stri
 
 /** Removes a path from the model in place. */
 export function deleteValue(store: any, namePath: FormInternalNamePath) {
-  if (!store || !namePath.length)
+  if (!store || !namePath.length || isUnsafeNamePath(namePath))
     return
   const parent = namePath.length > 1 ? getValue(store, namePath.slice(0, -1)) : store
   if (parent && typeof parent === 'object')

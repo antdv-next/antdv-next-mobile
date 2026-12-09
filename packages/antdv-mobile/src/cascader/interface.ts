@@ -42,7 +42,7 @@ export interface CascaderSearchConfig {
   render?: (inputValue: string, path: CascaderOption[], prefixCls: string, fieldNames: Required<CascaderFieldNames>) => VNodeChild
   /** Order of the search results */
   sort?: (a: CascaderOption[], b: CascaderOption[], inputValue: string, fieldNames: Required<CascaderFieldNames>) => number
-  /** Max number of search results, `false` for no limit. Default `50`. */
+  /** Max number of search results; `false`, `0` or a negative number for no limit. Default `50`. */
   limit?: number | false
   /** Controlled search text */
   searchValue?: string

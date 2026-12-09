@@ -234,12 +234,24 @@ function onFieldBlur() {
 
 // Every change of the value (library controls, native inputs, custom components, programmatic assignment)
 // touches the field and is reported through `valuesChange`, as on PC; only a reset is silent.
-// `setFieldValue` reports its change synchronously, so the watcher must not report it again.
-let valuesChangeReported = false
+// A write through the Form instance is reported by the Form itself (once, synchronously): it hands the
+// written value over, and the watcher stays silent as long as that is still the value it sees.
+let reportedValue: { value: any } | undefined
 
-watch(fieldValue, () => {
-  const reported = valuesChangeReported
-  valuesChangeReported = false
+function muteValuesChange(value: any) {
+  const reported = { value: cloneValue(value) }
+  reportedValue = reported
+  // The watcher runs before this; a write it did not see (changed and restored within a tick) must
+  // not swallow a later change.
+  nextTick(() => {
+    if (reportedValue === reported)
+      reportedValue = undefined
+  })
+}
+
+watch(fieldValue, (value) => {
+  const reported = !!reportedValue && isEqualValue(reportedValue.value, value)
+  reportedValue = undefined
   if (!hasName.value)
     return
   if (!skipNextChange)
@@ -328,9 +340,7 @@ const entity: FormFieldEntity = {
   },
   getElement: () => rootRef.value ?? (fieldId.value && typeof document !== 'undefined' ? document.getElementById(fieldId.value) ?? undefined : undefined),
   getId: () => fieldId.value,
-  muteValuesChange: () => {
-    valuesChangeReported = true
-  },
+  muteValuesChange,
   isPreserve: () => props.preserve,
 }
 form?.addField(entity)

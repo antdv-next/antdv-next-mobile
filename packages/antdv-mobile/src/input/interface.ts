@@ -119,8 +119,8 @@ export interface InputProps {
 }
 
 export interface InputEmits {
-  /** A `number` at runtime with `v-model:value.number` */
-  'update:value': [value: string]
+  /** A `string`; a `number` with `v-model:value.number` when the text parses as one (same type as PC) */
+  'update:value': [value: string | number]
   /** Fired on every value change (same as PC) */
   'change': [event: Event]
   'input': [event: Event]
@@ -218,7 +218,8 @@ export interface TextAreaProps {
 }
 
 export interface TextAreaEmits {
-  'update:value': [value: string]
+  /** A `string`; a `number` with `v-model:value.number` when the text parses as one (same type as PC) */
+  'update:value': [value: string | number]
   'change': [event: Event]
   'input': [event: Event]
   'pressEnter': [event: KeyboardEvent]
@@ -343,7 +344,8 @@ export interface InputSearchProps {
 }
 
 export interface InputSearchEmits {
-  'update:value': [value: string]
+  /** A `string`; a `number` with `v-model:value.number` when the text parses as one (same type as PC) */
+  'update:value': [value: string | number]
   'change': [event: Event]
   'input': [event: Event]
   'pressEnter': [event: KeyboardEvent]
@@ -430,7 +432,8 @@ export interface InputPasswordProps {
 }
 
 export interface InputPasswordEmits {
-  'update:value': [value: string]
+  /** A `string`; a `number` with `v-model:value.number` when the text parses as one (same type as PC) */
+  'update:value': [value: string | number]
   'update:iconVisible': [visible: boolean]
   'change': [event: Event]
   'input': [event: Event]

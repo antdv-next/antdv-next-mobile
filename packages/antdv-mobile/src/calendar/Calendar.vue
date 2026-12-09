@@ -2,7 +2,6 @@
 import type { Dayjs } from 'dayjs'
 import type { VNodeChild } from 'vue'
 import type {
-  CalendarCellRenderContext,
   CalendarCellRenderInfo,
   CalendarDate,
   CalendarDay,
@@ -62,8 +61,6 @@ const slots = defineSlots<CalendarSlots>()
 const MONTH_TITLE_HEIGHT = 44
 /** used until the body is measured (and in non-browser environments) */
 const FALLBACK_VIEW_HEIGHT = 480
-
-type CalendarLegacyCellRenderContext = CalendarCellRenderContext & CalendarCellRenderInfo
 
 const attrs = useAttrs()
 const contextLocale = useLocale('Calendar')
@@ -237,30 +234,12 @@ function cellInfo(day: CalendarDay): CalendarCellRenderInfo {
   }
 }
 
-/** Only argument of a one-parameter `cellRender`: the 0.2.0 `{ date, day }` object, plus `info` and its fields */
-function legacyCellContext(day: CalendarDay): CalendarLegacyCellRenderContext {
-  const info = cellInfo(day)
-  return {
-    get originNode() {
-      return info.originNode
-    },
-    today: info.today,
-    type: info.type,
-    range: info.range,
-    day,
-    date: day.date,
-    info,
-  }
-}
-
 function renderCell(day: CalendarDay): VNodeChild {
   const render = props.cellRender
   if (typeof render !== 'function')
     return render
-  // PC signature `(date, info)`; a one-parameter function keeps the former `{ date, day }` object
-  return render.length >= 2
-    ? (render as (date: Dayjs, info: CalendarCellRenderInfo) => VNodeChild)(day.date, cellInfo(day))
-    : (render as (ctx: CalendarLegacyCellRenderContext) => VNodeChild)(legacyCellContext(day))
+  // always the PC call `(date, info)`: the arity of the function says nothing about the form it expects
+  return render(day.date, cellInfo(day))
 }
 
 const weekdays = computed(() => {

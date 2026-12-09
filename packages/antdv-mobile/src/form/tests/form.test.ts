@@ -25,7 +25,7 @@ function setup(options: SetupOptions = {}) {
         default: () => [
           h(FormItem, { name: 'name', label: 'Name', rules: [{ required: true }], ...options.nameProps }, () => h(Input, {
             'value': model.name,
-            'onUpdate:value': (v: string) => {
+            'onUpdate:value': (v: string | number) => {
               model.name = v
             },
           })),
@@ -311,8 +311,8 @@ describe('Form', () => {
       setup: () => () => h(Form, { ref: formRef, model }, () =>
         h(FormItem, { name: ['user', 'email'], label: 'Email', rules: [{ type: 'email' }] }, () => h(Input, {
           'value': model.user.email,
-          'onUpdate:value': (v: string) => {
-            model.user.email = v
+          'onUpdate:value': (v: string | number) => {
+            model.user.email = String(v)
           },
         }))),
     }))
@@ -595,6 +595,88 @@ describe('Form PC parity', () => {
     expect(formRef.value!.isFieldTouched('nick')).toBe(false)
   })
 
+  it('a programmatic write reports valuesChange once, whatever fields it reaches', async () => {
+    const onValuesChange = vi.fn()
+    const model = reactive<Record<string, any>>({ address: { city: '', street: '' }, user: { name: '' }, nick: '' })
+    const formRef = ref<FormInstance>()
+    mount(defineComponent({
+      setup: () => () => h(Form, { ref: formRef, model, onValuesChange }, () => [
+        h(FormItem, { name: ['address', 'city'] }, () => h('input')),
+        h(FormItem, { name: ['address', 'street'] }, () => h('input')),
+        h(FormItem, { name: 'user' }, () => h('input')),
+        h(FormItem, { name: 'nick' }, () => h('input')),
+      ]),
+    }))
+    const form = formRef.value!
+
+    // a parent path: the fields below it do not report again
+    form.setFieldValue('address', { city: 'a', street: 'b' })
+    expect(onValuesChange).toHaveBeenCalledTimes(1)
+    expect(onValuesChange).toHaveBeenLastCalledWith({ address: { city: 'a', street: 'b' } }, model)
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(1)
+    expect(form.isFieldTouched(['address', 'city'])).toBe(true)
+
+    // a child path: the field above it does not report again
+    form.setFieldValue(['user', 'name'], 'x')
+    expect(onValuesChange).toHaveBeenCalledTimes(2)
+    expect(onValuesChange).toHaveBeenLastCalledWith({ user: { name: 'x' } }, model)
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(2)
+
+    // a sibling that kept its value is not muted: its next change is reported
+    form.setFieldValue('address', { city: 'a', street: 'c' })
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(3)
+    model.address.city = 'z'
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(4)
+    expect(onValuesChange).toHaveBeenLastCalledWith({ address: { city: 'z' } }, model)
+
+    // setFieldsValue: once, with the payload
+    form.setFieldsValue({ address: { city: 'q' }, nick: 'n', other: 1 })
+    expect(onValuesChange).toHaveBeenCalledTimes(5)
+    expect(onValuesChange).toHaveBeenLastCalledWith({ address: { city: 'q' }, nick: 'n', other: 1 }, model)
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(5)
+    expect(model.address).toEqual({ city: 'q', street: 'c' })
+
+    // setFields: once for all the values, nothing when only the state is set
+    form.setFields([{ name: ['address', 'street'], value: 's' }, { name: 'nick', value: 'm', errors: ['e'] }])
+    expect(onValuesChange).toHaveBeenCalledTimes(6)
+    expect(onValuesChange).toHaveBeenLastCalledWith({ address: { street: 's' }, nick: 'm' }, model)
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(6)
+    form.setFields([{ name: 'nick', errors: ['e'] }])
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(6)
+
+    // a write that is restored within the tick leaves no mute behind
+    form.setFieldValue('nick', 'tmp')
+    form.setFieldValue('nick', 'm')
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(8)
+    model.nick = 'tmp'
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(9)
+    // a direct change after a write in the same tick is still reported
+    form.setFieldValue('nick', 'p')
+    model.nick = 'q'
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(11)
+    expect(onValuesChange).toHaveBeenLastCalledWith({ nick: 'q' }, model)
+  })
+
+  it('instance writes never reach a prototype', () => {
+    const onValuesChange = vi.fn()
+    const { form, model } = setup({ formProps: { onValuesChange } })
+    form().setFieldValue(['__proto__', 'polluted'], true)
+    form().setFields([{ name: ['constructor', 'prototype', 'polluted'], value: true }])
+    expect(({} as any).polluted).toBeUndefined()
+    expect(Object.keys(model)).toEqual(['name', 'agree'])
+    expect(onValuesChange).not.toHaveBeenCalled()
+  })
+
   it('a change that is reset within the same tick does not swallow the next change', async () => {
     const onValuesChange = vi.fn()
     const { form, model } = setup({ formProps: { onValuesChange } })
@@ -734,7 +816,7 @@ describe('Form PC parity', () => {
       setup: () => () => h(Form, { ref: formRef, model }, () => [
         h(FormItem, { name: ['user', 'name'] }, () => h(Input, {
           'value': model.user.name,
-          'onUpdate:value': (v: string) => {
+          'onUpdate:value': (v: string | number) => {
             model.user.name = v
           },
         })),

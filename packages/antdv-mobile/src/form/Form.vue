@@ -24,7 +24,7 @@ import { useLocale } from '../locale'
 import { variantContextKey } from './context'
 import { defaultScrollOptions, formInternalContextKey } from './internal'
 import { formHookRegistryKey, formInstanceContextKey } from './useForm'
-import { allPromiseFinish, cloneValue, deleteValue, getNamePath, getValue, isEqualValue, matchNamePath, mergeMessages, mergeModelValue, setValue } from './utils'
+import { allPromiseFinish, clonePayloadValue, cloneValue, deleteValue, getNamePath, getValue, isEqualValue, isUnsafeNamePath, matchNamePath, mergeMessages, mergeModelValue, setValue } from './utils'
 import '../style'
 import './style/index.css'
 
@@ -181,23 +181,43 @@ function triggerValuesChange(namePath: FormInternalNamePath, value: any) {
   triggerFieldsChange([namePath])
 }
 
+/**
+ * A write through the instance is reported once, synchronously. Every field whose value it really
+ * changed (the written path, the fields below it and the ones above it) also watches its value, so it
+ * is told not to report the change again. Returns the paths of those fields.
+ */
+function writeModel(write: () => void, changedValues: Record<string, any>) {
+  const model = props.model!
+  const snapshots = getFieldEntities().map(field => [field, cloneValue(getValue(model, field.namePath()))] as const)
+  write()
+  const changed: FormInternalNamePath[] = []
+  snapshots.forEach(([field, prev]) => {
+    const next = getValue(model, field.namePath())
+    if (isEqualValue(prev, next))
+      return
+    field.muteValuesChange(next)
+    changed.push(field.namePath())
+  })
+  emit('valuesChange', changedValues, model)
+  return changed
+}
+
 function setFieldValue(name: FormNamePath, value: any) {
-  if (!props.model)
-    return
   const namePath = getNamePath(name)
-  const changed = !Object.is(toRaw(getValue(props.model, namePath)), toRaw(value))
-  setValue(props.model, namePath, value)
-  // Reported synchronously (as before 0.3); a registered field also watches its value, so it is
-  // told not to report this change a second time.
-  if (changed)
-    getFieldEntities([namePath]).forEach(field => field.muteValuesChange())
-  triggerValuesChange(namePath, value)
+  if (!props.model || !namePath.length || isUnsafeNamePath(namePath))
+    return
+  const changedValues: Record<string, any> = {}
+  setValue(changedValues, namePath, value)
+  const changed = writeModel(() => setValue(props.model, namePath, value), changedValues)
+  triggerFieldsChange([namePath, ...changed])
 }
 
 function setFieldsValue(values: Record<string, any>) {
   if (!props.model)
     return
-  mergeModelValue(props.model, values)
+  const changed = writeModel(() => mergeModelValue(props.model!, values), clonePayloadValue(values ?? {}))
+  if (changed.length)
+    triggerFieldsChange(changed)
 }
 
 /** Drops the value of an unmounted field once no other field owns the same path. */
@@ -211,6 +231,8 @@ function removeFieldValue(field: FormFieldEntity) {
 }
 
 function setFields(data: FormFieldData[]) {
+  const changedValues: Record<string, any> = {}
+  const writes: (() => void)[] = []
   data.forEach((item) => {
     const namePath = getNamePath(item.name)
     const target = getFieldEntities([namePath])[0]
@@ -223,9 +245,13 @@ function setFields(data: FormFieldData[]) {
         validating: item.validating ?? meta.validating,
       })
     }
-    if (Object.prototype.hasOwnProperty.call(item, 'value') && props.model)
-      setValue(props.model, namePath, item.value)
+    if (Object.prototype.hasOwnProperty.call(item, 'value') && props.model && namePath.length && !isUnsafeNamePath(namePath)) {
+      setValue(changedValues, namePath, item.value)
+      writes.push(() => setValue(props.model, namePath, item.value))
+    }
   })
+  if (writes.length)
+    writeModel(() => writes.forEach(write => write()), changedValues)
   triggerFieldsChange()
 }
 

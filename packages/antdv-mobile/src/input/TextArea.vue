@@ -143,11 +143,9 @@ const classNames = computed(() => [
 
 function handleKeydown(event: KeyboardEvent) {
   emit('keydown', event)
-  if (event.key === 'Enter' && !event.isComposing) {
-    // a `lazy` field commits its draft before the enter key is reported
-    handleNativeChange(event)
+  // Enter is a newline here: a `lazy` draft is only committed by the native `change` (blur), unlike Input
+  if (event.key === 'Enter' && !event.isComposing)
     emit('pressEnter', event)
-  }
 }
 
 const instance: TextAreaInstance = {

@@ -37,7 +37,7 @@ export interface CalendarCellRenderInfo {
   range?: 'start' | 'end'
   /** The day after `formatter` */
   day: CalendarDay
-  /** The date of the cell, same as the first argument (kept from 0.2.0, where this type was `{ date, day }`) */
+  /** The date of the cell, same as the first argument */
   date: Dayjs
 }
 
@@ -49,20 +49,10 @@ export interface CalendarCellRenderContext {
 }
 
 /**
- * First argument of the `cellRender` prop: the date for a `(date, info)` function, the
- * `{ date, info, day, ...info }` object for a one-parameter function. Typed as both so that either
- * form is inferred without annotations, and a 0.2.0 render annotated with `CalendarCellRenderInfo` still compiles.
+ * The `cellRender` prop as a function: always called like PC, with `(date, info)`, whatever the
+ * number of parameters it declares. The 0.2.0 object form `({ date, day }) =>` is gone: read `info.day`.
  */
-export type CalendarCellRenderDate = Dayjs & CalendarCellRenderContext & CalendarCellRenderInfo
-
-/**
- * PC signature `(date, info)`, used when the function declares two parameters.
- * A function that declares fewer is called with the single `{ date, info, day }` object (deprecated form).
- */
-export type CalendarCellRender = (date: CalendarCellRenderDate, info: CalendarCellRenderInfo) => VNodeChild
-
-/** @deprecated Declare `(date, info)` instead. Used when the function declares fewer than two parameters. */
-export type CalendarLegacyCellRender = (ctx: CalendarCellRenderContext & CalendarCellRenderInfo) => VNodeChild
+export type CalendarCellRender = (date: Dayjs, info: CalendarCellRenderInfo) => VNodeChild
 
 export interface CalendarSelectInfo {
   source: 'date'
@@ -158,8 +148,7 @@ export interface CalendarProps {
   formatter?: (day: CalendarDay) => CalendarDay
   /**
    * Custom content of a day cell, the `cellRender` slot wins.
-   * A function that declares two parameters is called like PC: `(date, info)`;
-   * one that declares fewer gets the single object `{ date, info, day }` (deprecated form).
+   * A function is always called like PC, with `(date, info)`; the slot gets the single object `{ date, info, day }`.
    */
   cellRender?: CalendarCellRender | VNodeChild
   /** Texts of this calendar, merged over the ConfigProvider locale */

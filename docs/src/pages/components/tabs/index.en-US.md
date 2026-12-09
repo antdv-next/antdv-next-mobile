@@ -72,7 +72,7 @@ Tab content is lazily rendered by default: it is rendered when first activated a
 
 `class` / `style` target the tab content, the same as Antdv Next (up to `0.2.0` they were applied to the tab); use the `labelRender` slot to customize a single tab.
 
-When the active tab is removed from `items`: uncontrolled tabs silently activate the first tab that is not disabled (no events, same as PC); with `v-model:activeKey` the nearest tab at the same position that is not disabled is requested through `update:activeKey` and `change`.
+When the active tab is removed from `items`: uncontrolled tabs silently activate the first tab that is not disabled (no events, same as PC); with `v-model:activeKey` the nearest tab at the same position that is not disabled is requested through `update:activeKey` only (`change` is not triggered, it is reserved for switches made by the user).
 
 ### Events {#events}
 
@@ -130,7 +130,7 @@ Customize through `theme.components.Tabs` of `ConfigProvider` or by overriding t
 - `renderTabBar`, `tabBarGutter` (use `--am-tabs-tab-padding-inline`), `tabBarStyle` (use `styles.header`) and the deprecated `indicatorSize` and `destroyInactiveTabPane` are not supported.
 - Extra content follows the "slot wins" rule of this library: the `leftExtra` / `rightExtra` slots take precedence over `tabBarExtraContent` (the prop wins on PC).
 - The declarative `TabPane` child component is not supported, use `items` instead; the `default` slot becomes the fallback content for tabs without `content`.
-- Without `defaultActiveKey` the first tab that is not disabled is active (the first tab on PC); re-selecting after the active tab was removed skips disabled tabs, and triggers `change` only in controlled mode.
+- Without `defaultActiveKey` the first tab that is not disabled is active (the first tab on PC); re-selecting after the active tab was removed skips disabled tabs and never triggers `change` (controlled tabs only emit `update:activeKey`).
 - `key` supports `number` and `label` is optional (the `labelRender` slot can provide it); the type of `TabsItem` does not accept arbitrary extra fields.
 - When `animated` is `true` the content area slides when switching (it fades on PC).
 - `classes` / `styles` only support the object form; `size` is `'small' \| 'middle' \| 'large'`; the direction comes from `direction` of `ConfigProvider`, there are no `direction`, `prefixCls` and `locale` props.
