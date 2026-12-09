@@ -74,7 +74,7 @@ API 与 Antdv Next 的 `Affix` 一致：`offsetTop`、`offsetBottom`、`target`�
 - `offsetTop` / `offsetBottom` 是设计稿上的长度，随 `--am-unit` / `theme.token.designWidth` 缩放，而不是固定的 css 像素（默认 375 设计稿下两者相同）。
 - `rootClass` 始终加在最外层节点上；PC 只在固定时把它加到被固定的节点上。需要给固定状态加样式请用 `classes.affix` 或 `.am-affix`。
 - 不支持 `prefixCls`：类名固定为 `am-affix-*`。
-- `target` 未设置时为 `window`，没有 ConfigProvider `getTargetContainer` 兜底。
+- `target` 未设置时依次取 ConfigProvider 的 `getTargetContainer`、`window`，与 PC 一致。
 - 使用 `target` 指定容器时，除容器自身的滚动外也会监听页面滚动，容器随页面移动时固定元素会跟随。尺寸变化通过 `resize` / `orientationchange` 和 `ResizeObserver` 感知，不再监听 PC 的 `touchstart` / `touchmove` / `touchend` / `pageshow` / `load`。
 - 默认插槽的全部内容都会被固定（PC 只取第一个子节点）。
 - `updatePosition` 是普通函数 `() => void`（同样按帧合并），没有 PC 节流函数上的 `cancel`。

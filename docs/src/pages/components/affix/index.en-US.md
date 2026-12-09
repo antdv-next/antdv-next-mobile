@@ -73,7 +73,7 @@ The API is the same as `Affix` in Antdv Next: `offsetTop`, `offsetBottom`, `targ
 - `offsetTop` / `offsetBottom` are lengths on your design that scale with `--am-unit` / `theme.token.designWidth` instead of raw css pixels (identical with the default 375 design).
 - `rootClass` is always applied to the outermost node; PC adds it to the fixed node, and only while affixed. Use `classes.affix` or `.am-affix` to style the affixed state.
 - No `prefixCls`: the class names are always `am-affix-*`.
-- `target` defaults to `window`, without the ConfigProvider `getTargetContainer` fallback.
+- Without `target`, the ConfigProvider `getTargetContainer` is used, then `window`, same as PC.
 - When a container is specified through `target`, page scrolling is listened to in addition to the container's own scrolling, so the affixed element follows the container as it moves with the page. Size changes are picked up through `resize` / `orientationchange` and a `ResizeObserver`, the PC `touchstart` / `touchmove` / `touchend` / `pageshow` / `load` listeners are not used.
 - The whole default slot is affixed (PC only takes its first child node).
 - `updatePosition` is a plain `() => void` (coalesced per frame as well), without the `cancel` member of the PC throttled function.
