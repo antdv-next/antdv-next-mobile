@@ -126,18 +126,25 @@ API 与 Antdv Next 的 `Collapse` 对齐（`items`、`activeKey`、`accordion`�
 
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--am-collapse-header-padding` | 标题内边距 | `var(--am-padding-sm) var(--am-padding)` |
+| `--am-collapse-header-padding` | 标题内边距（`small` / `large` 使用 `--am-collapse-header-padding-sm` / `--am-collapse-header-padding-lg`） | `var(--am-padding-sm) var(--am-padding)` |
 | `--am-collapse-header-min-height` | 标题最小高度 | `48px` |
 | `--am-collapse-header-font-size` | 标题字号 | `var(--am-font-size-lg)` |
 | `--am-collapse-header-color` | 标题颜色 | `var(--am-color-text)` |
-| `--am-collapse-header-background` | 标题背景色 | `var(--am-color-bg-container)` |
-| `--am-collapse-content-padding` | 内容内边距 | `var(--am-padding-sm) var(--am-padding)` |
+| `--am-collapse-header-bg` | 标题背景色 | `var(--am-color-bg-container)` |
+| `--am-collapse-content-padding` | 内容内边距（`small` / `large` 使用 `--am-collapse-content-padding-sm` / `--am-collapse-content-padding-lg`） | `var(--am-padding-sm) var(--am-padding)` |
 | `--am-collapse-content-font-size` | 内容字号 | `var(--am-font-size)` |
 | `--am-collapse-content-color` | 内容颜色 | `var(--am-color-text-secondary)` |
-| `--am-collapse-content-background` | 内容背景色 | `var(--am-color-bg-container)` |
+| `--am-collapse-content-bg` | 内容背景色 | `var(--am-color-bg-container)` |
 | `--am-collapse-icon-size` | 展开图标尺寸 | `14px` |
 | `--am-collapse-icon-color` | 展开图标颜色 | `var(--am-color-text-tertiary)` |
 | `--am-collapse-border-color` | 细线颜色 | `var(--am-color-split)` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-collapse-header-background` | `--am-collapse-header-bg` |
+| `--am-collapse-content-background` | `--am-collapse-content-bg` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -150,3 +157,4 @@ API 与 Antdv Next 的 `Collapse` 对齐（`items`、`activeKey`、`accordion`�
 - `items[]` 不支持 rc-collapse 透传的 `headerClass` / `onItemClick` / `id` / `ref` / `role`：请使用 `classes.header` 与 `change` 事件。
 - `CollapsePanel` 单独使用（不在 `Collapse` 内）时会自行维护展开状态。
 - 新增 `items[].children` 作为 `content` 的别名；保留已废弃的 `expandIconPosition` 作为 `expandIconPlacement` 的别名（PC 端没有）。
+- 主题变量：不提供 PC 的 `borderlessContentPadding`、`borderlessContentBg`（`bordered: false` 只去掉细线，内容区沿用 `contentPadding` / `contentBg`）；其余 PC token 均支持，其他变量为移动端新增。

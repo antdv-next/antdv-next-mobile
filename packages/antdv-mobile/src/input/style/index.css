@@ -5,7 +5,7 @@
 .am-textarea {
   /* component tokens */
   --am-input-height: var(--am-control-height);
-  --am-input-font-size: var(--am-font-size-lg);
+  --am-input-font-size: var(--am-input-input-font-size, var(--am-font-size-lg));
   --am-input-padding-inline: var(--am-padding-sm);
   --am-input-border-radius: var(--am-border-radius);
   --am-input-color: var(--am-color-text);
@@ -13,6 +13,7 @@
   --am-input-background: var(--am-color-bg-container);
   --am-input-border-color: var(--am-color-border);
   --am-input-active-border-color: var(--am-color-primary);
+  --am-input-active-bg: var(--am-input-background);
   --am-input-filled-background: var(--am-color-fill-tertiary);
   --am-input-affix-color: var(--am-color-text-tertiary);
   --am-input-affix-gap: var(--am-margin-xs);
@@ -150,15 +151,15 @@
 .am-input-sm,
 .am-textarea-sm {
   --am-input-height: var(--am-control-height-sm);
-  --am-input-padding-inline: var(--am-padding-xs);
+  --am-input-padding-inline: var(--am-input-padding-inline-sm, var(--am-padding-xs));
   --am-input-border-radius: var(--am-border-radius-sm);
 }
 
 .am-input-lg,
 .am-textarea-lg {
   --am-input-height: var(--am-control-height-lg);
-  --am-input-font-size: var(--am-font-size-xl);
-  --am-input-padding-inline: var(--am-padding);
+  --am-input-font-size: var(--am-input-input-font-size-lg, var(--am-font-size-xl));
+  --am-input-padding-inline: var(--am-input-padding-inline-lg, var(--am-padding));
   --am-input-border-radius: var(--am-border-radius-lg);
 }
 
@@ -176,7 +177,7 @@
 
 .am-input-filled.am-input-focused,
 .am-textarea-filled.am-textarea-focused {
-  background: var(--am-input-background);
+  background: var(--am-input-active-bg);
   border-color: var(--am-input-active-border-color);
 }
 

@@ -80,6 +80,8 @@ group:
 * tour：`prevButtonProps` / `nextButtonProps` 中除 `children`、`onClick`、`class`、`style` 以外的字段（如 `type`、`size`、`disabled`、`loading`、`danger`）现在会透传给按钮，并可覆盖内置的 `size` / `type` / `ghost`；0.2.0 会忽略这些字段（它们不在 0.2.0 的类型内，只影响无类型或 JS 调用）。
 * typography：`copy` 事件与「已复制」状态只在剪切板写入成功后出现；0.2.0 在写入失败时（非安全上下文、无剪切板的 WebView、未 mock 剪切板的 jsdom 测试）也会触发，相关测试需 mock `navigator.clipboard` 或 `document.execCommand`。`copyable.text()` 抛错 / reject 时被静默处理，异步取值期间按钮显示加载状态并忽略重复点击。
 * watermark：`content` 为 `[]` 或只含空字符串（且没有 `image`）时不再创建空白水印层；水印层被加上 `hidden` 属性也视为篡改，会触发 `remove` 并重绘。
+* theme：`theme.components` 中名称包含 `zIndex`、`fontWeight`、`opacity` 的数字 Token（如 `indicatorZIndex`、`textFontWeight`）现在按无单位数值输出，0.2.0 只识别以这些词开头的名称，其余会被换算成长度（结果无效）；`indicatorZIndex` 这类名称对应的变量为 `--am-badge-indicator-z-index`（0.2.0 为 `-zindex`）。
+* theme：`theme.components` 的 `Select`、`Cascader`、`Dropdown`、`Radio`、`Space`、`Avatar` 现在也会写入声明变量的子节点（`.am-avatar-group-popover-content`、`.am-select-panel`、`.am-cascader-view`、`.am-dropdown-layer`、`.am-radio-button`、`.am-space-addon`），0.2.0 中这些节点上的变量（如 `Select.optionHeight`、`Radio.buttonPaddingInline`）通过主题配置不生效，只能用 CSS 覆盖。
 
 **💄 视觉变化 Visual Changes**
 
@@ -127,6 +129,7 @@ group:
 * space：`Space` 与 `Space.Compact` 的 `direction` 标记为废弃，仍然可用但优先级最低：`direction` -> `orientation`。
 * tag：`Tag` 的 `closable` 配置项：`ariaLabel` -> `'aria-label'`（PC 写法，旧名仍可用，同时提供时以 `'aria-label'` 为准）。
 * time-picker：`TimePicker` 的 `suffixIcon` 属性与插槽已废弃，保留为别名：`suffixIcon` -> `suffix`（同时传入时 `suffix` 优先）。
+* theme：93 个组件变量改用 antdv-next 的名称（如 `--am-avatar-size` -> `--am-avatar-container-size`、`--am-switch-height` -> `--am-switch-track-height`、`--am-tabs-active-color` -> `--am-tabs-item-selected-color`），完整对照表见各组件文档「主题变量」一节。旧变量仍然有效且无需修改：同时设置新旧两个名称时旧变量优先，迁移时请删除旧名。
 
 **✨ 新功能 Features**
 
@@ -188,3 +191,5 @@ group:
 * upload：新增 `openFileDialogOnClick`、对象形式的 `accept`（`{ format, filter }`，可在 JS 侧过滤所选文件）、`locale`、`showUploadList.removeIcon` / `extra` 及同名插槽，`showUploadList.showRemoveIcon` / `showPreviewIcon` 支持按文件返回的函数，并暴露 `nativeElement`。
 * virtual-list：`virtual` 未设置时跟随 ConfigProvider 新增的 `virtual`（自身属性 > ConfigProvider > `true`），默认行为不变。
 * watermark：`content` 支持 `WatermarkText` 对象（`{ text, font }`）为每一行单独设置字体，`font.color` 支持 `CanvasGradient` / `CanvasPattern`，并暴露 `nativeElement`、导出 `WatermarkRef` 类型。
+* theme：全局 Token 与 antdv-next 对齐，新增 53 个同名变量并补全 `ThemeConfig['token']` 类型：按压 / 激活色（`colorPrimaryTextActive`、`colorErrorBgActive`、`colorInfoActive`、`colorLinkActive`、`colorBgSolid`、`colorBgSolidActive`、`controlItemBgActive` 等）、`colorHighlight`、`colorBorderDisabled`、`colorBorderBg`、尺寸梯度 `sizeXXS` ~ `sizeXXL`、`marginXXL`、`paddingContentHorizontal*` / `paddingContentVertical*`、`controlPaddingHorizontal*`、`controlInteractiveSize`、`fontSizeIcon`、`lineWidthBold`、`borderRadiusOuter`、`lineHeightHeading1` ~ `lineHeightHeading5`（`Typography.Title` 的行高改为读取它们，默认值不变）、`linkDecoration`、5 条动画曲线、`boxShadowTertiary`、`opacityLoading`、`opacityImage`。antdv-next 的 237 个全局 Token 现在提供 165 个，其余为悬浮、聚焦描边、断点和内部实现，见[定制主题](/docs/customize-theme#pc-tokens)。
+* theme：组件 Token 与 antdv-next 对齐：45 个共有组件的 479 个 PC 组件 Token 中，227 个现在可以用同名的 `theme.components.<组件>.<token>` / `--am-<组件>-<token>` 设置（原有 73 个，93 个由旧变量改名而来，61 个为新增），例如 `Avatar.containerSize`、`Badge.indicatorHeight`、`Button.contentFontSize`、`Switch.trackHeight`、`Tabs.itemSelectedColor`、`Message.contentBg`、各弹层组件的 `zIndexPopup`。默认外观不变；未提供的 Token（悬浮、聚焦、箭头、下拉面板等 PC 专属，或由移动端变量代替）列在各组件文档的「与 PC 端的差异」。

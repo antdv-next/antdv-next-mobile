@@ -138,3 +138,4 @@ group:
 - `classes` / `styles` 只支持对象形式，不支持函数形式；不支持通过 `ConfigProvider` 的 `listy` 统一配置；去掉了 `prefixCls`。
 - 类型 `ScrollAlign` 更名为 `ListyScrollAlign`（本库导出的类型统一带组件前缀），新增 `ListyGroup`、`ListyRowKey`。
 - 不提供「拖拽排序」示例（PC 借助第三方库 `@dnd-kit/vue` 实现）。
+- 主题变量：已覆盖 PC 的全部组件变量（`itemPaddingBlock`、`itemPaddingInline`），其余变量为移动端新增。

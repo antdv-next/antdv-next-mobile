@@ -1,10 +1,10 @@
 .am-notification {
-  --am-notification-z-index: 2010;
+  --am-notification-z-index: var(--am-notification-z-index-popup, 2010);
   --am-notification-top: 8px;
   --am-notification-bottom: 8px;
   --am-notification-margin: var(--am-margin-sm);
   --am-notification-gap: var(--am-margin-xs);
-  --am-notification-max-width: 480px;
+  --am-notification-max-width: var(--am-notification-width, 480px);
   --am-notification-bg: var(--am-color-bg-elevated);
   --am-notification-color: var(--am-color-text);
   --am-notification-title-color: var(--am-color-text-heading);
@@ -18,7 +18,7 @@
   --am-notification-close-size: 24px;
   --am-notification-close-color: var(--am-color-icon);
   --am-notification-progress-height: 2px;
-  --am-notification-progress-color: var(--am-color-primary);
+  --am-notification-progress-color: var(--am-notification-progress-bg, var(--am-color-primary));
   --am-notification-stack-offset: 8px;
   --am-notification-stack-scale: 0.05;
 

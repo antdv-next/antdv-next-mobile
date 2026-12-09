@@ -1,7 +1,8 @@
 .am-input-number {
   /* component tokens */
   --am-input-number-height: var(--am-control-height-sm);
-  --am-input-number-font-size: var(--am-font-size-lg);
+  --am-input-number-font-size: var(--am-input-number-input-font-size, var(--am-font-size-lg));
+  --am-input-number-padding-inline: var(--am-padding-xxs);
   --am-input-number-input-width: 48px;
   --am-input-number-gap: 2px;
   --am-input-number-border-radius: var(--am-border-radius-sm);
@@ -10,9 +11,12 @@
   --am-input-number-filled-background: var(--am-color-fill-tertiary);
   --am-input-number-border-color: var(--am-color-border);
   --am-input-number-active-border-color: var(--am-color-primary);
+  --am-input-number-active-bg: var(--am-input-number-background);
   --am-input-number-action-color: var(--am-color-primary);
-  --am-input-number-action-background: var(--am-color-fill-tertiary);
-  --am-input-number-action-active-background: var(--am-color-fill);
+  --am-input-number-action-background: var(--am-input-number-handle-bg, var(--am-color-fill-tertiary));
+  --am-input-number-action-active-background: var(--am-input-number-handle-active-bg, var(--am-color-fill));
+  --am-input-number-handle-width: var(--am-input-number-height);
+  --am-input-number-handle-font-size: 0.85em;
   --am-input-number-clear-size: 16px;
 
   position: relative;
@@ -37,7 +41,7 @@
   align-items: center;
   box-sizing: border-box;
   min-width: 0;
-  padding: 0 var(--am-padding-xxs);
+  padding: 0 var(--am-input-number-padding-inline);
   background: var(--am-input-number-background);
   border: var(--am-line-width) var(--am-line-type) var(--am-input-number-border-color);
   border-radius: var(--am-input-number-border-radius);
@@ -113,12 +117,12 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: var(--am-input-number-height);
+  width: var(--am-input-number-handle-width);
   height: 100%;
   margin: 0;
   padding: 0;
   color: var(--am-input-number-action-color);
-  font-size: 0.85em;
+  font-size: var(--am-input-number-handle-font-size);
   background: var(--am-input-number-action-background);
   border: 0;
   border-radius: var(--am-input-number-border-radius);
@@ -163,7 +167,7 @@
 }
 
 .am-input-number-filled.am-input-number-focused .am-input-number-wrapper {
-  background: var(--am-input-number-background);
+  background: var(--am-input-number-active-bg);
   border-color: var(--am-input-number-active-border-color);
 }
 
@@ -177,13 +181,10 @@
 .am-input-number-mode-input {
   --am-input-number-height: var(--am-control-height);
   --am-input-number-border-radius: var(--am-border-radius);
+  --am-input-number-padding-inline: var(--am-padding-sm);
 
   display: inline-flex;
   width: 100%;
-}
-
-.am-input-number-mode-input .am-input-number-wrapper {
-  padding: 0 var(--am-padding-sm);
 }
 
 .am-input-number-mode-input .am-input-number-input {

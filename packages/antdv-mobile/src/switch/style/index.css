@@ -1,15 +1,18 @@
 .am-switch {
   /* component tokens */
-  --am-switch-height: 30px;
-  --am-switch-min-width: 50px;
+  --am-switch-height: var(--am-switch-track-height, 30px);
+  --am-switch-min-width: var(--am-switch-track-min-width, 50px);
   --am-switch-handle-size: 26px;
-  --am-switch-padding: 2px;
+  --am-switch-padding: var(--am-switch-track-padding, 2px);
   --am-switch-font-size: var(--am-font-size-sm);
   --am-switch-color: var(--am-color-primary);
   --am-switch-color-active: var(--am-color-primary-active);
   --am-switch-bg: var(--am-color-text-quaternary);
   --am-switch-bg-active: var(--am-color-text-tertiary);
   --am-switch-handle-bg: var(--am-color-white);
+  --am-switch-handle-shadow: var(--am-box-shadow-secondary);
+  --am-switch-inner-min-margin: calc(var(--am-switch-padding) * 2 + 6px);
+  --am-switch-inner-max-margin: calc(var(--am-switch-handle-size) + var(--am-switch-padding) * 2 + 2px);
   --am-switch-duration: var(--am-motion-duration-mid);
 
   position: relative;
@@ -60,7 +63,7 @@
   line-height: 1;
   background: var(--am-switch-handle-bg);
   border-radius: 999px;
-  box-shadow: var(--am-box-shadow-secondary);
+  box-shadow: var(--am-switch-handle-shadow);
   transition:
     inset-inline-start var(--am-switch-duration) var(--am-motion-ease-in-out),
     width var(--am-switch-duration) var(--am-motion-ease-in-out),
@@ -83,8 +86,7 @@
   transition:
     padding-inline-start var(--am-switch-duration) var(--am-motion-ease-in-out),
     padding-inline-end var(--am-switch-duration) var(--am-motion-ease-in-out);
-  padding-inline: calc(var(--am-switch-handle-size) + var(--am-switch-padding) * 2 + 2px)
-    calc(var(--am-switch-padding) * 2 + 6px);
+  padding-inline: var(--am-switch-inner-max-margin) var(--am-switch-inner-min-margin);
 }
 
 /* both texts share one grid cell, so the track is as wide as the longest one */
@@ -123,8 +125,7 @@
 }
 
 .am-switch-checked .am-switch-inner {
-  padding-inline: calc(var(--am-switch-padding) * 2 + 6px)
-    calc(var(--am-switch-handle-size) + var(--am-switch-padding) * 2 + 2px);
+  padding-inline: var(--am-switch-inner-min-margin) var(--am-switch-inner-max-margin);
 }
 
 .am-switch-checked .am-switch-inner-checked {
@@ -137,9 +138,19 @@
 
 /* ---------- small ---------- */
 .am-switch-small {
-  --am-switch-height: 22px;
-  --am-switch-min-width: 36px;
-  --am-switch-handle-size: 18px;
+  --am-switch-height: var(--am-switch-track-height-sm, 22px);
+  --am-switch-min-width: var(--am-switch-track-min-width-sm, 36px);
+  --am-switch-handle-size: var(--am-switch-handle-size-sm, 18px);
+}
+
+.am-switch-small .am-switch-inner {
+  padding-inline: var(--am-switch-inner-max-margin-sm, var(--am-switch-inner-max-margin))
+    var(--am-switch-inner-min-margin-sm, var(--am-switch-inner-min-margin));
+}
+
+.am-switch-small.am-switch-checked .am-switch-inner {
+  padding-inline: var(--am-switch-inner-min-margin-sm, var(--am-switch-inner-min-margin))
+    var(--am-switch-inner-max-margin-sm, var(--am-switch-inner-max-margin));
 }
 
 /* ---------- states ---------- */

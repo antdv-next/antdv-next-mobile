@@ -1,7 +1,7 @@
 .am-modal-root {
   --am-modal-width: 300px;
   --am-modal-border-radius: var(--am-border-radius-xl);
-  --am-modal-bg: var(--am-color-bg-elevated);
+  --am-modal-bg: var(--am-modal-content-bg, var(--am-color-bg-elevated));
   --am-modal-content-padding: var(--am-padding-lg) var(--am-padding-md) var(--am-padding-md);
   --am-modal-title-font-size: var(--am-font-size-xl);
   --am-modal-title-color: var(--am-color-text-heading);

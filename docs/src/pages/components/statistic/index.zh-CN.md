@@ -135,3 +135,4 @@ API 与 Antdv Next 的 `Statistic` / `Statistic.Timer` 对齐，差异见[与 PC
 - `formatter` 属性仅支持函数，不支持 PC 端内部使用的 `'number'` / `'countdown'` 字面量；不支持内部属性 `valueRender`。
 - `classes` / `styles` 仅支持对象，不支持函数形式；不支持通过 `ConfigProvider` 的 `statistic` 全局配置与 `prefixCls`。
 - 不声明 `mouseenter` / `mouseleave` 事件（原生监听仍会透传到根节点）。
+- 主题变量：已覆盖 PC 的全部变量（`titleFontSize`、`contentFontSize`），其余变量为移动端新增。

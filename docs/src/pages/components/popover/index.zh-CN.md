@@ -98,7 +98,7 @@ API 与 Antdv Next 的 `Popover` 对齐，并针对触屏做了适配：点击�
 
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--am-popover-z-index` | 层级（未自动分配时） | `var(--am-z-index-popup-base)` |
+| `--am-popover-z-index-popup` | 层级（未自动分配时） | `var(--am-z-index-popup-base)` |
 | `--am-popover-bg` | 背景色 | `var(--am-color-bg-elevated)` |
 | `--am-popover-color` | 文字颜色 | `var(--am-color-text)` |
 | `--am-popover-title-color` | 标题颜色 | `var(--am-color-text-heading)` |
@@ -112,6 +112,12 @@ API 与 Antdv Next 的 `Popover` 对齐，并针对触屏做了适配：点击�
 | `--am-popover-menu-min-width` | 菜单最小宽度 | `120px` |
 | `--am-popover-split-color` | 菜单项分割线颜色 | `var(--am-color-split)` |
 
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-popover-z-index` | `--am-popover-z-index-popup` |
+
 ## 与 PC 端的差异 {#diff}
 
 - `trigger` 仅支持 `'click'`（默认）与 `'manual'`，不支持 `hover`、`focus`、`contextMenu` 及数组形式；触摸浮层以外的区域自动关闭，不支持 ESC 键关闭，`openChange` 没有第二个事件参数。
@@ -124,3 +130,4 @@ API 与 Antdv Next 的 `Popover` 对齐，并针对触屏做了适配：点击�
 - 新增 `mode`（深色模式）、`closeOnClickAway`、`actions` / `closeOnAction`（菜单模式）与 `action` 事件，以及 `show`、`hide`、`updatePosition`（`forceAlign` 的别名）实例方法；`actions` 不为空时同样视为有内容。
 - 不支持 `mouseEnterDelay`、`mouseLeaveDelay`、`align`、`builtinPlacements`、`fresh`、`motion`、`unique`、`prefixCls`、`getTooltipContainer`、`overlayClassName` 等 Tooltip 继承属性。
 - 不支持通过 `ConfigProvider` 的 `popover` 做全局配置，仅读取 `getPopupContainer` 与主题。
+- 主题变量：不提供 PC 已废弃的 `width`、`minWidth`，以及 `titleMinWidth`（浮层按内容自适应宽度，由 `--am-popover-max-width` 限制）和内部变量 `innerPadding`、`titlePadding`、`titleMarginBottom`、`titleBorderBottom`、`innerContentPadding`、`arrowShadowWidth`、`arrowPath`、`arrowPolygon`、`arrowOffsetHorizontal`、`arrowOffsetVertical`；其余变量为移动端新增。

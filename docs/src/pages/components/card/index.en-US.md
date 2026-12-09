@@ -100,12 +100,15 @@ Available through `ref`, typed as `CardMetaRef`.
 | `--am-card-bg` | Background color of the card | `var(--am-color-bg-container)` |
 | `--am-card-border-color` | Color of the border and dividers | `var(--am-color-border-secondary)` |
 | `--am-card-border-radius` | Border radius | `var(--am-border-radius-lg)` |
-| `--am-card-padding` | Padding of the body and horizontal padding of the header | `var(--am-padding)` (`var(--am-padding-sm)` for `small`) |
-| `--am-card-header-height` | Minimum height of the header | `48px` |
-| `--am-card-header-font-size` | Font size of the title | `var(--am-font-size-lg)` |
+| `--am-card-padding` | Default of the body padding and of the horizontal padding of the header and footer | `var(--am-padding)` (`var(--am-padding-sm)` for `small`) |
+| `--am-card-body-padding` | Padding of the body (`small` uses `--am-card-body-padding-sm`) | `var(--am-card-padding)` |
+| `--am-card-header-padding` | Horizontal padding of the header (`small` uses `--am-card-header-padding-sm`) | `var(--am-card-padding)` |
+| `--am-card-header-height` | Minimum height of the header (`small` uses `--am-card-header-height-sm`) | `48px` (`small` 40px) |
+| `--am-card-header-font-size` | Font size of the title (`small` uses `--am-card-header-font-size-sm`) | `var(--am-font-size-lg)` (`var(--am-font-size)` for `small`) |
 | `--am-card-header-bg` | Background color of the header | `transparent` |
 | `--am-card-actions-bg` | Background color of the action bar | `var(--am-color-bg-container)` |
 | `--am-card-actions-height` | Minimum height of the action bar | `44px` |
+| `--am-card-extra-color` | Text color of the extra area | `var(--am-color-text-secondary)` |
 
 ## Differences from PC {#diff}
 
@@ -119,3 +122,4 @@ Available through `ref`, typed as `CardMetaRef`.
 - The deprecated `headStyle` / `bodyStyle` are not supported, use `styles.header` / `styles.body` instead; `prefixCls` is not supported.
 - The `card` / `cardMeta` component config and the global `variant` of `ConfigProvider` are not read, `variant` only comes from the prop.
 - The loading state uses the default title + paragraph placeholder of `Skeleton` (4 paragraph rows without a title on PC).
+- Design tokens: PC's `tabsMarginBottom` is not provided (no tabs); `actionsLiMargin` is replaced by `--am-card-actions-height`; every other PC token is supported, and variables such as `--am-card-padding` are mobile additions.

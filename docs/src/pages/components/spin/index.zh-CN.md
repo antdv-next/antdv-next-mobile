@@ -64,12 +64,18 @@ API 与 Antdv Next 的 `Spin` 对齐：`spinning`、`size`、`description`、`de
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
 | `--am-spin-color` | 指示符颜色 | `var(--am-color-primary)` |
-| `--am-spin-size` | 指示符尺寸 | `28px`（small `20px`，large `40px`） |
+| `--am-spin-dot-size` | 指示符尺寸 | `28px`（`--am-spin-dot-size-sm` `20px`，`--am-spin-dot-size-lg` `40px`） |
 | `--am-spin-stroke-width` | 圆环线宽（相对 48 的画布） | `4` |
 | `--am-spin-description-color` | 描述文案颜色 | `var(--am-color-text-secondary)` |
 | `--am-spin-description-font-size` | 描述文案字号 | `var(--am-font-size)` |
 | `--am-spin-gap` | 指示符与描述的间距 | `var(--am-margin-xs)` |
 | `--am-spin-z-index` | 全屏模式的层级 | `var(--am-z-index-popup-base)` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-spin-size` | `--am-spin-dot-size` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -80,3 +86,4 @@ API 与 Antdv Next 的 `Spin` 对齐：`spinning`、`size`、`description`、`de
 - `classes` / `styles` 仅支持对象，不支持函数形式，也不支持已废弃的 `tip` / `mask` 语义键。
 - 没有全局默认指示符：不支持 `Spin.setDefaultIndicator`（模块级全局状态），`ConfigProvider` 也没有 `spin` 组件配置；请通过 `indicator` 属性 / 插槽或 `--am-spin-*` 变量定制。
 - 不支持已废弃的 `wrapperClassName`，请使用 `rootClass` 或 `classes.root`。
+- 主题变量：`dotSize`（含 `dotSizeSM` / `dotSizeLG`）与 PC 端同名；不提供 `contentHeight`（包裹内容时不限制内容高度）；其余变量为移动端新增。

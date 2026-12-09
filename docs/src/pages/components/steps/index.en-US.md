@@ -103,6 +103,7 @@ Customize through `theme.components.Steps` of `ConfigProvider`, or override the 
 | Token | Description | Default |
 | --- | --- | --- |
 | `--am-steps-icon-size` | Size of the icon container | `28px` |
+| `--am-steps-icon-size-sm` | Size of the icon container of the small size | `22px` |
 | `--am-steps-icon-font-size` | Font size of the step number | `var(--am-font-size)` |
 | `--am-steps-custom-icon-font-size` | Font size of a custom icon | `22px` |
 | `--am-steps-dot-size` | Dot size of the dot style | `8px` |
@@ -119,6 +120,12 @@ Customize through `theme.components.Steps` of `ConfigProvider`, or override the 
 | `--am-steps-wait-color` | Color of the waiting status | `var(--am-color-text-tertiary)` |
 | `--am-steps-item-gap` | Gap between vertical steps | `var(--am-padding)` |
 
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-steps-icon-size` (small) | `--am-steps-icon-size-sm` |
+
 ## Differences from PC {#diff}
 
 - `titlePlacement` in the horizontal direction defaults to `vertical` (title below the icon), which suits narrow screens better; PC defaults to `horizontal`.
@@ -130,3 +137,4 @@ Customize through `theme.components.Steps` of `ConfigProvider`, or override the 
 - `variant` is not read from `ConfigProvider`; it is `filled` when not set.
 - Without `current` the component keeps the current step itself (uncontrolled), PC is controlled only; when steps are clickable the current step has no `role="button"` (unless it has an `onClick`).
 - `update:current` is emitted before `change` (the other way round on PC).
+- Design tokens: PC's `iconTop`, `customIconTop` (icons are centered with flex), `navArrowColor`, `navContentMaxWidth` (there is no `navigation` type) and the deprecated `descriptionMaxWidth` are not provided; `customIconSize` is replaced by `--am-steps-icon-size` (custom icons share the icon container), `dotCurrentSize` by a fixed 1.25 scale of the current dot; `titleLineHeight` is deprecated on PC and still drives the title line height (a length) here; the remaining variables are mobile additions.

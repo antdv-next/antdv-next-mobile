@@ -1,6 +1,6 @@
 .am-tree {
   /* component tokens */
-  --am-tree-item-height: 44px;
+  --am-tree-item-height: var(--am-tree-title-height, 44px);
   --am-tree-indent-size: 24px;
   --am-tree-switcher-size: 40px;
   --am-tree-padding-inline: 0px;
@@ -13,7 +13,7 @@
   --am-tree-title-padding-inline: var(--am-padding-xs);
   --am-tree-node-radius: var(--am-border-radius);
   --am-tree-node-active-background: var(--am-color-fill-tertiary);
-  --am-tree-node-selected-background: var(--am-color-primary-bg);
+  --am-tree-node-selected-background: var(--am-tree-node-selected-bg, var(--am-color-primary-bg));
   --am-tree-node-selected-color: var(--am-color-text);
   --am-tree-line-color: var(--am-color-border);
   --am-tree-highlight-color: var(--am-color-primary);

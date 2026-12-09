@@ -218,14 +218,18 @@ interface CountConfig {
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
 | `--am-input-height` | 输入框高度 | `var(--am-control-height)` |
-| `--am-input-font-size` | 文字大小 | `var(--am-font-size-lg)` |
+| `--am-input-input-font-size` | 文字大小 | `var(--am-font-size-lg)` |
+| `--am-input-input-font-size-lg` | 大号文字大小 | `var(--am-font-size-xl)` |
 | `--am-input-padding-inline` | 水平内边距 | `var(--am-padding-sm)` |
+| `--am-input-padding-inline-sm` | 小号水平内边距 | `var(--am-padding-xs)` |
+| `--am-input-padding-inline-lg` | 大号水平内边距 | `var(--am-padding)` |
 | `--am-input-border-radius` | 圆角 | `var(--am-border-radius)` |
 | `--am-input-color` | 文字颜色 | `var(--am-color-text)` |
 | `--am-input-placeholder-color` | 占位文本颜色 | `var(--am-color-text-placeholder)` |
 | `--am-input-background` | 背景色 | `var(--am-color-bg-container)` |
 | `--am-input-border-color` | 边框颜色 | `var(--am-color-border)` |
 | `--am-input-active-border-color` | 聚焦时的边框与光标颜色 | `var(--am-color-primary)` |
+| `--am-input-active-bg` | `filled` 形态聚焦时的背景色 | `var(--am-input-background)` |
 | `--am-input-filled-background` | `filled` 形态背景色 | `var(--am-color-fill-tertiary)` |
 | `--am-input-affix-color` | 前后缀颜色 | `var(--am-color-text-tertiary)` |
 | `--am-input-affix-gap` | 前后缀与输入区的间距 | `var(--am-margin-xs)` |
@@ -240,6 +244,12 @@ interface CountConfig {
 | `--am-otp-border-radius` | 验证码格子圆角 | `var(--am-border-radius)` |
 | `--am-otp-active-border-color` | 验证码激活格子边框与光标颜色 | `var(--am-color-primary)` |
 
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-input-font-size` | `--am-input-input-font-size` |
+
 ## 与 PC 端的差异 {#diff}
 
 - 不支持已废弃的 `addonBefore` / `addonAfter`、`bordered` 与 `Input.Group`（请使用 `Space.Compact` 与 `variant`），也不支持 `htmlSize`、`prefixCls`。
@@ -251,3 +261,4 @@ interface CountConfig {
 - `InputSearch` 是移动端搜索栏：默认 `filled` 胶囊形、`allowClear` 开启、输入框内带搜索图标（`searchIcon` 同时作用于它），`enterButton` 为文字样式的按钮而不是主按钮；`type` 固定为 `search`；新增 `showCancel`、`cancelText`、`round`、`cancel` 事件与 `cancel` 语义节点；回车搜索后自动失焦以收起键盘。
 - `InputPassword` 的 `visibilityToggle` 只支持 `boolean`（受控显隐使用 `v-model:icon-visible`），不支持 `action="hover"`。
 - `InputOTP` 由单个原生输入框驱动（`autocomplete="one-time-code"`，支持短信验证码自动填充与粘贴），因此不支持 `type`，`inputMode` 默认为 `'numeric'`；新增 `name`、`id`、`blur` 事件与 `blur()` 方法。
+- 主题变量：不提供 PC 的 `addonBg`、`hoverBorderColor`、`hoverBg`、`activeShadow`、`errorActiveShadow`、`warningActiveShadow`（前后置标签、悬浮与聚焦外发光为 PC 交互）；`paddingBlock` / `paddingBlockSM` / `paddingBlockLG` 由 `--am-input-height` 代替，`inputFontSizeSM` 由 `--am-input-input-font-size` 代替（小号不缩小字号，避免 iOS 聚焦时缩放页面）；`activeBg` 只作用于 `filled` 形态；其余变量为移动端新增。

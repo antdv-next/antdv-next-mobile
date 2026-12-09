@@ -2,15 +2,15 @@
   /* component tokens */
   --am-tabs-height: 44px;
   --am-tabs-background: var(--am-color-bg-container);
-  --am-tabs-color: var(--am-color-text);
-  --am-tabs-active-color: var(--am-color-primary);
-  --am-tabs-font-size: var(--am-font-size-lg);
+  --am-tabs-color: var(--am-tabs-item-color, var(--am-color-text));
+  --am-tabs-active-color: var(--am-tabs-item-selected-color, var(--am-color-primary));
+  --am-tabs-font-size: var(--am-tabs-title-font-size, var(--am-font-size-lg));
   --am-tabs-tab-padding-inline: var(--am-padding-sm);
   --am-tabs-ink-bar-width: 24px;
   --am-tabs-ink-bar-height: 2px;
   --am-tabs-ink-bar-color: var(--am-color-primary);
   --am-tabs-ink-bar-radius: 2px;
-  --am-tabs-card-background: var(--am-color-fill-tertiary);
+  --am-tabs-card-background: var(--am-tabs-card-bg, var(--am-color-fill-tertiary));
   --am-tabs-capsule-height: 30px;
   --am-tabs-capsule-background: var(--am-color-fill-tertiary);
   --am-tabs-z-index: 99;
@@ -203,13 +203,13 @@
 /* ---------- sizes ---------- */
 .am-tabs-sm {
   --am-tabs-height: 36px;
-  --am-tabs-font-size: var(--am-font-size);
+  --am-tabs-font-size: var(--am-tabs-title-font-size-sm, var(--am-font-size));
   --am-tabs-capsule-height: 26px;
 }
 
 .am-tabs-lg {
   --am-tabs-height: 52px;
-  --am-tabs-font-size: var(--am-font-size-xl);
+  --am-tabs-font-size: var(--am-tabs-title-font-size-lg, var(--am-font-size-xl));
   --am-tabs-capsule-height: 34px;
 }
 

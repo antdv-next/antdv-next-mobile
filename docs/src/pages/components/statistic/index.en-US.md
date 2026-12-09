@@ -134,3 +134,4 @@ Customize through `theme.components.Statistic` of `ConfigProvider`, or by overri
 - The `formatter` prop only supports functions, not the `'number'` / `'countdown'` literals used internally on PC; the internal `valueRender` prop is not supported.
 - `classes` / `styles` only take objects, not the function form; the global `statistic` config of `ConfigProvider` and `prefixCls` are not supported.
 - The `mouseenter` / `mouseleave` events are not declared (native listeners still fall through to the root element).
+- Design tokens: every PC token is covered (`titleFontSize`, `contentFontSize`); the remaining variables are mobile additions.

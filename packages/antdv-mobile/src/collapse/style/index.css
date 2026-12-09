@@ -4,11 +4,11 @@
   --am-collapse-header-min-height: 48px;
   --am-collapse-header-font-size: var(--am-font-size-lg);
   --am-collapse-header-color: var(--am-color-text);
-  --am-collapse-header-background: var(--am-color-bg-container);
+  --am-collapse-header-background: var(--am-collapse-header-bg, var(--am-color-bg-container));
   --am-collapse-content-padding: var(--am-padding-sm) var(--am-padding);
   --am-collapse-content-font-size: var(--am-font-size);
   --am-collapse-content-color: var(--am-color-text-secondary);
-  --am-collapse-content-background: var(--am-color-bg-container);
+  --am-collapse-content-background: var(--am-collapse-content-bg, var(--am-color-bg-container));
   --am-collapse-icon-size: 14px;
   --am-collapse-icon-color: var(--am-color-text-tertiary);
   --am-collapse-border-color: var(--am-color-split);
@@ -22,18 +22,18 @@
 }
 
 .am-collapse-sm {
-  --am-collapse-header-padding: var(--am-padding-xs) var(--am-padding-sm);
+  --am-collapse-header-padding: var(--am-collapse-header-padding-sm, var(--am-padding-xs) var(--am-padding-sm));
   --am-collapse-header-min-height: 40px;
   --am-collapse-header-font-size: var(--am-font-size);
-  --am-collapse-content-padding: var(--am-padding-xs) var(--am-padding-sm);
+  --am-collapse-content-padding: var(--am-collapse-content-padding-sm, var(--am-padding-xs) var(--am-padding-sm));
   --am-collapse-icon-size: 12px;
 }
 
 .am-collapse-lg {
-  --am-collapse-header-padding: var(--am-padding) var(--am-padding-md);
+  --am-collapse-header-padding: var(--am-collapse-header-padding-lg, var(--am-padding) var(--am-padding-md));
   --am-collapse-header-min-height: 56px;
   --am-collapse-header-font-size: var(--am-font-size-xl);
-  --am-collapse-content-padding: var(--am-padding) var(--am-padding-md);
+  --am-collapse-content-padding: var(--am-collapse-content-padding-lg, var(--am-padding) var(--am-padding-md));
   --am-collapse-content-font-size: var(--am-font-size-lg);
 }
 

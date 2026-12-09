@@ -1,9 +1,9 @@
 .am-rate {
   /* component tokens */
-  --am-rate-size: 24px;
+  --am-rate-size: var(--am-rate-star-size, 24px);
   --am-rate-gap: var(--am-margin-xs);
-  --am-rate-color: var(--am-color-warning);
-  --am-rate-color-inactive: var(--am-color-fill);
+  --am-rate-color: var(--am-rate-star-color, var(--am-color-warning));
+  --am-rate-color-inactive: var(--am-rate-star-bg, var(--am-color-fill));
 
   display: inline-flex;
   gap: var(--am-rate-gap);
@@ -70,12 +70,12 @@
 }
 
 .am-rate-sm {
-  --am-rate-size: 18px;
+  --am-rate-size: var(--am-rate-star-size-sm, 18px);
   --am-rate-gap: 6px;
 }
 
 .am-rate-lg {
-  --am-rate-size: 32px;
+  --am-rate-size: var(--am-rate-star-size-lg, 32px);
   --am-rate-gap: var(--am-margin-sm);
 }
 

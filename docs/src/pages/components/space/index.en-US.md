@@ -113,6 +113,8 @@ const compact = useCompactItemContext()
 | `--am-space-gap-small` | Gap of `size="small"` | `var(--am-padding-xs)` |
 | `--am-space-gap-middle` | Gap of `size="middle"` | `var(--am-padding)` |
 | `--am-space-gap-large` | Gap of `size="large"` | `var(--am-padding-lg)` |
+| `--am-space-addon-padding-inline` | Inline padding of `Space.Addon` (declared on `.am-space-addon`) | `var(--am-padding-sm)` (small: `var(--am-padding-xs)`, large: `var(--am-padding)`) |
+| `--am-space-addon-padding-block` | Block padding of `Space.Addon` (declared on `.am-space-addon`) | `0px` |
 
 ## Differences from PC {#diff}
 
@@ -122,3 +124,4 @@ const compact = useCompactItemContext()
 - `block` on `Space.Compact` makes inputs and selection fields share the remaining width equally; the stepper mode of `InputNumber` inside it adds borders to the plus / minus buttons to align the seams.
 - `useCompactItemContext` is exported so that custom components can take part in a group.
 - The `space` config of `ConfigProvider` (global `size` / `classes` / `styles`) is not supported, use the design tokens for a global gap; `classes` / `styles` only accept objects; `prefixCls` is not supported.
+- Design tokens: every PC component token is covered (`addonPaddingInline`, `addonPaddingBlock`); the remaining variables are mobile additions.

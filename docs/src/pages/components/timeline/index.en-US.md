@@ -104,3 +104,4 @@ Customize through `theme.components.Timeline` of `ConfigProvider`, or override t
 - The DOM is flat (title / rail / content), so the semantic structure has no `itemWrapper` / `itemSection` / `itemHeader` / `itemSubtitle` (`wrapper` / `section` / `header` / `subtitle` at node level).
 - `classes` / `styles` only accept objects, the function form is not supported.
 - `prefixCls` is not supported, and there is no per-component `timeline` config on ConfigProvider (`variant` / `classes` / `styles`); use `theme.components.Timeline` or CSS variables instead.
+- Design tokens: every PC component token is covered (`tailColor`, `tailWidth`, `dotBorderWidth`, `dotSize`, `dotBg`, `itemPaddingBottom`); the remaining variables are mobile additions.

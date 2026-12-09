@@ -100,14 +100,24 @@ group:
 
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--am-avatar-size` | 头像大小 | `40px`（`small` 28px / `large` 56px） |
-| `--am-avatar-font-size` | 字符大小 | `18px` |
-| `--am-avatar-icon-size` | 图标大小 | `20px` |
+| `--am-avatar-container-size` | 头像大小（`small` / `large` 使用 `--am-avatar-container-size-sm` / `--am-avatar-container-size-lg`） | `40px`（`small` 28px / `large` 56px） |
+| `--am-avatar-text-font-size` | 字符大小（`small` / `large` 使用 `--am-avatar-text-font-size-sm` / `--am-avatar-text-font-size-lg`） | `18px`（`small` 14px / `large` 24px） |
+| `--am-avatar-icon-font-size` | 图标大小（`small` / `large` 使用 `--am-avatar-icon-font-size-sm` / `--am-avatar-icon-font-size-lg`） | `20px`（`small` 14px / `large` 28px） |
 | `--am-avatar-border-radius` | 方形头像的圆角 | `var(--am-border-radius)` |
 | `--am-avatar-bg` | 背景色 | `var(--am-color-text-placeholder)` |
 | `--am-avatar-color` | 文字 / 图标颜色 | `var(--am-color-text-light-solid)` |
-| `--am-avatar-group-overlap` | 头像组内相邻头像的重叠距离 | `-8px` |
+| `--am-avatar-group-overlapping` | 头像组内相邻头像的重叠距离 | `-8px` |
+| `--am-avatar-group-space` | 折叠弹层内头像的间距 | `4px` |
 | `--am-avatar-group-border-color` | 头像组内头像的描边颜色 | `var(--am-color-bg-container)` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-avatar-size` | `--am-avatar-container-size` |
+| `--am-avatar-font-size` | `--am-avatar-text-font-size` |
+| `--am-avatar-icon-size` | `--am-avatar-icon-font-size` |
+| `--am-avatar-group-overlap` | `--am-avatar-group-overlapping` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -119,3 +129,4 @@ group:
 - 不支持 `prefixCls`，类名前缀固定为 `am-`。
 - 新增 `fit` 属性、`classes` / `styles` 语义化属性，以及 `AvatarGroup` 的 `overflow` 插槽。
 - 默认尺寸更大：`middle` 40px、`small` 28px、`large` 56px。
+- 主题变量：PC 的组件 token 全部支持。`groupSpace` 作用于折叠弹层内的头像列表（`.am-avatar-group-popover-content`）。

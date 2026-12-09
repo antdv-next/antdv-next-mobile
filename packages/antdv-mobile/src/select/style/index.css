@@ -1,10 +1,14 @@
 .am-select-panel {
   --am-select-list-max-height: 360px;
   --am-select-list-min-height: 160px;
-  --am-select-font-size: var(--am-font-size-lg);
+  --am-select-font-size: var(--am-select-option-font-size, var(--am-font-size-lg));
   --am-select-option-height: 48px;
   --am-select-option-padding-inline: var(--am-padding);
+  --am-select-option-padding: var(--am-padding-xs) var(--am-select-option-padding-inline);
   --am-select-active-color: var(--am-color-primary);
+  --am-select-option-selected-color: var(--am-select-active-color);
+  --am-select-option-selected-font-weight: var(--am-font-weight-strong);
+  --am-select-option-active-bg: var(--am-color-fill-tertiary);
   --am-select-description-color: var(--am-color-text-tertiary);
   --am-select-disabled-color: var(--am-color-text-disabled);
   --am-select-search-bg: var(--am-color-fill-tertiary);
@@ -82,12 +86,12 @@
   align-items: center;
   box-sizing: border-box;
   min-height: var(--am-select-option-height);
-  padding: var(--am-padding-xs) var(--am-select-option-padding-inline);
+  padding: var(--am-select-option-padding);
   cursor: pointer;
 }
 
 .am-select-option:active {
-  background: var(--am-color-fill-tertiary);
+  background: var(--am-select-option-active-bg);
 }
 
 .am-select-option-content {
@@ -130,8 +134,8 @@
 }
 
 .am-select-panel:not(.am-select-panel-multiple) .am-select-option-selected {
-  color: var(--am-select-active-color);
-  font-weight: var(--am-font-weight-strong);
+  color: var(--am-select-option-selected-color);
+  font-weight: var(--am-select-option-selected-font-weight);
 }
 
 .am-select-option-disabled,

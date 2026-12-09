@@ -63,12 +63,18 @@ Customize through `theme.components.Spin` of `ConfigProvider`, or override the C
 | Token | Description | Default |
 | --- | --- | --- |
 | `--am-spin-color` | Color of the indicator | `var(--am-color-primary)` |
-| `--am-spin-size` | Size of the indicator | `28px` (small `20px`, large `40px`) |
+| `--am-spin-dot-size` | Size of the indicator | `28px` (`--am-spin-dot-size-sm` `20px`, `--am-spin-dot-size-lg` `40px`) |
 | `--am-spin-stroke-width` | Stroke width of the ring (relative to a canvas of 48) | `4` |
 | `--am-spin-description-color` | Color of the description | `var(--am-color-text-secondary)` |
 | `--am-spin-description-font-size` | Font size of the description | `var(--am-font-size)` |
 | `--am-spin-gap` | Gap between the indicator and the description | `var(--am-margin-xs)` |
 | `--am-spin-z-index` | z-index of the fullscreen mode | `var(--am-z-index-popup-base)` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-spin-size` | `--am-spin-dot-size` |
 
 ## Differences from PC {#diff}
 
@@ -79,3 +85,4 @@ Customize through `theme.components.Spin` of `ConfigProvider`, or override the C
 - `classes` / `styles` accept objects only, not the function form, and the deprecated `tip` / `mask` semantic keys are not supported.
 - There is no global default indicator: `Spin.setDefaultIndicator` (module-level global state) is not supported and `ConfigProvider` has no `spin` component config; use the `indicator` prop / slot or the `--am-spin-*` variables instead.
 - The deprecated `wrapperClassName` is not supported, use `rootClass` or `classes.root` instead.
+- Design tokens: `dotSize` (with `dotSizeSM` / `dotSizeLG`) uses the PC name; PC's `contentHeight` is not provided (the wrapped content has no height limit); the remaining variables are mobile additions.

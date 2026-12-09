@@ -66,12 +66,19 @@ They can be rendered as components on their own or passed to any render prop, e.
 | Token | Description | Default |
 | --- | --- | --- |
 | `--am-result-padding` | Padding | `var(--am-padding-xl) var(--am-padding)` |
-| `--am-result-icon-size` | Icon size | `64px` |
+| `--am-result-icon-font-size` | Icon size | `64px` |
 | `--am-result-icon-color` | Icon color, changes with `status` | `var(--am-color-info)` |
 | `--am-result-image-height` | Height of the 403 / 404 / 500 illustrations | `140px` |
 | `--am-result-title-font-size` | Title font size | `20px` |
 | `--am-result-subtitle-font-size` | Subtitle font size | `var(--am-font-size)` |
 | `--am-result-body-bg` | Background color of the supplementary content area | `var(--am-color-fill-alter)` |
+| `--am-result-extra-margin` | Margin of the extra area | `var(--am-margin-lg) 0 0 0` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-result-icon-size` | `--am-result-icon-font-size` |
 
 ## Differences from PC {#diff}
 
@@ -81,3 +88,4 @@ They can be rendered as components on their own or passed to any render prop, e.
 - An unknown `status` falls back to the `info` icon.
 - `classes` / `styles` accept the object form only, not the function form; `prefixCls` and the ConfigProvider `result` class / style config are not supported, use the design tokens instead.
 - More compact sizes: icon 64px, title 20px.
+- Design tokens: every PC token is covered (`titleFontSize`, `subtitleFontSize`, `iconFontSize`, `extraMargin`); the remaining variables are mobile additions.

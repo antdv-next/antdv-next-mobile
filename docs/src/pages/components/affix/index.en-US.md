@@ -64,11 +64,17 @@ The API is the same as `Affix` in Antdv Next: `offsetTop`, `offsetBottom`, `targ
 
 | Token | Description | Default |
 | --- | --- | --- |
-| `--am-affix-z-index` | The z-index while affixed; the `zIndex` prop takes precedence | `10` |
+| `--am-affix-z-index-popup` | The z-index while affixed; the `zIndex` prop takes precedence | `10` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-affix-z-index` | `--am-affix-z-index-popup` |
 
 ## Differences from PC {#diff}
 
-- Adds the `zIndex` prop (on mobile it often has to cover list content or yield to a navigation bar), the counterpart of the PC `zIndexPopup` component token; `--am-affix-z-index` works as well.
+- Adds the `zIndex` prop (on mobile it often has to cover list content or yield to a navigation bar), the counterpart of the PC `zIndexPopup` component token; `theme.components.Affix.zIndexPopup` / `--am-affix-z-index-popup` work as well, so the design tokens are the same as PC.
 - Adds semantic `classes` / `styles` (`root`, `affix`).
 - `offsetTop` / `offsetBottom` are lengths on your design that scale with `--am-unit` / `theme.token.designWidth` instead of raw css pixels (identical with the default 375 design).
 - `rootClass` is always applied to the outermost node; PC adds it to the fixed node, and only while affixed. Use `classes.affix` or `.am-affix` to style the affixed state.

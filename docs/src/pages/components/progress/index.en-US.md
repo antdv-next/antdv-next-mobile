@@ -67,8 +67,8 @@ Customize through `theme.components.Progress` of `ConfigProvider` or by overridi
 
 | Token | Description | Default |
 | --- | --- | --- |
-| `--am-progress-color` | Default color of the progress bar | `var(--am-color-primary)` |
-| `--am-progress-rail-color` | Rail color | `var(--am-color-fill-secondary)` |
+| `--am-progress-default-color` | Default color of the progress bar | `var(--am-color-primary)` |
+| `--am-progress-remaining-color` | Rail color | `var(--am-color-fill-secondary)` |
 | `--am-progress-success-color` | Success status color | `var(--am-color-success)` |
 | `--am-progress-exception-color` | Exception status color | `var(--am-color-error)` |
 | `--am-progress-line-height` | Thickness of the line progress bar | `8px` (small `6px`) |
@@ -76,9 +76,18 @@ Customize through `theme.components.Progress` of `ConfigProvider` or by overridi
 | `--am-progress-info-color` | Progress text color | `var(--am-color-text)` |
 | `--am-progress-info-font-size` | Progress text font size | `var(--am-font-size)` |
 | `--am-progress-info-gap` | Gap between the progress bar and the text | `var(--am-margin-xs)` |
-| `--am-progress-circle-info-color` | Text color of the circular progress bar | `var(--am-color-text)` |
+| `--am-progress-circle-text-color` | Text color of the circular progress bar | `var(--am-color-text)` |
+| `--am-progress-circle-icon-font-size` | Icon size of the circular progress bar in the success / exception status | `1.3em` |
 | `--am-progress-steps-item-width` | Width of a single cell of the steps progress bar | `14px` |
 | `--am-progress-steps-gap` | Gap of the steps progress bar | `2px` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-progress-color` | `--am-progress-default-color` |
+| `--am-progress-rail-color` | `--am-progress-remaining-color` |
+| `--am-progress-circle-info-color` | `--am-progress-circle-text-color` |
 
 ## Differences from PC {#diff}
 
@@ -91,3 +100,4 @@ Customize through `theme.components.Progress` of `ConfigProvider` or by overridi
 - `classes` / `styles` only accept objects: the function form and the global `ConfigProvider` config are not supported.
 - The deprecated `width` and `gapPosition` are not supported, and `'default'` of `size` equals `'medium'`.
 - A small circular progress bar does not show the value in a tooltip on hover, the text is always displayed inside the ring and can be hidden with `showInfo`.
+- Design tokens: PC's `circleTextFontSize` is replaced by a font size computed from the circle size; the remaining variables are mobile additions.

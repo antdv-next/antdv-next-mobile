@@ -61,7 +61,7 @@ API 与 Antdv Next 的 `Tree` 对齐：`treeData`、`fieldNames`、`expandedKeys
 | expandAction | 点击节点内容时是否同时展开 / 收起（PC 端 `DirectoryTree` 的属性，移动端只支持 `click`） | `false \| 'click'` | `false` |
 | virtual | 虚拟滚动：通过 [VirtualList](/components/virtual-list) 只挂载可视区域附近的行，需要设置 `height`；`false` 时渲染全部行。未设置时跟随 `ConfigProvider` 的 `virtual` | `boolean` | `true` |
 | height | 滚动容器的高度。不设置时树随内容撑开、不产生内部滚动 | `number \| string` | - |
-| itemHeight | 行的最小高度（px），也是未测量前的预估高度 | `number` | `44`（`--am-tree-item-height`） |
+| itemHeight | 行的最小高度（px），也是未测量前的预估高度 | `number` | `44`（`--am-tree-title-height`） |
 | listHeight | `height` 的别名，与 Select / Cascader 的命名一致；同时设置时 `height` 优先 | `number \| string` | - |
 | listItemHeight | `itemHeight` 的别名，与 Select / Cascader 的命名一致；同时设置时 `itemHeight` 优先 | `number` | - |
 | rootClass | 根节点类名 | `string` | - |
@@ -145,7 +145,7 @@ const parentKeys = getPath(key).slice(0, -1).map(entity => entity.key)
 
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--am-tree-item-height` | 行的最小高度，`itemHeight` 属性会写入它 | `44px` |
+| `--am-tree-title-height` | 行的最小高度，设置 `itemHeight` 属性时以属性为准 | `44px` |
 | `--am-tree-indent-size` | 每一级的缩进 | `24px` |
 | `--am-tree-switcher-size` | 展开图标点击区域的宽度 | `40px` |
 | `--am-tree-switcher-icon-size` | 展开图标大小 | `12px` |
@@ -158,12 +158,19 @@ const parentKeys = getPath(key).slice(0, -1).map(entity => entity.key)
 | `--am-tree-title-padding-inline` | 节点内容的水平内边距 | `var(--am-padding-xs)` |
 | `--am-tree-node-radius` | 节点内容的圆角 | `var(--am-border-radius)` |
 | `--am-tree-node-active-background` | 按下时的背景色 | `var(--am-color-fill-tertiary)` |
-| `--am-tree-node-selected-background` | 选中节点的背景色 | `var(--am-color-primary-bg)` |
+| `--am-tree-node-selected-bg` | 选中节点的背景色 | `var(--am-color-primary-bg)` |
 | `--am-tree-node-selected-color` | 选中节点的文字颜色 | `var(--am-color-text)` |
 | `--am-tree-line-color` | 连接线颜色 | `var(--am-color-border)` |
 | `--am-tree-highlight-color` | `filterTreeNode` 命中节点与加载指示器的颜色 | `var(--am-color-primary)` |
 | `--am-tree-disabled-color` | 禁用节点的文字颜色 | `var(--am-color-text-disabled)` |
 | `--am-tree-level` | 当前行的层级（从 0 开始），由组件写在每一行上，用于计算缩进 | - |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-tree-item-height` | `--am-tree-title-height` |
+| `--am-tree-node-selected-background` | `--am-tree-node-selected-bg` |
 
 复选框的变量见 [Checkbox](/components/checkbox#design-token)。
 
@@ -184,3 +191,4 @@ const parentKeys = getPath(key).slice(0, -1).map(entity => entity.key)
 - 节点数据同时支持 `class`（推荐）与 PC 的 `className`。
 - 不支持 `classes` / `styles` 的函数形式，也没有已废弃的 `rootStyle` 和 `prefixCls`（类名前缀固定为 `am-tree`）；ConfigProvider 没有 `tree` 的组件级配置，仅跟随 `componentDisabled`。
 - `treeData` 的类型 `TreeDataNode` 允许任意自定义字段；配合 `ref<TreeDataNode[]>` 重新赋值时如遇 TypeScript 提示类型实例化过深，请改用 `shallowRef`（大数据量时也更快）。
+- 主题变量：不提供 PC 的 `nodeHoverBg`、`nodeHoverColor`（悬浮态为 PC 交互，按压背景见 `--am-tree-node-active-background`）与 `directoryNodeSelectedColor`、`directoryNodeSelectedBg`（没有 `DirectoryTree`）；其余变量为移动端新增。

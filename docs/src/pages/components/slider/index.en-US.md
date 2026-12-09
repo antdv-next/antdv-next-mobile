@@ -109,6 +109,7 @@ Customize through `theme.components.Slider` of `ConfigProvider` or by overriding
 | `--am-slider-handle-bg` | Handle background color | `var(--am-color-white)` |
 | `--am-slider-handle-shadow` | Handle shadow | `0 1px 4px 0 rgb(0 0 0 / 24%), 0 0 1px 0 rgb(0 0 0 / 16%)` |
 | `--am-slider-dot-border-color` | Dot border color | `var(--am-color-border)` |
+| `--am-slider-dot-active-border-color` | Border color of the dots inside the selected range | `var(--am-slider-track-bg)` |
 | `--am-slider-vertical-height` | Height in vertical mode | `200px` |
 
 ## Differences from PC {#diff}
@@ -120,3 +121,4 @@ Customize through `theme.components.Slider` of `ConfigProvider` or by overriding
 - `autoFocus`, `tabIndex`, `prefixCls` and the deprecated `handleStyle` / `trackStyle` / `railStyle` (use `styles`) are not supported.
 - Adds the `handle` slot for customizing the handle content; `focus` / `blur` are declared events (passed through attrs on PC).
 - Tapping anywhere on the rail makes the nearest handle jump to that position and it can then keep being dragged; pressing directly on a handle does not make it jump. With `draggableTrack`, pressing between the two handles drags the whole track instead.
+- Design tokens: PC's `handleSizeHover`, `handleLineWidthHover`, `railHoverBg`, `trackHoverBg` (hover), `handleActiveOutlineColor` (focus glow), `handleActiveColor` and `handleColorDisabled` (the handle has no border ring) are not provided; `handleColor` / `handleLineWidth` are replaced by `--am-slider-handle-bg` / `--am-slider-handle-shadow`, `controlSize` by the global `--am-control-height` (height of the touch area) and `trackBgDisabled` by the disabled opacity `--am-opacity-disabled`; the remaining variables are mobile additions.

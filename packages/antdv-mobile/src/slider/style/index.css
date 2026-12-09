@@ -8,6 +8,7 @@
   --am-slider-handle-bg: var(--am-color-white);
   --am-slider-handle-shadow: 0 1px 4px 0 rgb(0 0 0 / 24%), 0 0 1px 0 rgb(0 0 0 / 16%);
   --am-slider-dot-border-color: var(--am-color-border);
+  --am-slider-dot-active-border-color: var(--am-slider-track-bg);
   --am-slider-vertical-height: 200px;
 
   position: relative;
@@ -69,7 +70,7 @@
 }
 
 .am-slider-dot-active {
-  border-color: var(--am-slider-track-bg);
+  border-color: var(--am-slider-dot-active-border-color);
 }
 
 .am-slider-handle {

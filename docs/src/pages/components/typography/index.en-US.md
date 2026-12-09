@@ -144,3 +144,4 @@ Customize through `theme.components.Typography` of `ConfigProvider`, or by overr
 - With `disabled` the copy button is disabled as well (PC only changes the style) and `Typography.Link` no longer navigates.
 - There is no per-component `direction` or `prefixCls`: the direction comes from `ConfigProvider` / `dir`; `title`, `id` and `data-*` are passed to the root element as attrs.
 - Global `classes` / `styles` through the `typography` config of `ConfigProvider` are not supported, theme through `theme.components.Typography`.
+- Design tokens: every PC component token is covered (`titleMarginTop`, `titleMarginBottom`); the remaining variables are mobile additions.

@@ -55,11 +55,18 @@ Customize through `theme.components.Divider` of `ConfigProvider`, or by overridi
 | `--am-divider-color` | Line color | `var(--am-color-split)` |
 | `--am-divider-line-width` | Line thickness | `var(--am-line-width)` |
 | `--am-divider-margin` | Vertical spacing of a horizontal divider | `var(--am-margin)` |
-| `--am-divider-vertical-margin` | Horizontal spacing of a vertical divider | `var(--am-margin-xs)` |
+| `--am-divider-vertical-margin-inline` | Horizontal spacing of a vertical divider | `var(--am-margin-xs)` |
 | `--am-divider-text-color` | Title color | `var(--am-color-text)` |
 | `--am-divider-text-font-size` | Title font size | `var(--am-font-size-lg)` |
-| `--am-divider-text-padding` | Spacing between the title and the line | `var(--am-padding-sm)` |
+| `--am-divider-text-padding-inline` | Spacing between the title and the line | `var(--am-padding-sm)` |
 | `--am-divider-placement-rail-width` | Width of the short line when the title is placed at an edge | `5%` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-divider-vertical-margin` | `--am-divider-vertical-margin-inline` |
+| `--am-divider-text-padding` | `--am-divider-text-padding-inline` |
 
 ## Differences from PC {#diff}
 
@@ -71,3 +78,4 @@ Customize through `theme.components.Divider` of `ConfigProvider`, or by overridi
 - The deprecated `orientationMargin` is not supported; use `--am-divider-placement-rail-width` or `styles.content` instead.
 - `classes` / `styles` only support the object form, not the function form.
 - `prefixCls` and the component-level `divider` config of `ConfigProvider` are not supported; use `theme.components.Divider` or CSS variables. `nativeElement` is not exposed; read the root node from `$el` of the component instance.
+- Design tokens: `textPaddingInline` and `verticalMarginInline` share the PC names; PC's `orientationMargin` (a 0 - 1 ratio) is replaced by `--am-divider-placement-rail-width` (a CSS length / percentage); the remaining variables are mobile additions.

@@ -6,7 +6,7 @@
 }
 
 .am-popover {
-  --am-popover-z-index: var(--am-z-index-popup-base);
+  --am-popover-z-index: var(--am-popover-z-index-popup, var(--am-z-index-popup-base));
   --am-popover-bg: var(--am-color-bg-elevated);
   --am-popover-color: var(--am-color-text);
   --am-popover-title-color: var(--am-color-text-heading);

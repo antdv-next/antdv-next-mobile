@@ -106,18 +106,30 @@ Customize through `theme.components.Tabs` of `ConfigProvider` or by overriding t
 | --- | --- | --- |
 | `--am-tabs-height` | Tab bar height | `44px` |
 | `--am-tabs-background` | Tab bar background color | `var(--am-color-bg-container)` |
-| `--am-tabs-color` | Tab text color | `var(--am-color-text)` |
-| `--am-tabs-active-color` | Active tab text color | `var(--am-color-primary)` |
-| `--am-tabs-font-size` | Tab font size | `var(--am-font-size-lg)` |
+| `--am-tabs-item-color` | Tab text color | `var(--am-color-text)` |
+| `--am-tabs-item-selected-color` | Active tab text color | `var(--am-color-primary)` |
+| `--am-tabs-title-font-size` | Tab font size | `var(--am-font-size-lg)` |
+| `--am-tabs-title-font-size-sm` | Tab font size of the small size | `var(--am-font-size)` |
+| `--am-tabs-title-font-size-lg` | Tab font size of the large size | `var(--am-font-size-xl)` |
 | `--am-tabs-tab-padding-inline` | Horizontal padding of a tab | `var(--am-padding-sm)` |
 | `--am-tabs-ink-bar-width` | Ink bar width | `24px` |
 | `--am-tabs-ink-bar-height` | Ink bar height | `2px` |
 | `--am-tabs-ink-bar-color` | Ink bar color | `var(--am-color-primary)` |
 | `--am-tabs-ink-bar-radius` | Ink bar border radius | `2px` |
-| `--am-tabs-card-background` | Tab bar background color of the card type | `var(--am-color-fill-tertiary)` |
+| `--am-tabs-card-bg` | Tab bar background color of the card type | `var(--am-color-fill-tertiary)` |
 | `--am-tabs-capsule-height` | Capsule tab height | `30px` |
 | `--am-tabs-capsule-background` | Capsule tab background color | `var(--am-color-fill-tertiary)` |
 | `--am-tabs-z-index` | The z-index when sticky | `99` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-tabs-color` | `--am-tabs-item-color` |
+| `--am-tabs-active-color` | `--am-tabs-item-selected-color` |
+| `--am-tabs-font-size` | `--am-tabs-title-font-size` |
+| `--am-tabs-font-size` (small / large) | `--am-tabs-title-font-size-sm` / `--am-tabs-title-font-size-lg` |
+| `--am-tabs-card-background` | `--am-tabs-card-bg` |
 
 ## Differences from PC {#diff}
 
@@ -134,3 +146,4 @@ Customize through `theme.components.Tabs` of `ConfigProvider` or by overriding t
 - `key` supports `number` and `label` is optional (the `labelRender` slot can provide it); the type of `TabsItem` does not accept arbitrary extra fields.
 - When `animated` is `true` the content area slides when switching (it fades on PC).
 - `classes` / `styles` only support the object form; `size` is `'small' \| 'middle' \| 'large'`; the direction comes from `direction` of `ConfigProvider`, there are no `direction`, `prefixCls` and `locale` props.
+- Design tokens: PC's `zIndexPopup` (there is no "more" dropdown, `--am-tabs-z-index` is the sticky layer), `itemHoverColor`, `horizontalMargin`, `horizontalItemMargin`, `horizontalItemMarginRTL`, `verticalItemPadding`, `verticalItemMargin` and `cardGutter` are not provided; `cardHeight` / `cardPadding` / `horizontalItemPadding` (with `SM` / `LG`) and `horizontalItemGutter` are replaced by `--am-tabs-height` and `--am-tabs-tab-padding-inline` (a tab is a fixed-height touch target shared by every type), `itemActiveColor` by the pressed opacity `--am-opacity-active`; the remaining variables are mobile additions.

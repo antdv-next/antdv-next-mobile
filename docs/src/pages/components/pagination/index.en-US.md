@@ -73,15 +73,26 @@ Customize through `theme.components.Pagination` of `ConfigProvider`, or by overr
 | Token | Description | Default |
 | --- | --- | --- |
 | `--am-pagination-item-size` | Page item size | `34px` |
+| `--am-pagination-item-size-sm` | Size of a small page item | `28px` |
+| `--am-pagination-item-size-lg` | Size of a large page item | `40px` |
 | `--am-pagination-item-gap` | Gap between page items | `4px` |
 | `--am-pagination-font-size` | Font size | `var(--am-font-size)` |
 | `--am-pagination-color` | Text color | `var(--am-color-text)` |
-| `--am-pagination-item-background` | Page item background color | `transparent` |
+| `--am-pagination-item-bg` | Page item background color | `transparent` |
 | `--am-pagination-item-active-color` | Text color of the current page | `var(--am-color-text-light-solid)` |
-| `--am-pagination-item-active-background` | Background color of the current page | `var(--am-color-primary)` |
+| `--am-pagination-item-active-bg` | Background color of the current page | `var(--am-color-primary)` |
+| `--am-pagination-item-active-color-disabled` | Text color of the current page when disabled | `var(--am-color-text-disabled)` |
+| `--am-pagination-item-active-bg-disabled` | Background color of the current page when disabled | `var(--am-color-fill-secondary)` |
 | `--am-pagination-item-border-radius` | Page item border radius | `var(--am-border-radius)` |
 | `--am-pagination-simple-button-background` | Button background color in simple mode | `var(--am-color-fill-tertiary)` |
 | `--am-pagination-simple-button-padding-inline` | Horizontal padding of the buttons in simple mode | `var(--am-padding)` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-pagination-item-background` | `--am-pagination-item-bg` |
+| `--am-pagination-item-active-background` | `--am-pagination-item-active-bg` |
 
 ## Differences from PC {#diff}
 
@@ -92,3 +103,4 @@ Customize through `theme.components.Pagination` of `ConfigProvider`, or by overr
 - `showQuickJumper`, `showTitle` (native title tooltips need hover) and `responsive` (the layout is always the narrow one) are not supported.
 - There is no `locale` prop: the texts come from `Pagination.prev` / `Pagination.next` of the `ConfigProvider` locale, and can be replaced per instance with `prevIcon` / `nextIcon`.
 - `classes` / `styles` only accept the object form, not the function form; `size` is `'small' | 'middle' | 'large'` (PC: `medium`).
+- Design tokens: PC's `itemActiveColorHover` (hover state), `itemInputBg` and `miniOptionsSizeChangerTop` (no jump input or size changer) are not provided; `itemLinkBg` is replaced by `--am-pagination-item-bg` (prev / next look like page items) and, in simple mode, `--am-pagination-simple-button-background`; the remaining variables are mobile additions.

@@ -109,7 +109,8 @@ API 与 Antdv Next 的 `InputNumber` 对齐，移动端默认使用 `mode="spinn
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
 | `--am-input-number-height` | 高度（同时也是按钮宽度） | `var(--am-control-height-sm)` |
-| `--am-input-number-font-size` | 文字大小 | `var(--am-font-size-lg)` |
+| `--am-input-number-input-font-size` | 文字大小 | `var(--am-font-size-lg)` |
+| `--am-input-number-padding-inline` | 输入区水平内边距 | `var(--am-padding-xxs)`（`mode="input"` 为 `var(--am-padding-sm)`） |
 | `--am-input-number-input-width` | 步进器中输入区的宽度 | `48px` |
 | `--am-input-number-gap` | 按钮与输入区的间距 | `2px` |
 | `--am-input-number-border-radius` | 圆角 | `var(--am-border-radius-sm)` |
@@ -118,10 +119,21 @@ API 与 Antdv Next 的 `InputNumber` 对齐，移动端默认使用 `mode="spinn
 | `--am-input-number-filled-background` | `filled` / `borderless` 形态输入区背景色 | `var(--am-color-fill-tertiary)` |
 | `--am-input-number-border-color` | 边框颜色 | `var(--am-color-border)` |
 | `--am-input-number-active-border-color` | 聚焦时的边框与光标颜色 | `var(--am-color-primary)` |
+| `--am-input-number-active-bg` | `filled` 形态聚焦时输入区的背景色 | `var(--am-input-number-background)` |
 | `--am-input-number-action-color` | 按钮图标颜色 | `var(--am-color-primary)` |
-| `--am-input-number-action-background` | 按钮背景色 | `var(--am-color-fill-tertiary)` |
-| `--am-input-number-action-active-background` | 按钮按压背景色 | `var(--am-color-fill)` |
+| `--am-input-number-handle-bg` | 按钮背景色 | `var(--am-color-fill-tertiary)` |
+| `--am-input-number-handle-active-bg` | 按钮按压背景色 | `var(--am-color-fill)` |
+| `--am-input-number-handle-width` | 按钮宽度 | `var(--am-input-number-height)` |
+| `--am-input-number-handle-font-size` | 按钮图标大小 | `0.85em` |
 | `--am-input-number-clear-size` | 清除图标大小 | `16px` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-input-number-font-size` | `--am-input-number-input-font-size` |
+| `--am-input-number-action-background` | `--am-input-number-handle-bg` |
+| `--am-input-number-action-active-background` | `--am-input-number-handle-active-bg` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -136,3 +148,4 @@ API 与 Antdv Next 的 `InputNumber` 对齐，移动端默认使用 `mode="spinn
 - `classes` / `styles` 仅支持对象形式，且没有 `actions`（两个按钮分列两侧，没有共同的容器，请使用 `action`）。
 - `stringMode` 基于原生数值运算，不提供超出 `Number` 精度的高精度小数支持。
 - `min` / `max` 缺省时不限制范围。
+- 主题变量：不提供 PC 的 `handleVisible`、`handleHoverColor`、`handleBorderColor`、`filledHandleBg`、`handleOpacity`、`handleVisibleWidth`、`addonBg`、`hoverBorderColor`、`hoverBg`、`activeShadow`、`errorActiveShadow`、`warningActiveShadow`（悬浮显示的小箭头、前后置标签与聚焦外发光为 PC 交互）；`controlWidth` 由 `--am-input-number-input-width` 代替，`paddingBlock` / `paddingBlockSM` / `paddingBlockLG` 由 `--am-input-number-height` 代替，`paddingInlineSM` / `paddingInlineLG`、`inputFontSizeSM` / `inputFontSizeLG` 由不区分尺寸的 `--am-input-number-padding-inline`、`--am-input-number-input-font-size` 代替；其余变量为移动端新增。

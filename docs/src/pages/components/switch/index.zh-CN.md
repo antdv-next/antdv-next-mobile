@@ -83,17 +83,36 @@ API 与 Antdv Next 的 `Switch` 对齐：`v-model:checked`、`checkedChildren` /
 
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--am-switch-height` | 开关高度 | `30px`（small：`22px`） |
-| `--am-switch-min-width` | 开关最小宽度 | `50px`（small：`36px`） |
+| `--am-switch-track-height` | 开关高度 | `30px`（small：`22px`） |
+| `--am-switch-track-height-sm` | 小号开关高度 | `22px` |
+| `--am-switch-track-min-width` | 开关最小宽度 | `50px`（small：`36px`） |
+| `--am-switch-track-min-width-sm` | 小号开关最小宽度 | `36px` |
 | `--am-switch-handle-size` | 滑块尺寸 | `26px`（small：`18px`） |
-| `--am-switch-padding` | 滑块与轨道的间距 | `2px` |
+| `--am-switch-handle-size-sm` | 小号开关滑块尺寸 | `18px` |
+| `--am-switch-track-padding` | 滑块与轨道的间距 | `2px` |
 | `--am-switch-font-size` | 内容文字大小 | `var(--am-font-size-sm)` |
 | `--am-switch-color` | 选中时的背景色 | `var(--am-color-primary)` |
 | `--am-switch-color-active` | 选中时按压的背景色 | `var(--am-color-primary-active)` |
 | `--am-switch-bg` | 未选中时的背景色 | `var(--am-color-text-quaternary)` |
 | `--am-switch-bg-active` | 未选中时按压的背景色 | `var(--am-color-text-tertiary)` |
 | `--am-switch-handle-bg` | 滑块背景色 | `var(--am-color-white)` |
+| `--am-switch-handle-shadow` | 滑块阴影 | `var(--am-box-shadow-secondary)` |
+| `--am-switch-inner-min-margin` | 内容区域最小边距（远离滑块的一侧） | `calc(var(--am-switch-padding) * 2 + 6px)` |
+| `--am-switch-inner-max-margin` | 内容区域最大边距（滑块所在的一侧） | `calc(var(--am-switch-handle-size) + var(--am-switch-padding) * 2 + 2px)` |
+| `--am-switch-inner-min-margin-sm` | 小号开关内容区域最小边距 | `var(--am-switch-inner-min-margin)` |
+| `--am-switch-inner-max-margin-sm` | 小号开关内容区域最大边距 | `var(--am-switch-inner-max-margin)` |
 | `--am-switch-duration` | 动画时长 | `var(--am-motion-duration-mid)` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-switch-height` | `--am-switch-track-height` |
+| `--am-switch-height`（small） | `--am-switch-track-height-sm` |
+| `--am-switch-min-width` | `--am-switch-track-min-width` |
+| `--am-switch-min-width`（small） | `--am-switch-track-min-width-sm` |
+| `--am-switch-padding` | `--am-switch-track-padding` |
+| `--am-switch-handle-size`（small） | `--am-switch-handle-size-sm` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -104,3 +123,4 @@ API 与 Antdv Next 的 `Switch` 对齐：`v-model:checked`、`checkedChildren` /
 - `size` 的标准值是 `'middle'`（全库统一），`'medium'` / `'default'` 仅作为别名接受。
 - 受控值变回 `undefined` 时保持最后一次的状态，PC 会重置为 `unCheckedValue`。
 - `classes` / `styles` 只支持对象形式，不支持函数形式；不支持 `prefixCls`，也没有 `ConfigProvider` 的 `switch` 组件级配置，请使用 `theme.components.Switch` 或 CSS 变量。
+- 主题变量：已覆盖 PC 的全部组件变量（`trackHeight`、`handleSize`、`innerMinMargin` 等，含 `SM` 系列），其余变量为移动端新增。

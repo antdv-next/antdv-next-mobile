@@ -6,6 +6,10 @@
   --am-form-label-width: 5.6em;
   --am-form-label-color: var(--am-color-text);
   --am-form-label-gap: var(--am-padding-sm);
+  --am-form-label-required-mark-color: var(--am-color-error);
+  --am-form-label-colon-margin-inline-start: 2px;
+  --am-form-label-colon-margin-inline-end: 0;
+  --am-form-vertical-label-margin: 0 0 var(--am-margin-xxs);
   --am-form-item-padding-block: 9px;
   --am-form-item-padding-inline: var(--am-padding);
   --am-form-item-content-min-height: 30px;
@@ -110,6 +114,7 @@
   min-height: var(--am-form-item-content-min-height);
   margin-inline-end: var(--am-form-label-gap);
   color: var(--am-form-label-color);
+  font-size: var(--am-form-label-font-size, inherit);
 }
 
 .am-form-item-label > label {
@@ -138,14 +143,14 @@
 }
 
 .am-form-item-colon::after {
-  margin-inline: 2px 0;
+  margin-inline: var(--am-form-label-colon-margin-inline-start) var(--am-form-label-colon-margin-inline-end);
   content: ':';
 }
 
 .am-form-item-required-mark {
   flex: none;
   margin-inline-end: 4px;
-  color: var(--am-color-error);
+  color: var(--am-form-label-required-mark-color);
   font-family: SimSun, sans-serif;
   line-height: 1;
 }
@@ -253,10 +258,9 @@
 .am-form-item-vertical > .am-form-item-label {
   width: auto;
   min-height: 0;
-  margin-inline-end: 0;
-  margin-bottom: var(--am-margin-xxs);
+  margin: var(--am-form-vertical-label-margin);
   color: var(--am-color-text-secondary);
-  font-size: var(--am-font-size);
+  font-size: var(--am-form-label-font-size, var(--am-font-size));
 }
 
 /* ---------- rtl ---------- */

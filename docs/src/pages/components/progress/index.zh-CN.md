@@ -68,8 +68,8 @@ API 与 Antdv Next 的 `Progress` 对齐：`type`（`line` / `circle` / `dashboa
 
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--am-progress-color` | 进度条默认颜色 | `var(--am-color-primary)` |
-| `--am-progress-rail-color` | 轨道颜色 | `var(--am-color-fill-secondary)` |
+| `--am-progress-default-color` | 进度条默认颜色 | `var(--am-color-primary)` |
+| `--am-progress-remaining-color` | 轨道颜色 | `var(--am-color-fill-secondary)` |
 | `--am-progress-success-color` | 成功状态颜色 | `var(--am-color-success)` |
 | `--am-progress-exception-color` | 异常状态颜色 | `var(--am-color-error)` |
 | `--am-progress-line-height` | 条形进度条粗细 | `8px`（small `6px`） |
@@ -77,9 +77,18 @@ API 与 Antdv Next 的 `Progress` 对齐：`type`（`line` / `circle` / `dashboa
 | `--am-progress-info-color` | 进度文字颜色 | `var(--am-color-text)` |
 | `--am-progress-info-font-size` | 进度文字字号 | `var(--am-font-size)` |
 | `--am-progress-info-gap` | 进度条与文字的间距 | `var(--am-margin-xs)` |
-| `--am-progress-circle-info-color` | 环形进度条文字颜色 | `var(--am-color-text)` |
+| `--am-progress-circle-text-color` | 环形进度条文字颜色 | `var(--am-color-text)` |
+| `--am-progress-circle-icon-font-size` | 环形进度条成功 / 异常状态图标的大小 | `1.3em` |
 | `--am-progress-steps-item-width` | 步骤进度条单格宽度 | `14px` |
 | `--am-progress-steps-gap` | 步骤进度条间距 | `2px` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-progress-color` | `--am-progress-default-color` |
+| `--am-progress-rail-color` | `--am-progress-remaining-color` |
+| `--am-progress-circle-info-color` | `--am-progress-circle-text-color` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -92,3 +101,4 @@ API 与 Antdv Next 的 `Progress` 对齐：`type`（`line` / `circle` / `dashboa
 - `classes` / `styles` 仅支持对象形式，不支持函数形式与 `ConfigProvider` 的全局配置。
 - 不支持已废弃的 `width`、`gapPosition`，`size` 的 `'default'` 取值等同于 `'medium'`。
 - 小尺寸环形进度条不会在 hover 时用气泡展示数值，文字始终显示在圆环内，可通过 `showInfo` 隐藏。
+- 主题变量：PC 的 `circleTextFontSize` 由组件按圆环尺寸自动计算的字号代替；其余变量为移动端新增。

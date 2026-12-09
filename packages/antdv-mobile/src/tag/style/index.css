@@ -7,11 +7,11 @@
   --am-tag-icon-gap: 4px;
   /* resolved by color / variant classes */
   --am-tag-c: var(--am-color-text);
-  --am-tag-color: var(--am-color-text);
-  --am-tag-bg: var(--am-color-fill-secondary);
+  --am-tag-color: var(--am-tag-default-color, var(--am-color-text));
+  --am-tag-bg: var(--am-tag-default-bg, var(--am-color-fill-secondary));
   --am-tag-outlined-bg: var(--am-color-bg-container);
   --am-tag-border-color: var(--am-color-border);
-  --am-tag-solid-color: var(--am-color-bg-container);
+  --am-tag-solid-color: var(--am-tag-solid-text-color, var(--am-color-bg-container));
 
   display: inline-flex;
   gap: var(--am-tag-icon-gap);

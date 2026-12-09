@@ -139,12 +139,12 @@ const [api, ContextHolder] = notification.useNotification()
 
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--am-notification-z-index` | 层级（未自动分配时） | `2010` |
+| `--am-notification-z-index-popup` | 层级（未自动分配时） | `2010` |
 | `--am-notification-top` | 距离顶部的位置 | `8px` |
 | `--am-notification-bottom` | 距离底部的位置 | `8px` |
 | `--am-notification-margin` | 卡片与屏幕左右边缘的距离 | `var(--am-margin-sm)` |
 | `--am-notification-gap` | 多条通知之间的间距 | `var(--am-margin-xs)` |
-| `--am-notification-max-width` | 卡片最大宽度（平板 / 横屏时居中） | `480px` |
+| `--am-notification-width` | 卡片最大宽度（平板 / 横屏时居中） | `480px` |
 | `--am-notification-bg` | 背景色 | `var(--am-color-bg-elevated)` |
 | `--am-notification-color` | 文字颜色 | `var(--am-color-text)` |
 | `--am-notification-title-color` | 标题颜色 | `var(--am-color-text-heading)` |
@@ -158,9 +158,17 @@ const [api, ContextHolder] = notification.useNotification()
 | `--am-notification-close-size` | 关闭按钮宽度 | `24px` |
 | `--am-notification-close-color` | 关闭按钮颜色 | `var(--am-color-icon)` |
 | `--am-notification-progress-height` | 进度条高度 | `2px` |
-| `--am-notification-progress-color` | 进度条颜色 | `var(--am-color-primary)` |
+| `--am-notification-progress-bg` | 进度条颜色 | `var(--am-color-primary)` |
 | `--am-notification-stack-offset` | 堆叠时后面的卡片露出的距离 | `8px` |
 | `--am-notification-stack-scale` | 堆叠时每层卡片缩小的比例 | `0.05` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-notification-z-index` | `--am-notification-z-index-popup` |
+| `--am-notification-max-width` | `--am-notification-width` |
+| `--am-notification-progress-color` | `--am-notification-progress-bg` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -176,3 +184,4 @@ const [api, ContextHolder] = notification.useNotification()
 - `classes` / `styles` 只支持对象形式（不支持函数形式）；没有 `listContent` 语义节点（列表本身就是内容容器）。
 - `ConfigProvider` 没有 `notification` 组件配置，请使用 `notification.config()`、`useNotification(config)` 或 `<am-app :notification>`。
 - 不支持 `prefixCls`、`rtl`（方向跟随 `ConfigProvider` 的 `direction`）、`getContainer` 返回 `ShadowRoot`。
+- 主题变量：不提供 PC 的 `colorSuccessBg`、`colorErrorBg`、`colorInfoBg`、`colorWarningBg`（卡片不按类型着色）；`width` 是卡片的最大宽度（窄屏时始终通栏）；其余变量为移动端新增。

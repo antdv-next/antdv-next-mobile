@@ -111,15 +111,24 @@ API 与 Antdv Next 的 `Descriptions` 对齐：通过 `items` 配置字段（或
 | `--am-descriptions-title-margin-bottom` | 标题下边距 | `var(--am-margin-sm)` |
 | `--am-descriptions-label-color` | 标签颜色 | `var(--am-color-text-tertiary)` |
 | `--am-descriptions-content-color` | 内容颜色 | `var(--am-color-text)` |
+| `--am-descriptions-extra-color` | 操作区域文字颜色 | `var(--am-descriptions-content-color)` |
 | `--am-descriptions-font-size` | 文字大小 | `var(--am-font-size)` |
 | `--am-descriptions-item-padding-bottom` | 列表项下边距 | `var(--am-padding-sm)` |
-| `--am-descriptions-column-gap` | 列间距 | `var(--am-margin)` |
-| `--am-descriptions-colon-margin-end` | 冒号与内容的间距 | `8px` |
+| `--am-descriptions-item-padding-end` | 列间距 | `var(--am-margin)` |
+| `--am-descriptions-colon-margin-right` | 冒号与内容的间距 | `8px` |
+| `--am-descriptions-colon-margin-left` | 冒号与标签的间距 | `2px` |
 | `--am-descriptions-label-width` | 带边框水平布局下标签的宽度 | `30%` |
 | `--am-descriptions-label-bg` | 带边框时标签的背景色 | `var(--am-color-fill-alter)` |
 | `--am-descriptions-border-color` | 边框颜色 | `var(--am-color-border-secondary)` |
 | `--am-descriptions-border-radius` | 带边框时的圆角 | `var(--am-border-radius)` |
 | `--am-descriptions-cell-padding` | 带边框时单元格内边距 | `var(--am-padding-sm) var(--am-padding)` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-descriptions-column-gap` | `--am-descriptions-item-padding-end` |
+| `--am-descriptions-colon-margin-end` | `--am-descriptions-colon-margin-right` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -131,3 +140,4 @@ API 与 Antdv Next 的 `Descriptions` 对齐：通过 `items` 配置字段（或
 - `labelRender` / `contentRender` 的 `item` 参数是原始的列表项，不带 PC 端内部计算出的 `span` / `filled`。
 - `classes` / `styles` 只支持对象，不支持函数形式；不支持 `prefixCls`，也没有 ConfigProvider 的 `descriptions` 组件级配置，请使用 `theme.components.Descriptions` 或 CSS 变量。
 - `DescriptionsItemType.children` 是移动端独有的已废弃别名（PC 端没有），请使用 `content`。
+- 主题变量：已覆盖 PC 的全部组件变量；`itemPaddingEnd` 作用于列间距（网格 `column-gap`，最后一列没有尾部留白），`colonMarginRight` / `colonMarginLeft` 按书写方向生效（RTL 下自动翻转）；其余变量为移动端新增。

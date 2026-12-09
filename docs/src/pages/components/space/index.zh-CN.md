@@ -114,6 +114,8 @@ const compact = useCompactItemContext()
 | `--am-space-gap-small` | `size="small"` 的间距 | `var(--am-padding-xs)` |
 | `--am-space-gap-middle` | `size="middle"` 的间距 | `var(--am-padding)` |
 | `--am-space-gap-large` | `size="large"` 的间距 | `var(--am-padding-lg)` |
+| `--am-space-addon-padding-inline` | `Space.Addon` 的水平内边距（声明在 `.am-space-addon` 上） | `var(--am-padding-sm)`（small：`var(--am-padding-xs)`，large：`var(--am-padding)`） |
+| `--am-space-addon-padding-block` | `Space.Addon` 的垂直内边距（声明在 `.am-space-addon` 上） | `0px` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -123,3 +125,4 @@ const compact = useCompactItemContext()
 - `Space.Compact` 的 `block` 会让输入框与选择字段平分剩余宽度；其中 `InputNumber` 的步进器模式会给加减按钮加上边框以对齐接缝。
 - 额外导出 `useCompactItemContext`，供自定义组件参与组合。
 - 不支持通过 `ConfigProvider` 的 `space` 配置全局 `size` / `classes` / `styles`（全局间距请用主题变量）；`classes` / `styles` 仅支持对象形式；不支持 `prefixCls`。
+- 主题变量：已覆盖 PC 的全部组件变量（`addonPaddingInline`、`addonPaddingBlock`），其余变量为移动端新增。

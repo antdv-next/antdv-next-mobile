@@ -77,10 +77,18 @@ Customize through `theme.components.Rate` of `ConfigProvider`, or override the C
 
 | Token | Description | Default |
 | --- | --- | --- |
-| `--am-rate-size` | Star size | `24px` (small `18px` / large `32px`) |
+| `--am-rate-star-size` | Star size | `24px` (`--am-rate-star-size-sm` `18px` / `--am-rate-star-size-lg` `32px`) |
 | `--am-rate-gap` | Gap between stars | `var(--am-margin-xs)` |
-| `--am-rate-color` | Selected color | `var(--am-color-warning)` |
-| `--am-rate-color-inactive` | Unselected color | `var(--am-color-fill)` |
+| `--am-rate-star-color` | Selected color | `var(--am-color-warning)` |
+| `--am-rate-star-bg` | Unselected color | `var(--am-color-fill)` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-rate-size` | `--am-rate-star-size` |
+| `--am-rate-color` | `--am-rate-star-color` |
+| `--am-rate-color-inactive` | `--am-rate-star-bg` |
 
 ## Differences from PC {#diff}
 
@@ -92,3 +100,4 @@ Customize through `theme.components.Rate` of `ConfigProvider`, or override the C
 - The default `size` is spelled `'middle'` (consistent with the other components of this library), the PC value `'medium'` is accepted as well.
 - `keyboard` handles the left and right arrow keys only; the stars themselves are not focusable and do not respond to Enter (on PC every star can be reached with Tab and selected with Enter).
 - The default star size is larger (24px), and the touch area of each star is enlarged.
+- Design tokens: `starSize` (with `starSizeSM` / `starSizeLG`), `starColor` and `starBg` use the PC names; PC's `starHoverScale` is not provided (scaling on hover is a PC interaction, the press feedback is a fixed shrink); `--am-rate-gap` is a mobile addition.

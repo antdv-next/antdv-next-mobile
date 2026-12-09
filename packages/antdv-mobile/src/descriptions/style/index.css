@@ -7,8 +7,10 @@
   --am-descriptions-content-color: var(--am-color-text);
   --am-descriptions-font-size: var(--am-font-size);
   --am-descriptions-item-padding-bottom: var(--am-padding-sm);
-  --am-descriptions-column-gap: var(--am-margin);
-  --am-descriptions-colon-margin-end: 8px;
+  --am-descriptions-column-gap: var(--am-descriptions-item-padding-end, var(--am-margin));
+  --am-descriptions-colon-margin-end: var(--am-descriptions-colon-margin-right, 8px);
+  --am-descriptions-colon-margin-left: 2px;
+  --am-descriptions-extra-color: var(--am-descriptions-content-color);
   --am-descriptions-label-width: 30%;
   --am-descriptions-label-bg: var(--am-color-fill-alter);
   --am-descriptions-border-color: var(--am-color-border-secondary);
@@ -54,7 +56,7 @@
 .am-descriptions-extra {
   flex: none;
   margin-inline-start: auto;
-  color: var(--am-descriptions-content-color);
+  color: var(--am-descriptions-extra-color);
 }
 
 /* ---------- view ---------- */
@@ -79,7 +81,7 @@
 .am-descriptions-item-label::after {
   position: relative;
   inset-block-start: -0.5px;
-  margin-inline: 2px var(--am-descriptions-colon-margin-end);
+  margin-inline: var(--am-descriptions-colon-margin-left) var(--am-descriptions-colon-margin-end);
   content: ':';
 }
 

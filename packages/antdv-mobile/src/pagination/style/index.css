@@ -4,9 +4,11 @@
   --am-pagination-item-gap: 4px;
   --am-pagination-font-size: var(--am-font-size);
   --am-pagination-color: var(--am-color-text);
-  --am-pagination-item-background: transparent;
+  --am-pagination-item-background: var(--am-pagination-item-bg, transparent);
   --am-pagination-item-active-color: var(--am-color-text-light-solid);
-  --am-pagination-item-active-background: var(--am-color-primary);
+  --am-pagination-item-active-background: var(--am-pagination-item-active-bg, var(--am-color-primary));
+  --am-pagination-item-active-color-disabled: var(--am-color-text-disabled);
+  --am-pagination-item-active-bg-disabled: var(--am-color-fill-secondary);
   --am-pagination-item-border-radius: var(--am-border-radius);
   --am-pagination-simple-button-background: var(--am-color-fill-tertiary);
   --am-pagination-simple-button-padding-inline: var(--am-padding);
@@ -132,21 +134,21 @@
 
 /* ---------- sizes ---------- */
 .am-pagination-sm {
-  --am-pagination-item-size: 28px;
+  --am-pagination-item-size: var(--am-pagination-item-size-sm, 28px);
   --am-pagination-font-size: var(--am-font-size-sm);
   --am-pagination-item-border-radius: var(--am-border-radius-sm);
   --am-pagination-simple-button-padding-inline: var(--am-padding-sm);
 }
 
 .am-pagination-lg {
-  --am-pagination-item-size: 40px;
+  --am-pagination-item-size: var(--am-pagination-item-size-lg, 40px);
   --am-pagination-font-size: var(--am-font-size-lg);
 }
 
 /* ---------- disabled ---------- */
 .am-pagination-disabled .am-pagination-item-active {
-  color: var(--am-color-text-disabled);
-  background: var(--am-color-fill-secondary);
+  color: var(--am-pagination-item-active-color-disabled);
+  background: var(--am-pagination-item-active-bg-disabled);
 }
 
 .am-pagination-disabled .am-pagination-simple-current {

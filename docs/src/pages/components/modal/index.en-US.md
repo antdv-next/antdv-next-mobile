@@ -217,7 +217,7 @@ Customize through `theme.components.Modal` of `ConfigProvider`, or override the 
 | --- | --- | --- |
 | `--am-modal-width` | Width of the modal | `300px` |
 | `--am-modal-border-radius` | Border radius | `var(--am-border-radius-xl)` |
-| `--am-modal-bg` | Background color | `var(--am-color-bg-elevated)` |
+| `--am-modal-content-bg` | Background color | `var(--am-color-bg-elevated)` |
 | `--am-modal-content-padding` | Padding of the title and content area | `var(--am-padding-lg) var(--am-padding-md) var(--am-padding-md)` |
 | `--am-modal-title-font-size` | Font size of the title | `var(--am-font-size-xl)` |
 | `--am-modal-title-color` | Color of the title | `var(--am-color-text-heading)` |
@@ -226,6 +226,12 @@ Customize through `theme.components.Modal` of `ConfigProvider`, or override the 
 | `--am-modal-body-max-height` | Maximum height of the content area, scrolls when exceeded | `60vh` |
 | `--am-modal-action-height` | Height of the footer buttons | `50px` |
 | `--am-modal-action-font-size` | Font size of the footer buttons | `var(--am-font-size-lg)` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-modal-bg` | `--am-modal-content-bg` |
 
 ## Differences from PC {#diff}
 
@@ -241,3 +247,4 @@ Customize through `theme.components.Modal` of `ConfigProvider`, or override the 
 - In static methods the mask, the close button and ESC follow the same `onCancel(close)` / Promise rules as the Cancel button (PC always closes directly); when the Promise returned by `onOk` / `onCancel` rejects the modal stays open and nothing is thrown.
 - `modalRender`, `mousePosition`, `focusable`, `focusTriggerAfterClose`, `autoFocusButton`, `wrapClassName`, `wrapProps`, `transitionName`, `maskTransitionName`, the props deprecated on PC (`destroyOnClose`, `bodyStyle`, `maskStyle`) and `prefixCls` are not supported.
 - Global configuration through the `modal` prop of `ConfigProvider` is not supported, use `theme.components.Modal` for the design tokens.
+- Design tokens: `headerBg` and `footerBg` are replaced by `--am-modal-content-bg` (the dialog has a single surface); `titleLineHeight` is not provided (the title line height follows `--am-line-height-lg`), nor are PC's internal tokens `headerPadding`, `headerBorderBottom`, `headerMarginBottom`, `bodyPadding`, `footerPadding`, `footerBorderTop`, `footerBorderRadius`, `footerMarginTop`, `confirmBodyPadding`, `confirmIconMarginInlineEnd` and `confirmBtnsMarginTop`; the remaining variables are mobile additions.

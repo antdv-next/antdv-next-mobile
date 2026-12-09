@@ -104,6 +104,7 @@ API 与 Antdv Next 的 `Steps` 对齐（`items`、`current`、`status`、`orient
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
 | `--am-steps-icon-size` | 图标容器尺寸 | `28px` |
+| `--am-steps-icon-size-sm` | 小号步骤条的图标容器尺寸 | `22px` |
 | `--am-steps-icon-font-size` | 序号字号 | `var(--am-font-size)` |
 | `--am-steps-custom-icon-font-size` | 自定义图标字号 | `22px` |
 | `--am-steps-dot-size` | 点状步骤条的圆点尺寸 | `8px` |
@@ -120,6 +121,12 @@ API 与 Antdv Next 的 `Steps` 对齐（`items`、`current`、`status`、`orient
 | `--am-steps-wait-color` | 等待中的颜色 | `var(--am-color-text-tertiary)` |
 | `--am-steps-item-gap` | 竖向步骤之间的间距 | `var(--am-padding)` |
 
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-steps-icon-size`（small） | `--am-steps-icon-size-sm` |
+
 ## 与 PC 端的差异 {#diff}
 
 - 水平方向的 `titlePlacement` 默认为 `vertical`（标题在图标下方），更适合窄屏；PC 端默认为 `horizontal`。
@@ -131,3 +138,4 @@ API 与 Antdv Next 的 `Steps` 对齐（`items`、`current`、`status`、`orient
 - `variant` 不读取 `ConfigProvider` 的全局配置，未设置时固定为 `filled`。
 - 不传 `current` 时组件内部维护当前步骤（非受控），PC 端只支持受控；可点击时当前步骤不带 `role="button"`（除非设置了 `onClick`）。
 - `change` 与 `update:current` 的触发顺序为先 `update:current` 后 `change`（PC 端相反）。
+- 主题变量：不提供 PC 的 `iconTop`、`customIconTop`（图标由 flex 居中）、`navArrowColor`、`navContentMaxWidth`（没有 `navigation` 类型）与已废弃的 `descriptionMaxWidth`；`customIconSize` 由 `--am-steps-icon-size` 代替（自定义图标共用图标容器），`dotCurrentSize` 由当前圆点固定放大 1.25 倍代替；`titleLineHeight` 在 PC 已废弃，移动端仍用于标题行高（长度值）；其余变量为移动端新增。

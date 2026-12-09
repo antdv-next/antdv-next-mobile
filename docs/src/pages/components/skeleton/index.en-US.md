@@ -138,14 +138,24 @@ Customize through `theme.components.Skeleton` of `ConfigProvider`, or override t
 
 | Token | Description | Default |
 | --- | --- | --- |
-| `--am-skeleton-color` | Color of the placeholder blocks | `var(--am-color-fill-secondary)` |
-| `--am-skeleton-color-highlight` | Highlight color of the animation | `var(--am-color-fill)` |
+| `--am-skeleton-gradient-from-color` | Color of the placeholder blocks | `var(--am-color-fill-secondary)` |
+| `--am-skeleton-gradient-to-color` | Highlight color of the animation | `var(--am-color-fill)` |
 | `--am-skeleton-title-height` | Title height | `16px` |
-| `--am-skeleton-paragraph-height` | Height of a paragraph row | `16px` |
+| `--am-skeleton-paragraph-li-height` | Height of a paragraph row | `16px` |
+| `--am-skeleton-paragraph-margin-top` | Gap between the title and the paragraph | `var(--am-margin-lg)` (`var(--am-margin)` with an avatar) |
 | `--am-skeleton-paragraph-gap` | Gap between paragraph rows | `12px` |
-| `--am-skeleton-border-radius` | Border radius of the placeholder blocks | `var(--am-border-radius-sm)` |
+| `--am-skeleton-block-radius` | Border radius of the placeholder blocks | `var(--am-border-radius-sm)` |
 | `--am-skeleton-avatar-size` | Avatar size | `var(--am-control-height)` |
 | `--am-skeleton-duration` | Animation duration | `1.4s` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-skeleton-color` | `--am-skeleton-gradient-from-color` |
+| `--am-skeleton-color-highlight` | `--am-skeleton-gradient-to-color` |
+| `--am-skeleton-paragraph-height` | `--am-skeleton-paragraph-li-height` |
+| `--am-skeleton-border-radius` | `--am-skeleton-block-radius` |
 
 ## Differences from PC {#diff}
 
@@ -156,3 +166,4 @@ Customize through `theme.components.Skeleton` of `ConfigProvider`, or override t
 - `prefixCls` and the `skeleton` config of `ConfigProvider` (global `class` / `style` / `classes` / `styles`) are not supported, use `theme.components.Skeleton` or the CSS variables; RTL is handled with `[dir='rtl']` selectors.
 - The `avatar` / `title` / `paragraph` config objects only contain the documented fields (types are named `Skeleton*Config`); class names and styles go through the semantic keys of the same name.
 - `Skeleton.Node` does not have `fullSize`, which PC declares but never uses.
+- Design tokens: `gradientFromColor`, `gradientToColor`, `titleHeight`, `blockRadius`, `paragraphMarginTop` and `paragraphLiHeight` use the PC names; PC's deprecated `color` still works (it is the old `--am-skeleton-color`), the deprecated `colorGradientEnd` is not provided (use `gradientToColor`); the remaining variables are mobile additions.

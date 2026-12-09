@@ -56,11 +56,18 @@ API 与 Antdv Next 的 `Divider` 对齐：`orientation` 控制方向，`titlePla
 | `--am-divider-color` | 线条颜色 | `var(--am-color-split)` |
 | `--am-divider-line-width` | 线条粗细 | `var(--am-line-width)` |
 | `--am-divider-margin` | 水平分割线的上下间距 | `var(--am-margin)` |
-| `--am-divider-vertical-margin` | 垂直分割线的左右间距 | `var(--am-margin-xs)` |
+| `--am-divider-vertical-margin-inline` | 垂直分割线的左右间距 | `var(--am-margin-xs)` |
 | `--am-divider-text-color` | 标题颜色 | `var(--am-color-text)` |
 | `--am-divider-text-font-size` | 标题字号 | `var(--am-font-size-lg)` |
-| `--am-divider-text-padding` | 标题与线条的间距 | `var(--am-padding-sm)` |
+| `--am-divider-text-padding-inline` | 标题与线条的间距 | `var(--am-padding-sm)` |
 | `--am-divider-placement-rail-width` | 标题靠边时短线的宽度 | `5%` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-divider-vertical-margin` | `--am-divider-vertical-margin-inline` |
+| `--am-divider-text-padding` | `--am-divider-text-padding-inline` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -72,3 +79,4 @@ API 与 Antdv Next 的 `Divider` 对齐：`orientation` 控制方向，`titlePla
 - 不支持已废弃的 `orientationMargin`，请使用 `--am-divider-placement-rail-width` 或 `styles.content`。
 - `classes` / `styles` 仅支持对象形式，不支持函数形式。
 - 不支持 `prefixCls` 以及 `ConfigProvider` 的 `divider` 组件级配置，请使用 `theme.components.Divider` 或 CSS 变量；未暴露 `nativeElement`，可通过组件实例的 `$el` 获取根节点。
+- 主题变量：`textPaddingInline`、`verticalMarginInline` 与 PC 同名；PC 的 `orientationMargin`（0 ~ 1 的比例）由 `--am-divider-placement-rail-width`（CSS 长度 / 百分比）代替；其余变量为移动端新增。

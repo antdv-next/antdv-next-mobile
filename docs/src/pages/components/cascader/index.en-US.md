@@ -197,7 +197,10 @@ For the trigger and popup tokens, see [Picker](/components/picker#design-token).
 | `--am-cascader-view-tab-placeholder-color` | Text color of the unselected tab | `var(--am-color-text-tertiary)` |
 | `--am-cascader-view-active-color` | Color of the current tab and the selected option | `var(--am-color-primary)` |
 | `--am-cascader-view-option-height` | Minimum height of an option | `48px` |
-| `--am-cascader-view-option-padding-inline` | Horizontal padding of an option | `var(--am-padding)` |
+| `--am-cascader-view-option-padding-inline` | Horizontal padding of an option (also used by the tab bar and the search bar) | `var(--am-padding)` |
+| `--am-cascader-option-padding` | Padding of an option; once set it wins over the previous one | `var(--am-padding-xs) var(--am-cascader-view-option-padding-inline)` |
+| `--am-cascader-option-selected-color` | Text color of the selected option | `var(--am-cascader-view-active-color)` |
+| `--am-cascader-option-selected-font-weight` | Font weight of the selected option | `var(--am-font-weight-strong)` |
 | `--am-cascader-view-disabled-color` | Text color of a disabled option | `var(--am-color-text-disabled)` |
 | `--am-cascader-view-search-bg` | Background of the search bar | `var(--am-color-fill-tertiary)` |
 | `--am-cascader-view-search-height` | Height of the search bar | `36px` |
@@ -218,3 +221,4 @@ For the trigger and popup tokens, see [Picker](/components/picker#design-token).
 - `title` is the popup title (the native `title` tooltip on PC). Adds the `okText`, `cancelText`, `trigger`, `zIndex` and `maskClosable` props, the `confirm`, `cancel`, `select`, `tabChange` and `clear` events, `v-model:open`, the `default` (custom trigger) slot, and the `toggle` and `nativeElement` methods.
 - `classes` / `styles` only accept objects (no function form) and have no `input`, `item`, `itemContent`, `itemRemove` (the search input and tags are not part of the trigger); `popup` additionally supports `header`, `title`, `search`, `tabs`, `tab` and can also be a plain string / style object.
 - `size` is `'small' | 'middle' | 'large'`. Mouse / keyboard events (`keydown`, `mouseenter`, `popupScroll` ...), `autoFocus` and `tabIndex` are not supported; native listeners fall through to the root of the trigger.
+- Design tokens: `optionPadding`, `optionSelectedColor` and `optionSelectedFontWeight` use the PC names (`--am-cascader-option-*`) and apply to the option list `.am-cascader-view` (inside the popup; `theme.components.Cascader` reaches it too). `controlWidth`, `controlItemWidth` and `menuPadding` (multi-column dropdown only) are not provided; `dropdownHeight` is replaced by `--am-cascader-view-height`, and the selected option is marked by its color and a check icon, so there is no `optionSelectedBg`.

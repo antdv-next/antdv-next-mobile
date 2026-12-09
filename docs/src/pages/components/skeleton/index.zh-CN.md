@@ -139,14 +139,24 @@ API 与 Antdv Next 的 `Skeleton` 对齐：`loading` 为 `false` 时渲染默认
 
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--am-skeleton-color` | 占位块颜色 | `var(--am-color-fill-secondary)` |
-| `--am-skeleton-color-highlight` | 动画高亮颜色 | `var(--am-color-fill)` |
+| `--am-skeleton-gradient-from-color` | 占位块颜色 | `var(--am-color-fill-secondary)` |
+| `--am-skeleton-gradient-to-color` | 动画高亮颜色 | `var(--am-color-fill)` |
 | `--am-skeleton-title-height` | 标题高度 | `16px` |
-| `--am-skeleton-paragraph-height` | 段落行高度 | `16px` |
+| `--am-skeleton-paragraph-li-height` | 段落行高度 | `16px` |
+| `--am-skeleton-paragraph-margin-top` | 标题与段落的间距 | `var(--am-margin-lg)`（带头像时 `var(--am-margin)`） |
 | `--am-skeleton-paragraph-gap` | 段落行间距 | `12px` |
-| `--am-skeleton-border-radius` | 占位块圆角 | `var(--am-border-radius-sm)` |
+| `--am-skeleton-block-radius` | 占位块圆角 | `var(--am-border-radius-sm)` |
 | `--am-skeleton-avatar-size` | 头像尺寸 | `var(--am-control-height)` |
 | `--am-skeleton-duration` | 动画时长 | `1.4s` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-skeleton-color` | `--am-skeleton-gradient-from-color` |
+| `--am-skeleton-color-highlight` | `--am-skeleton-gradient-to-color` |
+| `--am-skeleton-paragraph-height` | `--am-skeleton-paragraph-li-height` |
+| `--am-skeleton-border-radius` | `--am-skeleton-block-radius` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -157,3 +167,4 @@ API 与 Antdv Next 的 `Skeleton` 对齐：`loading` 为 `false` 时渲染默认
 - 不支持 `prefixCls`，也不支持通过 `ConfigProvider` 的 `skeleton` 配置全局 `class` / `style` / `classes` / `styles`，请使用 `theme.components.Skeleton` 或 CSS 变量；RTL 由 `[dir='rtl']` 选择器处理。
 - `avatar` / `title` / `paragraph` 配置对象只包含文档中列出的字段（类型名为 `Skeleton*Config`），类名与样式通过同名的语义化结构传入。
 - `Skeleton.Node` 不提供 PC 端声明但未使用的 `fullSize`。
+- 主题变量：`gradientFromColor`、`gradientToColor`、`titleHeight`、`blockRadius`、`paragraphMarginTop`、`paragraphLiHeight` 与 PC 端同名；PC 已废弃的 `color` 仍可用（即旧变量 `--am-skeleton-color`），不提供已废弃的 `colorGradientEnd`（请使用 `gradientToColor`）；其余变量为移动端新增。

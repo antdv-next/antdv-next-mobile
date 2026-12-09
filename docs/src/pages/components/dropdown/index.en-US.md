@@ -125,12 +125,19 @@ Customize through `theme.components.Dropdown` of `ConfigProvider` or by overridi
 | `--am-dropdown-font-size` | Title font size | `var(--am-font-size)` |
 | `--am-dropdown-arrow-size` | Arrow size | `10px` |
 | `--am-dropdown-arrow-color` | Arrow color | `var(--am-color-text-quaternary)` |
-| `--am-dropdown-z-index` | The z-index of the panel (when not assigned automatically) | `var(--am-z-index-popup-base)` |
+| `--am-dropdown-z-index-popup` | The z-index of the panel (when not assigned automatically) | `var(--am-z-index-popup-base)` |
 | `--am-dropdown-panel-bg` | Background color of the panel | `var(--am-color-bg-elevated)` |
 | `--am-dropdown-panel-max-height` | Max height of the panel (relative to the available space below the menu bar) | `70%` |
 | `--am-dropdown-panel-border-radius` | Bottom border radius of the panel | `var(--am-border-radius-lg)` |
 | `--am-dropdown-option-height` | Min height of an option | `48px` |
+| `--am-dropdown-padding-block` | Vertical padding of an option | `var(--am-padding-xs)` |
 | `--am-dropdown-option-active-color` | Color of the selected option | `var(--am-color-primary)` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-dropdown-z-index` | `--am-dropdown-z-index-popup` |
 
 ## Differences from PC {#diff}
 
@@ -142,3 +149,4 @@ Customize through `theme.components.Dropdown` of `ConfigProvider` or by overridi
 - The mount node is set with `getContainer` (like Popup) instead of `getPopupContainer`: the panel has no trigger node to pass to the callback.
 - The semantic parts of `classes` / `styles` differ from PC (`Dropdown`: `root` / `nav` / `item` / `title` / `arrow`; `DropdownItem`: `root` / `mask` / `panel` / `body` / `option` / `footer`), and only the object form is supported.
 - Mobile-only: `closeOnMaskClick`, `closeOnClickAway`, `arrowIcon`, `zIndex`, the `close()` method, and on `DropdownItem` `highlight`, `closeOnSelect`, `showFooter`, `confirmText`, `resetText` and the `confirm` / `reset` events.
+- Design tokens: `zIndexPopup` and `paddingBlock` share the PC names (both apply to the panel, `.am-dropdown-layer`); PC's `arrowShadowWidth`, `arrowPath`, `arrowPolygon`, `arrowOffsetHorizontal` and `arrowOffsetVertical` (internal popup arrow tokens) are not provided; the remaining variables are mobile additions.

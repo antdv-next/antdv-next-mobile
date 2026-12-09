@@ -2,10 +2,12 @@
   /* component tokens */
   --am-badge-color: var(--am-color-error);
   --am-badge-text-color: var(--am-color-text-light-solid);
-  --am-badge-size: 18px;
-  --am-badge-size-sm: 14px;
-  --am-badge-font-size: 12px;
-  --am-badge-font-size-sm: 10px;
+  --am-badge-size: var(--am-badge-indicator-height, 18px);
+  --am-badge-size-sm: var(--am-badge-indicator-height-sm, 14px);
+  --am-badge-font-size: var(--am-badge-text-font-size, 12px);
+  --am-badge-font-size-sm: var(--am-badge-text-font-size-sm, 10px);
+  --am-badge-padding-inline: 5px;
+  --am-badge-indicator-z-index: 1;
   --am-badge-dot-size: 8px;
   --am-badge-status-size: 6px;
   --am-badge-border-color: var(--am-color-bg-container);
@@ -30,7 +32,7 @@
   position: absolute;
   top: 0;
   inset-inline-end: 0;
-  z-index: 1;
+  z-index: var(--am-badge-indicator-z-index);
   transform: translate(50%, -50%);
   transform-origin: 100% 0%;
 }
@@ -48,9 +50,12 @@
   --am-base-badge-size: var(--am-badge-size);
   --am-base-badge-dot-size: var(--am-badge-dot-size);
   --am-base-badge-font-size: var(--am-badge-font-size);
+  --am-base-badge-padding: var(--am-badge-padding-inline);
   --am-base-badge-bg: var(--am-badge-color);
   --am-base-badge-color: var(--am-badge-text-color);
 
+  /* not declared on the root: the badge inherits the weight of its context by default */
+  font-weight: var(--am-badge-text-font-weight, inherit);
   box-shadow: 0 0 0 1px var(--am-badge-border-color);
 }
 

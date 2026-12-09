@@ -1,7 +1,7 @@
 .am-progress {
   /* component tokens */
-  --am-progress-color: var(--am-color-primary);
-  --am-progress-rail-color: var(--am-color-fill-secondary);
+  --am-progress-color: var(--am-progress-default-color, var(--am-color-primary));
+  --am-progress-rail-color: var(--am-progress-remaining-color, var(--am-color-fill-secondary));
   --am-progress-success-color: var(--am-color-success);
   --am-progress-exception-color: var(--am-color-error);
   --am-progress-line-height: 8px;
@@ -9,7 +9,8 @@
   --am-progress-info-color: var(--am-color-text);
   --am-progress-info-font-size: var(--am-font-size);
   --am-progress-info-gap: var(--am-margin-xs);
-  --am-progress-circle-info-color: var(--am-color-text);
+  --am-progress-circle-info-color: var(--am-progress-circle-text-color, var(--am-color-text));
+  --am-progress-circle-icon-font-size: 1.3em;
   --am-progress-steps-item-width: 14px;
   --am-progress-steps-gap: 2px;
   /* resolved by status classes */
@@ -229,7 +230,7 @@
 .am-progress-circle.am-progress-status-success .am-progress-indicator,
 .am-progress-circle.am-progress-status-exception .am-progress-indicator {
   color: var(--am-progress-track-color);
-  font-size: 1.3em;
+  font-size: var(--am-progress-circle-icon-font-size);
 }
 
 @keyframes am-progress-active {

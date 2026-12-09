@@ -128,7 +128,7 @@
   align-items: center;
   box-sizing: border-box;
   min-height: var(--am-cascader-view-option-height);
-  padding: var(--am-padding-xs) var(--am-cascader-view-option-padding-inline);
+  padding: var(--am-cascader-option-padding, var(--am-padding-xs) var(--am-cascader-view-option-padding-inline));
   cursor: pointer;
 }
 
@@ -147,8 +147,8 @@
 }
 
 .am-cascader-view-option-selected {
-  color: var(--am-cascader-view-active-color);
-  font-weight: var(--am-font-weight-strong);
+  color: var(--am-cascader-option-selected-color, var(--am-cascader-view-active-color));
+  font-weight: var(--am-cascader-option-selected-font-weight, var(--am-font-weight-strong));
 }
 
 .am-cascader-view-disabled .am-cascader-view-option,

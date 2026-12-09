@@ -72,11 +72,21 @@ Customize through `theme.components.Button` of `ConfigProvider`, or override the
 | Token | Description | Default |
 | --- | --- | --- |
 | `--am-button-height` | Button height | `var(--am-control-height)` |
-| `--am-button-font-size` | Font size | `var(--am-font-size-lg)` |
-| `--am-button-padding-inline` | Horizontal padding | `var(--am-padding)` |
+| `--am-button-content-font-size` | Font size (`small` / `large` use `--am-button-content-font-size-sm` / `--am-button-content-font-size-lg`) | `var(--am-font-size-lg)` (`var(--am-font-size)` for `small`, `var(--am-font-size-xl)` for `large`) |
+| `--am-button-padding-inline` | Horizontal padding (`small` / `large` use `--am-button-padding-inline-sm` / `--am-button-padding-inline-lg`) | `var(--am-padding)` (`var(--am-padding-sm)` for `small`, `var(--am-padding-lg)` for `large`) |
 | `--am-button-border-radius` | Border radius | `var(--am-border-radius)` |
 | `--am-button-font-weight` | Font weight | `400` |
 | `--am-button-icon-gap` | Gap between icon and text | `6px` |
+| `--am-button-default-border-color` | Border color of the default-color outlined / dashed button | `var(--am-color-border)` |
+| `--am-button-ghost-bg` | Background color of a ghost button | `transparent` |
+| `--am-button-default-ghost-color` | Text color of the default-color ghost button | `var(--am-color-white)` |
+| `--am-button-default-ghost-border-color` | Border color of the default-color ghost button | `var(--am-color-white)` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-button-font-size` | `--am-button-content-font-size` |
 
 ## Differences from PC {#diff}
 
@@ -89,3 +99,5 @@ Customize through `theme.components.Button` of `ConfigProvider`, or override the
 - `prefixCls` is not supported; the class prefix is always `am-button`.
 - `size` is `'small' | 'middle' | 'large'`; the PC alias `'medium'` is not accepted.
 - There is no hover state or wave effect; press feedback uses `:active`.
+- Design tokens: PC's hover tokens (`defaultHoverBg`, `defaultHoverColor`, `defaultHoverBorderColor`, `textTextHoverColor`, `textHoverBg`, `linkHoverBg`), shadows (`defaultShadow`, `primaryShadow`, `dangerShadow`) and the deprecated `borderColorDisabled`, `paddingBlock*` and `contentLineHeight*` are not provided.
+- Design tokens: the text / background / pressed colors of each color (`defaultColor`, `defaultBg`, `defaultActiveBg`, `defaultActiveColor`, `defaultActiveBorderColor`, `textTextColor`, `textTextActiveColor`) are driven by the `--am-button-c*` variables, and the text color of solid buttons (`primaryColor`, `dangerColor`, `solidTextColor`) by `--am-button-solid-text`; the disabled state uses opacity instead of `defaultBgDisabled` / `dashedBgDisabled`; the icon of an icon-only button scales with the font size, there is no `onlyIconSize*`.

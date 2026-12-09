@@ -157,7 +157,7 @@ group:
 | --- | --- | --- |
 | `--am-calendar-height` | 内嵌视图的高度 | `520px` |
 | `--am-calendar-popup-height` | 弹层高度 | `80%` |
-| `--am-calendar-bg` | 内嵌视图背景色 | `var(--am-color-bg-container)` |
+| `--am-calendar-full-bg` | 内嵌视图背景色 | `var(--am-color-bg-container)` |
 | `--am-calendar-title-font-size` | 标题字号 | `var(--am-font-size-lg)` |
 | `--am-calendar-title-height` | 标题高度 | `48px` |
 | `--am-calendar-weekday-font-size` | 星期字号 | `var(--am-font-size-sm)` |
@@ -170,10 +170,17 @@ group:
 | `--am-calendar-info-font-size` | 上下方信息字号 | `10px` |
 | `--am-calendar-info-color` | 上下方信息颜色 | `var(--am-color-text-tertiary)` |
 | `--am-calendar-selected-color` | 选中日期文字颜色 | `var(--am-color-text-light-solid)` |
-| `--am-calendar-selected-bg` | 选中日期背景色 | `var(--am-color-primary)` |
+| `--am-calendar-item-active-bg` | 选中日期背景色 | `var(--am-color-primary)` |
 | `--am-calendar-range-color` | 区间中间日期文字颜色 | `var(--am-color-primary)` |
 | `--am-calendar-range-bg` | 区间中间日期背景色 | `var(--am-color-primary-bg)` |
 | `--am-calendar-disabled-color` | 禁用日期文字颜色 | `var(--am-color-text-disabled)` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-calendar-bg` | `--am-calendar-full-bg` |
+| `--am-calendar-selected-bg` | `--am-calendar-item-active-bg` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -188,3 +195,4 @@ PC 端的 `Calendar` 是一个**数据展示**组件（按月 / 年展示日程�
 - `locale` 是移动端 `Calendar` 语言包的一部分（见 [CalendarLocale](#calendarlocale)），而不是 PC 端的 DatePicker 语言包。
 - 新增弹层相关 API（`poppable`、`open`、`showConfirm`、`confirm` / `cancel` 事件）、触发器相关 API（`trigger`、`format`、`placeholder`、`disabled`、`status` 等，用法与其他选择类表单域一致）以及 `scrollToDate`、`reset`、`toggle` 方法；月份列表默认虚拟滚动（`virtual`）。
 - 需要在移动端展示日程月历时，可使用内嵌模式并通过 `formatter` / `cellRender` 渲染日程信息。
+- 主题变量：`fullBg`、`itemActiveBg` 与 PC 同名（`itemActiveBg` 默认为主色实底，配合 `--am-calendar-selected-color`）；不提供 PC 的 `yearControlWidth`、`monthControlWidth`（没有年 / 月下拉切换）、`miniContentHeight`（没有卡片模式）、`fullPanelBg`（没有独立的面板层）；其余变量为移动端新增。

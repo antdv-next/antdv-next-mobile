@@ -1,12 +1,12 @@
 .am-avatar {
   /* component tokens */
-  --am-avatar-size: 40px;
-  --am-avatar-font-size: 18px;
-  --am-avatar-icon-size: 20px;
+  --am-avatar-size: var(--am-avatar-container-size, 40px);
+  --am-avatar-font-size: var(--am-avatar-text-font-size, 18px);
+  --am-avatar-icon-size: var(--am-avatar-icon-font-size, 20px);
   --am-avatar-border-radius: var(--am-border-radius);
   --am-avatar-bg: var(--am-color-text-placeholder);
   --am-avatar-color: var(--am-color-text-light-solid);
-  --am-avatar-group-overlap: -8px;
+  --am-avatar-group-overlap: var(--am-avatar-group-overlapping, -8px);
   --am-avatar-group-border-color: var(--am-color-bg-container);
 
   position: relative;
@@ -37,16 +37,16 @@
 }
 
 .am-avatar-sm {
-  --am-avatar-size: 28px;
-  --am-avatar-font-size: 14px;
-  --am-avatar-icon-size: 14px;
+  --am-avatar-size: var(--am-avatar-container-size-sm, 28px);
+  --am-avatar-font-size: var(--am-avatar-text-font-size-sm, 14px);
+  --am-avatar-icon-size: var(--am-avatar-icon-font-size-sm, 14px);
   --am-avatar-border-radius: var(--am-border-radius-sm);
 }
 
 .am-avatar-lg {
-  --am-avatar-size: 56px;
-  --am-avatar-font-size: 24px;
-  --am-avatar-icon-size: 28px;
+  --am-avatar-size: var(--am-avatar-container-size-lg, 56px);
+  --am-avatar-font-size: var(--am-avatar-text-font-size-lg, 24px);
+  --am-avatar-icon-size: var(--am-avatar-icon-font-size-lg, 28px);
   --am-avatar-border-radius: var(--am-border-radius-lg);
 }
 
@@ -107,10 +107,13 @@
   --am-avatar-color: var(--am-color-text-secondary);
 }
 
-/* folded avatars inside the popover: spaced instead of overlapped */
+/*
+ * Folded avatars inside the popover: spaced instead of overlapped. The popover is teleported, so
+ * `--am-avatar-group-space` is not declared on `.am-avatar`: the theme layer writes it here.
+ */
 .am-avatar-group-popover-content {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--am-avatar-group-space, 4px);
   align-items: center;
 }

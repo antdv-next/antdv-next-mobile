@@ -1,11 +1,11 @@
 .am-skeleton {
   /* component tokens */
-  --am-skeleton-color: var(--am-color-fill-secondary);
-  --am-skeleton-color-highlight: var(--am-color-fill);
+  --am-skeleton-color: var(--am-skeleton-gradient-from-color, var(--am-color-fill-secondary));
+  --am-skeleton-color-highlight: var(--am-skeleton-gradient-to-color, var(--am-color-fill));
   --am-skeleton-title-height: 16px;
-  --am-skeleton-paragraph-height: 16px;
+  --am-skeleton-paragraph-height: var(--am-skeleton-paragraph-li-height, 16px);
   --am-skeleton-paragraph-gap: 12px;
-  --am-skeleton-border-radius: var(--am-border-radius-sm);
+  --am-skeleton-border-radius: var(--am-skeleton-block-radius, var(--am-border-radius-sm));
   --am-skeleton-avatar-size: var(--am-control-height);
   --am-skeleton-duration: 1.4s;
 
@@ -54,11 +54,11 @@
 }
 
 .am-skeleton-title + .am-skeleton-paragraph {
-  margin-block-start: var(--am-margin-lg);
+  margin-block-start: var(--am-skeleton-paragraph-margin-top, var(--am-margin-lg));
 }
 
 .am-skeleton-with-avatar .am-skeleton-title + .am-skeleton-paragraph {
-  margin-block-start: var(--am-margin);
+  margin-block-start: var(--am-skeleton-paragraph-margin-top, var(--am-margin));
 }
 
 .am-skeleton-paragraph > li {

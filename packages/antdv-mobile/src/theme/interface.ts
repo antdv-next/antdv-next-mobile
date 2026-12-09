@@ -14,7 +14,17 @@ export interface SeedToken {
   lineType?: string
   borderRadius?: number | string
   controlHeight?: number | string
+  zIndexBase?: number
   zIndexPopupBase?: number
+  opacityImage?: number
+  motionEaseInOut?: string
+  motionEaseOut?: string
+  motionEaseOutCirc?: string
+  motionEaseInOutCirc?: string
+  motionEaseOutBack?: string
+  motionEaseInBack?: string
+  motionEaseInQuint?: string
+  motionEaseOutQuint?: string
   /**
    * Length of one unit (`--am-unit`). The library is drawn on a 375 wide design and every length
    * is a multiple of it. A number is `px`. Default `1px`; `'calc(100vw / 375)'` scales with the viewport.
@@ -36,18 +46,37 @@ export interface MapToken {
   colorPrimaryHover?: string
   colorPrimaryActive?: string
   colorPrimaryText?: string
+  colorPrimaryTextActive?: string
   colorSuccessBg?: string
   colorSuccessBorder?: string
+  colorSuccessHover?: string
+  colorSuccessActive?: string
   colorSuccessText?: string
+  colorSuccessTextActive?: string
   colorWarningBg?: string
   colorWarningBorder?: string
+  colorWarningHover?: string
+  colorWarningActive?: string
   colorWarningText?: string
+  colorWarningTextActive?: string
+  colorWarningAffix?: string
   colorErrorBg?: string
+  colorErrorBgHover?: string
+  colorErrorBgActive?: string
   colorErrorBorder?: string
+  colorErrorHover?: string
+  colorErrorActive?: string
   colorErrorText?: string
+  colorErrorTextActive?: string
+  colorErrorAffix?: string
   colorInfoBg?: string
   colorInfoBorder?: string
+  colorInfoActive?: string
   colorInfoText?: string
+  colorInfoTextActive?: string
+  colorLinkActive?: string
+  colorHighlight?: string
+  colorWhite?: string
   colorText?: string
   colorTextSecondary?: string
   colorTextTertiary?: string
@@ -59,19 +88,32 @@ export interface MapToken {
   colorTextDisabled?: string
   colorTextLightSolid?: string
   colorIcon?: string
+  colorIconHover?: string
   colorBgContainer?: string
   colorBgElevated?: string
   colorBgLayout?: string
   colorBgSpotlight?: string
   colorBgMask?: string
   colorBgContainerDisabled?: string
+  colorBgTextActive?: string
+  colorBgSolid?: string
+  colorBgSolidActive?: string
   colorFill?: string
   colorFillSecondary?: string
   colorFillTertiary?: string
   colorFillQuaternary?: string
+  colorFillContent?: string
+  colorFillAlter?: string
   colorBorder?: string
   colorBorderSecondary?: string
   colorSplit?: string
+  colorBorderDisabled?: string
+  colorBorderBg?: string
+  controlItemBgActive?: string
+  controlItemBgActiveDisabled?: string
+  controlInteractiveSize?: number | string
+  controlPaddingHorizontal?: number | string
+  controlPaddingHorizontalSM?: number | string
   fontSizeSM?: number | string
   fontSizeLG?: number | string
   fontSizeXL?: number | string
@@ -80,17 +122,26 @@ export interface MapToken {
   fontSizeHeading3?: number | string
   fontSizeHeading4?: number | string
   fontSizeHeading5?: number | string
+  fontSizeIcon?: number | string
   lineHeight?: number
   lineHeightSM?: number
   lineHeightLG?: number
+  lineHeightHeading1?: number
+  lineHeightHeading2?: number
+  lineHeightHeading3?: number
+  lineHeightHeading4?: number
+  lineHeightHeading5?: number
+  linkDecoration?: string
   fontWeightStrong?: number
   controlHeightXS?: number | string
   controlHeightSM?: number | string
   controlHeightLG?: number | string
+  lineWidthBold?: number | string
   borderRadiusXS?: number | string
   borderRadiusSM?: number | string
   borderRadiusLG?: number | string
   borderRadiusXL?: number | string
+  borderRadiusOuter?: number | string
   paddingXXS?: number | string
   paddingXS?: number | string
   paddingSM?: number | string
@@ -105,12 +156,30 @@ export interface MapToken {
   marginMD?: number | string
   marginLG?: number | string
   marginXL?: number | string
+  marginXXL?: number | string
+  sizeXXS?: number | string
+  sizeXS?: number | string
+  sizeSM?: number | string
+  size?: number | string
+  sizeMS?: number | string
+  sizeMD?: number | string
+  sizeLG?: number | string
+  sizeXL?: number | string
+  sizeXXL?: number | string
+  paddingContentHorizontalSM?: number | string
+  paddingContentHorizontal?: number | string
+  paddingContentHorizontalLG?: number | string
+  paddingContentVerticalSM?: number | string
+  paddingContentVertical?: number | string
+  paddingContentVerticalLG?: number | string
   motionDurationFast?: string
   motionDurationMid?: string
   motionDurationSlow?: string
   boxShadow?: string
   boxShadowSecondary?: string
+  boxShadowTertiary?: string
   opacityDisabled?: number
+  opacityLoading?: number
 }
 
 /** Any other key is converted with the same rule: `fooBarLG` -> `--am-foo-bar-lg`. */

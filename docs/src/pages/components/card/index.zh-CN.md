@@ -101,12 +101,15 @@ group:
 | `--am-card-bg` | 卡片背景色 | `var(--am-color-bg-container)` |
 | `--am-card-border-color` | 边框与分割线颜色 | `var(--am-color-border-secondary)` |
 | `--am-card-border-radius` | 圆角 | `var(--am-border-radius-lg)` |
-| `--am-card-padding` | 内容区内边距与标题栏水平内边距 | `var(--am-padding)`（`small` 为 `var(--am-padding-sm)`） |
-| `--am-card-header-height` | 标题栏最小高度 | `48px` |
-| `--am-card-header-font-size` | 标题字号 | `var(--am-font-size-lg)` |
+| `--am-card-padding` | 内容区内边距、标题栏与页脚水平内边距的默认值 | `var(--am-padding)`（`small` 为 `var(--am-padding-sm)`） |
+| `--am-card-body-padding` | 内容区内边距（`small` 使用 `--am-card-body-padding-sm`） | `var(--am-card-padding)` |
+| `--am-card-header-padding` | 标题栏水平内边距（`small` 使用 `--am-card-header-padding-sm`） | `var(--am-card-padding)` |
+| `--am-card-header-height` | 标题栏最小高度（`small` 使用 `--am-card-header-height-sm`） | `48px`（`small` 40px） |
+| `--am-card-header-font-size` | 标题字号（`small` 使用 `--am-card-header-font-size-sm`） | `var(--am-font-size-lg)`（`small` 为 `var(--am-font-size)`） |
 | `--am-card-header-bg` | 标题栏背景色 | `transparent` |
 | `--am-card-actions-bg` | 操作栏背景色 | `var(--am-color-bg-container)` |
 | `--am-card-actions-height` | 操作栏最小高度 | `44px` |
+| `--am-card-extra-color` | 右上角操作区的文字颜色 | `var(--am-color-text-secondary)` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -120,3 +123,4 @@ group:
 - 不支持已废弃的 `headStyle` / `bodyStyle`，请使用 `styles.header` / `styles.body`；不支持 `prefixCls`。
 - 不读取 `ConfigProvider` 的 `card` / `cardMeta` 组件配置与全局 `variant`，`variant` 仅由属性决定。
 - 加载态使用 `Skeleton` 默认的标题 + 段落占位（PC 为 4 行段落、无标题）。
+- 主题变量：不提供 PC 的 `tabsMarginBottom`（没有页签）；`actionsLiMargin` 由 `--am-card-actions-height` 代替；其余 PC token 均支持，`--am-card-padding` 等为移动端新增。

@@ -145,17 +145,25 @@ Customize through `theme.components.Message` of `ConfigProvider`, or override th
 
 | Token | Description | Default |
 | --- | --- | --- |
-| `--am-message-z-index` | The `z-index` (when not assigned automatically) | `2010` |
+| `--am-message-z-index-popup` | The `z-index` (when not assigned automatically) | `2010` |
 | `--am-message-top` | Distance from the top | `8px` |
 | `--am-message-gap` | Gap between multiple messages | `var(--am-margin-xs)` |
-| `--am-message-bg` | Background color | `var(--am-color-bg-elevated)` |
+| `--am-message-content-bg` | Background color | `var(--am-color-bg-elevated)` |
 | `--am-message-color` | Text color | `var(--am-color-text)` |
 | `--am-message-font-size` | Font size | `var(--am-font-size)` |
-| `--am-message-padding` | Padding | `9px var(--am-padding)` |
+| `--am-message-content-padding` | Padding | `9px var(--am-padding)` |
 | `--am-message-border-radius` | Border radius | `999px` |
 | `--am-message-shadow` | Shadow | `var(--am-box-shadow)` |
 | `--am-message-max-width` | Maximum width | `calc(100% - 32px)` |
 | `--am-message-icon-size` | Icon size | `16px` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-message-z-index` | `--am-message-z-index-popup` |
+| `--am-message-bg` | `--am-message-content-bg` |
+| `--am-message-padding` | `--am-message-content-padding` |
 
 ## Differences from PC {#diff}
 
@@ -167,3 +175,4 @@ Customize through `theme.components.Message` of `ConfigProvider`, or override th
 - `getContainer` must return an `HTMLElement`; `ShadowRoot` is not supported.
 - `ConfigProvider` has no `message` component config and no `ConfigProvider.config({ holderRender })`: the theme and locale of the static methods follow `ConfigProvider.config({ theme, locale })`; use `message.config({ appContext })` or `useMessage` when the app context is needed.
 - Close callbacks: closing by the timer, by the returned close function or by `maxCount` eviction triggers `onClose` and resolves the thenable; `message.destroy()` / `message.destroy(key)` remove messages immediately and only resolve, without `onClose`. On PC only the timer triggers `onClose` and resolves.
+- Design tokens: every PC component token is covered (`zIndexPopup`, `contentBg`, `contentPadding`); the remaining variables are mobile additions.
