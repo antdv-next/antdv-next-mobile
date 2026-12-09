@@ -73,6 +73,11 @@ export function cloneValue<T>(value: T): T {
   return value
 }
 
+/** Keys that reach a prototype through plain assignment (a `JSON.parse` payload can own `__proto__`). */
+function isUnsafeKey(key: string) {
+  return key === '__proto__' || key === 'constructor' || key === 'prototype'
+}
+
 function clonePayloadValue(value: any, seen = new Map<object, any>()): any {
   const isArray = Array.isArray(value)
   if (!isArray && !isPlainObject(value))
@@ -82,6 +87,8 @@ function clonePayloadValue(value: any, seen = new Map<object, any>()): any {
   const cloned: any = isArray ? [] : {}
   seen.set(value, cloned)
   Object.keys(value).forEach((key) => {
+    if (isUnsafeKey(key))
+      return
     cloned[key] = clonePayloadValue((value as any)[key], seen)
   })
   return cloned
@@ -93,8 +100,11 @@ function clonePayloadValue(value: any, seen = new Map<object, any>()): any {
  */
 export function mergeModelValue(target: Record<string, any>, source: Record<string, any>, ancestors = new Set<object>()) {
   Object.keys(source || {}).forEach((key) => {
+    if (isUnsafeKey(key))
+      return
     const next = source[key]
-    const prev = target[key]
+    // only own values are merged into: an inherited one would be a prototype member
+    const prev = Object.prototype.hasOwnProperty.call(target, key) ? target[key] : undefined
     if (isPlainObject(next) && isPlainObject(prev)) {
       if (ancestors.has(next))
         return
