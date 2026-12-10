@@ -18,6 +18,7 @@
   font-size: var(--am-font-size);
   font-family: var(--am-font-family);
   line-height: 1;
+  transition: var(--am-theme-transition);
 }
 
 .am-badge-indicator {
@@ -64,6 +65,7 @@
 .am-badge-custom-count {
   display: inline-flex;
   color: var(--am-badge-color);
+  transition: var(--am-theme-transition);
 }
 
 /* ---------- standalone ---------- */
@@ -104,12 +106,14 @@
   height: var(--am-badge-status-size);
   background: var(--am-badge-color);
   border-radius: 50%;
+  transition: var(--am-theme-transition);
 }
 
 .am-badge-status-text {
   color: var(--am-color-text);
   font-size: var(--am-font-size);
   line-height: var(--am-line-height);
+  transition: var(--am-theme-transition);
 }
 
 .am-badge-status-success {
@@ -137,6 +141,7 @@
   inset: 0;
   border: 1px solid var(--am-badge-color);
   border-radius: 50%;
+  transition: var(--am-theme-transition);
   animation: am-badge-status-processing 1.2s infinite ease-in-out;
   content: '';
 }
@@ -204,9 +209,11 @@
 }
 
 /* ---------- motion ---------- */
-.am-badge-zoom-enter-active,
-.am-badge-zoom-leave-active {
+/* the class is repeated to outrank the theme transition of the badge element (see style/motion.css) */
+.am-badge-zoom-enter-active.am-badge-zoom-enter-active,
+.am-badge-zoom-leave-active.am-badge-zoom-leave-active {
   transition:
+    var(--am-theme-transition),
     opacity var(--am-motion-duration-mid) var(--am-motion-ease-out),
     scale var(--am-motion-duration-mid) var(--am-motion-ease-out);
 }
@@ -258,6 +265,7 @@
   white-space: nowrap;
   background: var(--am-ribbon-color, var(--am-color-primary));
   border-radius: var(--am-border-radius-sm);
+  transition: var(--am-theme-transition);
 }
 
 .am-ribbon-content {
@@ -275,6 +283,7 @@
   transform: scaleY(0.75);
   transform-origin: top;
   filter: brightness(75%);
+  transition: var(--am-theme-transition);
 }
 
 .am-ribbon-placement-end {

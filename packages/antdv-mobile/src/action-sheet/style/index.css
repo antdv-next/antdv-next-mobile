@@ -25,6 +25,7 @@
   font-size: var(--am-font-size);
   line-height: var(--am-line-height);
   text-align: center;
+  transition: var(--am-theme-transition);
 }
 
 .am-action-sheet-header::after,
@@ -36,6 +37,7 @@
   transform: scaleY(0.5);
   content: '';
   pointer-events: none;
+  transition: var(--am-theme-transition);
 }
 
 .am-action-sheet-header::after {
@@ -51,6 +53,7 @@
 .am-action-sheet-title {
   color: var(--am-color-text-secondary);
   font-weight: var(--am-font-weight-strong);
+  transition: var(--am-theme-transition);
 }
 
 .am-action-sheet-title + .am-action-sheet-extra {
@@ -94,6 +97,7 @@
   border: 0;
   outline: none;
   cursor: pointer;
+  transition: var(--am-theme-transition);
   user-select: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -123,6 +127,7 @@
   font-weight: 400;
   font-size: var(--am-font-size-sm);
   line-height: var(--am-line-height-sm);
+  transition: var(--am-theme-transition);
 }
 
 .am-action-sheet-item-danger {
@@ -146,6 +151,7 @@
   flex: none;
   height: var(--am-action-sheet-gap-size);
   background: var(--am-action-sheet-gap-color);
+  transition: var(--am-theme-transition);
 }
 
 .am-action-sheet-cancel {

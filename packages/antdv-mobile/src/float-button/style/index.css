@@ -48,6 +48,7 @@
   box-shadow: var(--am-float-button-shadow);
   cursor: pointer;
   transition:
+    var(--am-theme-transition),
     opacity var(--am-motion-duration-mid),
     transform var(--am-motion-duration-slow) var(--am-motion-ease-out);
   user-select: none;
@@ -196,6 +197,7 @@
   background: var(--am-float-button-bg);
   border-radius: var(--am-float-button-border-radius);
   box-shadow: var(--am-float-button-shadow);
+  transition: var(--am-theme-transition);
 }
 
 .am-float-button-group-square:not(.am-float-button-group-menu) .am-float-button {
@@ -213,6 +215,7 @@
   transform-origin: top;
   content: '';
   pointer-events: none;
+  transition: var(--am-theme-transition);
 }
 
 /* menu mode: the list pops out of the trigger */
@@ -246,23 +249,8 @@
   transform-origin: left center;
 }
 
-.am-float-button-group-motion-enter-active,
-.am-float-button-group-motion-leave-active {
-  transition:
-    opacity var(--am-motion-duration-mid) var(--am-motion-ease-out),
-    transform var(--am-motion-duration-mid) var(--am-motion-ease-out);
-}
-
-.am-float-button-group-motion-enter-from,
-.am-float-button-group-motion-leave-to {
-  transform: scale(0.6);
-  opacity: 0;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .am-float-button,
-  .am-float-button-group-motion-enter-active,
-  .am-float-button-group-motion-leave-active {
+  .am-float-button {
     transition-duration: 0.01s;
   }
 }

@@ -29,6 +29,7 @@
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
   background: var(--am-calendar-bg);
+  transition: var(--am-theme-transition);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -52,6 +53,7 @@
 .am-calendar-header {
   flex: none;
   box-shadow: 0 1px 0 var(--am-color-split);
+  transition: var(--am-theme-transition);
 }
 
 .am-calendar-title {
@@ -75,6 +77,7 @@
   color: var(--am-calendar-weekday-color);
   font-size: var(--am-calendar-weekday-font-size);
   text-align: center;
+  transition: var(--am-theme-transition);
 }
 
 .am-calendar-body {
@@ -122,6 +125,7 @@
   line-height: 1;
   transform: translate(-50%, -50%);
   pointer-events: none;
+  transition: var(--am-theme-transition);
 }
 
 .am-calendar-day {
@@ -145,6 +149,7 @@
   font-size: var(--am-calendar-day-font-size);
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
+  transition: var(--am-theme-transition);
 }
 
 .am-calendar-day-top,
@@ -158,6 +163,7 @@
   line-height: 1.4;
   white-space: nowrap;
   text-align: center;
+  transition: var(--am-theme-transition);
 }
 
 .am-calendar-day-top {
@@ -246,10 +252,12 @@
   border-radius: var(--am-border-radius);
   transform: translate(-50%, -50%);
   pointer-events: none;
+  transition: var(--am-theme-transition);
 }
 
 .am-calendar-footer {
   flex: none;
   padding: var(--am-padding-xs) var(--am-padding);
   box-shadow: 0 -1px 0 var(--am-color-split);
+  transition: var(--am-theme-transition);
 }

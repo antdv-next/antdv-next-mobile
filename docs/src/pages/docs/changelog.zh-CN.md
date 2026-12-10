@@ -6,6 +6,26 @@ group:
   order: 1
 ---
 
+## 未发布 {#unreleased}
+
+基于 0.3.0，尚未发布。
+
+本次参照 Antdv Next 梳理了动画：动画 Token 补齐并支持 `motion: false`，进出场动画抽成全局复用的样式，切换主题时组件不再瞬间跳变。详见[定制主题 · 动画](/docs/customize-theme#motion)。
+
+**✨ 新功能 Features**
+
+* theme：切换 `ConfigProvider` 的主色、暗色算法、圆角或阴影时，组件的颜色、背景、边框、圆角与阴影以 `motionDurationMid` 平滑过渡；过渡由全局变量 `--am-theme-transition` 提供，自定义组件也可复用。
+* theme：新增与 Antdv Next 一致的动画 Token：`motion`（为 `false` 时关闭所有动画）、`motionUnit` / `motionBase`（推导三档时长）以及 `motionEaseInOutCirc`、`motionEaseOutBack`、`motionEaseInBack`、`motionEaseOutQuint`、`motionEaseInQuint` 缓动曲线；`motionDuration*` 支持数字（毫秒）。
+* style：全局动画移到独立的 `style/motion.css`，新增与 Antdv Next 同名的 `am-zoom-big`、`am-zoom-big-fast`、`am-move-up` / `down` / `left` / `right`、`am-slide-up` / `down`，可直接用于 `<Transition>`。
+
+**🔄 行为变更 Behaviour Changes**
+
+* motion：系统开启「减弱动态效果」时，所有基于时长 Token 的动画与过渡直接结束（时长变为 `0s`），不再只缩短部分组件的动画；在 `ConfigProvider` 上显式设置的时长仍然生效。
+* popover：弹出动画改用全局的 `am-zoom-big`（从箭头处放大，0.8 → 1），原 `am-popover-zoom-*` 类名移除。
+* float-button：`FloatButton.Group` 菜单的展开动画改用 `am-zoom-big`，原 `am-float-button-group-motion-*` 类名移除。
+* message：出现与消失改用全局的 `am-move-up`（时长由 `motionDurationSlow` 改为 `motionDurationMid`），原 `am-message-motion-*` 类名移除。
+* toast：淡入淡出改用全局的 `am-fade`（时长由 `motionDurationMid` 改为 `motionDurationSlow`），原 `am-toast-fade-*` 类名移除。
+
 ## 0.3.0
 
 发布日期：2026-12-10

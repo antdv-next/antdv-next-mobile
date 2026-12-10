@@ -31,6 +31,7 @@
   border: var(--am-line-width) solid transparent;
   border-radius: var(--am-tag-border-radius);
   transition:
+    var(--am-theme-transition),
     background-color var(--am-motion-duration-mid),
     border-color var(--am-motion-duration-mid),
     color var(--am-motion-duration-mid);

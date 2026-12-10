@@ -1,0 +1,212 @@
+/*
+ * Shared motions, aligned with antdv-next (`components/style/motion`): same names, curves and durations.
+ *
+ *   <Transition name="am-fade | am-zoom | am-zoom-big | am-zoom-big-fast | am-move-up | am-move-down
+ *                     | am-move-left | am-move-right | am-slide-up | am-slide-down
+ *                     | am-slide-top | am-slide-bottom | am-slide-left | am-slide-right">
+ *
+ * They are transitions rather than keyframes (antdv-next uses keyframes): an interrupted motion
+ * turns back from where it is, and an inline transform (a drag offset) keeps winning over the
+ * start / end state. The `-active` rules carry `--am-theme-transition` too and repeat their class
+ * to outrank the `transition` a component declares on the same element.
+ *
+ * Every duration is a token: `theme.token.motion: false` and reduced motion turn all of them off.
+ */
+
+/* ---------- fade ---------- */
+.am-fade-enter-active.am-fade-enter-active,
+.am-fade-leave-active.am-fade-leave-active {
+  transition:
+    var(--am-theme-transition),
+    opacity var(--am-motion-duration-slow) var(--am-motion-ease-out);
+}
+
+.am-fade-enter-from,
+.am-fade-leave-to {
+  opacity: 0;
+}
+
+/* ---------- zoom: centered dialogs ---------- */
+.am-zoom-enter-active.am-zoom-enter-active,
+.am-zoom-leave-active.am-zoom-leave-active {
+  transition:
+    var(--am-theme-transition),
+    opacity var(--am-motion-duration-mid) var(--am-motion-ease-out),
+    transform var(--am-motion-duration-mid) var(--am-motion-ease-out);
+}
+
+.am-zoom-enter-from,
+.am-zoom-leave-to {
+  transform: scale(0.85);
+  opacity: 0;
+}
+
+/* ---------- zoom-big: bubbles growing from their anchor (set `transform-origin`) ---------- */
+.am-zoom-big-enter-active.am-zoom-big-enter-active,
+.am-zoom-big-fast-enter-active.am-zoom-big-fast-enter-active {
+  transition:
+    var(--am-theme-transition),
+    opacity var(--am-motion-duration-mid) var(--am-motion-ease-out-circ),
+    transform var(--am-motion-duration-mid) var(--am-motion-ease-out-circ);
+}
+
+.am-zoom-big-leave-active.am-zoom-big-leave-active,
+.am-zoom-big-fast-leave-active.am-zoom-big-fast-leave-active {
+  transition:
+    var(--am-theme-transition),
+    opacity var(--am-motion-duration-mid) var(--am-motion-ease-in-out-circ),
+    transform var(--am-motion-duration-mid) var(--am-motion-ease-in-out-circ);
+  pointer-events: none;
+}
+
+.am-zoom-big-fast-enter-active.am-zoom-big-fast-enter-active,
+.am-zoom-big-fast-leave-active.am-zoom-big-fast-leave-active {
+  transition-duration: var(--am-motion-duration-fast);
+}
+
+.am-zoom-big-enter-from,
+.am-zoom-big-leave-to,
+.am-zoom-big-fast-enter-from,
+.am-zoom-big-fast-leave-to {
+  transform: scale(0.8);
+  opacity: 0;
+}
+
+/* ---------- move: notices entering from an edge of the screen ---------- */
+.am-move-up-enter-active.am-move-up-enter-active,
+.am-move-down-enter-active.am-move-down-enter-active,
+.am-move-left-enter-active.am-move-left-enter-active,
+.am-move-right-enter-active.am-move-right-enter-active {
+  transition:
+    var(--am-theme-transition),
+    opacity var(--am-motion-duration-mid) var(--am-motion-ease-out-circ),
+    transform var(--am-motion-duration-mid) var(--am-motion-ease-out-circ);
+}
+
+.am-move-up-leave-active.am-move-up-leave-active,
+.am-move-down-leave-active.am-move-down-leave-active,
+.am-move-left-leave-active.am-move-left-leave-active,
+.am-move-right-leave-active.am-move-right-leave-active {
+  transition:
+    var(--am-theme-transition),
+    opacity var(--am-motion-duration-mid) var(--am-motion-ease-in-out-circ),
+    transform var(--am-motion-duration-mid) var(--am-motion-ease-in-out-circ);
+  pointer-events: none;
+}
+
+/* `<TransitionGroup>`: siblings slide into the freed space */
+.am-move-up-move,
+.am-move-down-move,
+.am-move-left-move,
+.am-move-right-move {
+  transition: transform var(--am-motion-duration-mid) var(--am-motion-ease-in-out);
+}
+
+.am-move-up-enter-from,
+.am-move-up-leave-to {
+  transform: translate3d(0, -100%, 0);
+  opacity: 0;
+}
+
+.am-move-down-enter-from,
+.am-move-down-leave-to {
+  transform: translate3d(0, 100%, 0);
+  opacity: 0;
+}
+
+.am-move-left-enter-from,
+.am-move-left-leave-to {
+  transform: translate3d(-100%, 0, 0);
+  opacity: 0;
+}
+
+.am-move-right-enter-from,
+.am-move-right-leave-to {
+  transform: translate3d(100%, 0, 0);
+  opacity: 0;
+}
+
+/* ---------- slide-up / slide-down: menus unfolding below / above their trigger ---------- */
+.am-slide-up-enter-active.am-slide-up-enter-active,
+.am-slide-down-enter-active.am-slide-down-enter-active {
+  transition:
+    var(--am-theme-transition),
+    opacity var(--am-motion-duration-mid) var(--am-motion-ease-out-quint),
+    transform var(--am-motion-duration-mid) var(--am-motion-ease-out-quint);
+}
+
+.am-slide-up-leave-active.am-slide-up-leave-active,
+.am-slide-down-leave-active.am-slide-down-leave-active {
+  transition:
+    var(--am-theme-transition),
+    opacity var(--am-motion-duration-mid) var(--am-motion-ease-in-quint),
+    transform var(--am-motion-duration-mid) var(--am-motion-ease-in-quint);
+  pointer-events: none;
+}
+
+.am-slide-up-enter-active,
+.am-slide-up-leave-active {
+  transform-origin: 0 0;
+}
+
+.am-slide-down-enter-active,
+.am-slide-down-leave-active {
+  transform-origin: 100% 100%;
+}
+
+.am-slide-up-enter-from,
+.am-slide-up-leave-to,
+.am-slide-down-enter-from,
+.am-slide-down-leave-to {
+  transform: scaleY(0.8);
+  opacity: 0;
+}
+
+/* ---------- slide-top / bottom / left / right: panels sliding in from an edge (Popup, Drawer) ---------- */
+.am-slide-bottom-enter-active.am-slide-bottom-enter-active,
+.am-slide-bottom-leave-active.am-slide-bottom-leave-active,
+.am-slide-top-enter-active.am-slide-top-enter-active,
+.am-slide-top-leave-active.am-slide-top-leave-active,
+.am-slide-left-enter-active.am-slide-left-enter-active,
+.am-slide-left-leave-active.am-slide-left-leave-active,
+.am-slide-right-enter-active.am-slide-right-enter-active,
+.am-slide-right-leave-active.am-slide-right-leave-active {
+  transition:
+    var(--am-theme-transition),
+    transform var(--am-motion-duration-slow) var(--am-motion-ease-out-circ);
+}
+
+.am-slide-bottom-enter-from,
+.am-slide-bottom-leave-to {
+  transform: translate3d(0, 100%, 0);
+}
+
+.am-slide-top-enter-from,
+.am-slide-top-leave-to {
+  transform: translate3d(0, -100%, 0);
+}
+
+.am-slide-left-enter-from,
+.am-slide-left-leave-to {
+  transform: translate3d(-100%, 0, 0);
+}
+
+.am-slide-right-enter-from,
+.am-slide-right-leave-to {
+  transform: translate3d(100%, 0, 0);
+}
+
+/*
+ * ---------- reduced motion ----------
+ * Zero the duration tokens: every motion and transition built on them stops at once (Vue ends a
+ * 0s transition right away). A duration set explicitly on a ConfigProvider still applies.
+ */
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  .am-theme-isolated,
+  .am-theme-motion {
+    --am-motion-duration-fast: 0s;
+    --am-motion-duration-mid: 0s;
+    --am-motion-duration-slow: 0s;
+  }
+}

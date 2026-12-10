@@ -109,6 +109,82 @@ const revert = applyTheme({
 
 完整列表见源码 `style/tokens.css`。每个组件自己的变量列在对应文档的「主题变量」一节。
 
+## 动画 {#motion}
+
+动画 Token 与 Antdv Next 一致，时长和缓动曲线都是 CSS 变量，嵌套的 `ConfigProvider` 可以单独设置。
+
+| 变量 | Token | 默认值 |
+| --- | --- | --- |
+| `--am-motion-duration-fast` | motionDurationFast | `0.1s` |
+| `--am-motion-duration-mid` | motionDurationMid | `0.2s` |
+| `--am-motion-duration-slow` | motionDurationSlow | `0.3s` |
+| `--am-motion-ease-in-out` | motionEaseInOut | `cubic-bezier(0.645, 0.045, 0.355, 1)` |
+| `--am-motion-ease-out` | motionEaseOut | `cubic-bezier(0.215, 0.61, 0.355, 1)` |
+| `--am-motion-ease-out-circ` | motionEaseOutCirc | `cubic-bezier(0.08, 0.82, 0.17, 1)` |
+| `--am-motion-ease-in-out-circ` | motionEaseInOutCirc | `cubic-bezier(0.78, 0.14, 0.15, 0.86)` |
+| `--am-motion-ease-out-back` | motionEaseOutBack | `cubic-bezier(0.12, 0.4, 0.29, 1.46)` |
+| `--am-motion-ease-in-back` | motionEaseInBack | `cubic-bezier(0.71, -0.46, 0.88, 0.6)` |
+| `--am-motion-ease-out-quint` | motionEaseOutQuint | `cubic-bezier(0.23, 1, 0.32, 1)` |
+| `--am-motion-ease-in-quint` | motionEaseInQuint | `cubic-bezier(0.755, 0.05, 0.855, 0.06)` |
+
+另有三个只在 `theme.token` 中使用的种子：
+
+| Token | 说明 | 默认值 |
+| --- | --- | --- |
+| motion | 为 `false` 时关闭所有动画（三个时长都变为 `0s`）；在已关闭的上层下传 `true` 可重新开启 | `true` |
+| motionUnit | 时长步长（秒），快 / 中 / 慢 = `motionBase + motionUnit × 1 / 2 / 3` | `0.1` |
+| motionBase | 时长基数（秒） | `0` |
+
+显式设置的 `motionDurationFast` 等优先于 `motionUnit` / `motionBase`，数字按毫秒处理。系统开启「减弱动态效果」（`prefers-reduced-motion`）时三个时长默认也会变为 `0s`，`ConfigProvider` 上显式设置的时长仍然生效。
+
+```vue
+<template>
+  <!-- 关闭这一块的所有动画 -->
+  <am-config-provider :theme="{ token: { motion: false } }">
+    <App />
+  </am-config-provider>
+</template>
+```
+
+### 主题切换过渡 {#theme-transition}
+
+切换主色、暗色算法、圆角或阴影时，组件的颜色、背景、边框、圆角和阴影会以 `motionDurationMid` 平滑过渡，而不是瞬间跳变。这组过渡由全局变量 `--am-theme-transition` 提供，自定义组件也可以复用；需要再过渡其他属性时写在它后面（同一属性以后写的为准）：
+
+```css
+.my-card {
+  background: var(--am-color-bg-container);
+  border-radius: var(--am-border-radius-lg);
+  transition:
+    var(--am-theme-transition),
+    transform var(--am-motion-duration-slow) var(--am-motion-ease-out);
+}
+```
+
+### 全局动画 {#motion-classes}
+
+组件库内置一组与 Antdv Next 同名的进出场动画，供 `<Transition>` / `<TransitionGroup>` 直接使用：
+
+| 名称 | 效果 | 用于 |
+| --- | --- | --- |
+| `am-fade` | 淡入淡出 | 遮罩、Toast、图片预览 |
+| `am-zoom` | 缩放（0.85）+ 淡入 | 居中弹窗 |
+| `am-zoom-big` / `am-zoom-big-fast` | 从锚点放大（0.8）+ 淡入，需设置 `transform-origin` | Popover、FloatButton 菜单 |
+| `am-move-up` / `am-move-down` / `am-move-left` / `am-move-right` | 从屏幕一侧移入 + 淡入，带 `-move` 类可用于列表 | Message |
+| `am-slide-up` / `am-slide-down` | 纵向展开（scaleY 0.8）+ 淡入 | 触发器下方 / 上方的菜单 |
+| `am-slide-top` / `am-slide-bottom` / `am-slide-left` / `am-slide-right` | 整块从屏幕边缘滑入 | Popup、Drawer |
+
+```vue
+<template>
+  <Transition name="am-zoom-big">
+    <div v-if="open" class="bubble" style="transform-origin: 50% 0">
+      ...
+    </div>
+  </Transition>
+</template>
+```
+
+这些动画使用 CSS 过渡实现（Antdv Next 使用关键帧）：动画被打断时会从当前位置折返，拖拽等内联的 `transform` 也始终优先。
+
 ## 在 JS 中读取 {#use-token}
 
 ```ts

@@ -47,7 +47,7 @@ defineExpose({
       :style="[theme.style, { zIndex }, rootStyle]"
       :dir="theme.dir"
     >
-      <Transition name="am-toast-fade" appear @after-leave="emit('afterClose')">
+      <Transition name="am-fade" appear @after-leave="emit('afterClose')">
         <div
           v-if="open"
           class="am-toast"

@@ -20,6 +20,7 @@
   font-size: var(--am-progress-info-font-size);
   font-family: var(--am-font-family);
   line-height: 1;
+  transition: var(--am-theme-transition);
 }
 
 .am-progress-status-success {
@@ -35,6 +36,7 @@
   flex: none;
   align-items: center;
   white-space: nowrap;
+  transition: var(--am-theme-transition);
   font-variant-numeric: tabular-nums;
 }
 
@@ -63,6 +65,7 @@
   overflow: hidden;
   background: var(--am-progress-rail-color);
   border-radius: var(--am-progress-line-border-radius);
+  transition: var(--am-theme-transition);
 }
 
 .am-progress-line .am-progress-track {
@@ -73,7 +76,9 @@
   align-items: center;
   background: var(--am-progress-track-color);
   border-radius: var(--am-progress-line-border-radius);
-  transition: width var(--am-motion-duration-slow) var(--am-motion-ease-in-out);
+  transition:
+    var(--am-theme-transition),
+    width var(--am-motion-duration-slow) var(--am-motion-ease-in-out);
 }
 
 .am-progress-line .am-progress-track-success {
@@ -169,7 +174,9 @@
   width: var(--am-progress-steps-item-width);
   height: var(--am-progress-line-height);
   background: var(--am-progress-rail-color);
-  transition: background-color var(--am-motion-duration-slow);
+  transition:
+    var(--am-theme-transition),
+    background-color var(--am-motion-duration-slow);
 }
 
 .am-progress-steps-item-active {

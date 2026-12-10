@@ -14,6 +14,7 @@
   font-size: var(--am-font-size);
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
+  transition: var(--am-theme-transition);
 }
 
 .am-statistic-header {
@@ -23,6 +24,7 @@
 .am-statistic-title {
   color: var(--am-statistic-title-color);
   font-size: var(--am-statistic-title-font-size);
+  transition: var(--am-theme-transition);
 }
 
 .am-statistic-content {
@@ -32,6 +34,7 @@
   line-height: 1.3;
   word-break: break-all;
   font-variant-numeric: tabular-nums;
+  transition: var(--am-theme-transition);
 }
 
 .am-statistic-content-value {

@@ -24,6 +24,7 @@
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
   pointer-events: none;
+  transition: var(--am-theme-transition);
 }
 
 .am-message-notice {
@@ -46,6 +47,7 @@
   border-radius: var(--am-message-border-radius);
   box-shadow: var(--am-message-shadow);
   pointer-events: auto;
+  transition: var(--am-theme-transition);
 }
 
 .am-message-icon {
@@ -55,6 +57,7 @@
   height: calc(var(--am-message-font-size) * var(--am-line-height));
   color: var(--am-color-info);
   font-size: var(--am-message-icon-size);
+  transition: var(--am-theme-transition);
 }
 
 .am-message-notice-success .am-message-icon {
@@ -77,29 +80,7 @@
   min-width: 0;
 }
 
-/* slide-fade motion */
-.am-message-motion-enter-active,
-.am-message-motion-leave-active,
-.am-message-motion-move {
-  transition:
-    opacity var(--am-motion-duration-slow) var(--am-motion-ease-out),
-    transform var(--am-motion-duration-slow) var(--am-motion-ease-out);
-}
-
-.am-message-motion-enter-from,
-.am-message-motion-leave-to {
-  transform: translate3d(0, -100%, 0);
-  opacity: 0;
-}
-
-.am-message-motion-leave-active {
+/* motion: the shared `am-move-up`; a leaving notice frees its place at once so the others move up */
+.am-message-notice.am-move-up-leave-active {
   position: absolute;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .am-message-motion-enter-active,
-  .am-message-motion-leave-active,
-  .am-message-motion-move {
-    transition-duration: 0.01s;
-  }
 }

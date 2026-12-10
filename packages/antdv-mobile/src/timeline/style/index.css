@@ -23,6 +23,7 @@
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
   list-style: none;
+  transition: var(--am-theme-transition);
 }
 
 .am-timeline-item {
@@ -66,6 +67,7 @@
   background: var(--am-timeline-tail-color);
   border-radius: var(--am-timeline-tail-width);
   content: '';
+  transition: var(--am-theme-transition);
 }
 
 .am-timeline-item-last .am-timeline-item-rail::after {
@@ -99,6 +101,7 @@
   background: var(--am-timeline-dot-bg);
   border: var(--am-timeline-dot-border-width) solid var(--am-timeline-item-color);
   border-radius: 50%;
+  transition: var(--am-theme-transition);
 }
 
 .am-timeline-filled .am-timeline-item-icon {
@@ -138,6 +141,7 @@
   color: var(--am-timeline-title-color);
   text-align: end;
   word-break: break-word;
+  transition: var(--am-theme-transition);
 }
 
 .am-timeline-mode-alternate .am-timeline-item-title {

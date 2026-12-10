@@ -18,6 +18,7 @@
   font-size: var(--am-picker-view-font-size);
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
+  transition: var(--am-theme-transition);
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -92,6 +93,7 @@
   background: var(--am-picker-view-indicator-bg);
   border-radius: var(--am-picker-view-indicator-radius);
   transform: translateY(-50%);
+  transition: var(--am-theme-transition);
   pointer-events: none;
 }
 
@@ -102,6 +104,7 @@
   height: 100%;
   color: var(--am-color-primary);
   font-size: 24px;
+  transition: var(--am-theme-transition);
 }
 
 @media (prefers-reduced-motion: reduce) {

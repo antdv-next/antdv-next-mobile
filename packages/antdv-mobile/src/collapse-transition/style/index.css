@@ -10,16 +10,15 @@
   box-sizing: border-box;
 }
 
-.am-collapse-transition-enter-active,
-.am-collapse-transition-leave-active {
+/*
+ * Two classes: outranks the theme transition the wrapped element may declare (Collapse panel),
+ * and keeps it during the motion. Reduced motion zeroes the duration token (see style/motion.css).
+ */
+.am-collapse-transition.am-collapse-transition-enter-active,
+.am-collapse-transition.am-collapse-transition-leave-active {
   overflow: hidden;
-  transition: height var(--am-collapse-transition-duration) var(--am-collapse-transition-timing-function);
+  transition:
+    var(--am-theme-transition),
+    height var(--am-collapse-transition-duration) var(--am-collapse-transition-timing-function);
   will-change: height;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .am-collapse-transition-enter-active,
-  .am-collapse-transition-leave-active {
-    transition-duration: 0.01s;
-  }
 }

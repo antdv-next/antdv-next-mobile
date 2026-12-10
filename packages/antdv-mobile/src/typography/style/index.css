@@ -20,6 +20,7 @@
   font-family: var(--am-font-family);
   line-height: var(--am-typography-line-height);
   overflow-wrap: break-word;
+  transition: var(--am-theme-transition);
 }
 
 /* ---------- link (before the types so `type` / `disabled` win) ---------- */
@@ -78,6 +79,7 @@
   margin: 0 0 var(--am-typography-title-margin-bottom);
   color: var(--am-typography-title-color);
   font-weight: var(--am-typography-title-font-weight);
+  transition: var(--am-theme-transition);
 }
 
 .am-typography-title-1 {
@@ -136,6 +138,7 @@
   padding: 0;
   color: inherit;
   background: var(--am-typography-mark-bg);
+  transition: var(--am-theme-transition);
 }
 
 .am-typography code {
@@ -146,6 +149,7 @@
   background: var(--am-typography-code-bg);
   border: var(--am-line-width) var(--am-line-type) var(--am-color-border-secondary);
   border-radius: var(--am-border-radius-sm);
+  transition: var(--am-theme-transition);
 }
 
 .am-typography kbd {
@@ -157,6 +161,7 @@
   border: var(--am-line-width) var(--am-line-type) var(--am-color-border);
   border-bottom-width: calc(var(--am-line-width) * 2);
   border-radius: var(--am-border-radius-sm);
+  transition: var(--am-theme-transition);
 }
 
 /* ---------- actions ---------- */
@@ -179,6 +184,7 @@
   border: 0;
   outline: none;
   cursor: pointer;
+  transition: var(--am-theme-transition);
   -webkit-tap-highlight-color: transparent;
   appearance: none;
 }

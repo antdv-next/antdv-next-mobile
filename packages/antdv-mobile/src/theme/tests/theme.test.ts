@@ -74,6 +74,27 @@ describe('theme util', () => {
     expect(resolveTheme({ token: { designWidth: 0 } }).style).toEqual({})
   })
 
+  it('resolves the motion seeds like antdv-next', () => {
+    const durations = (fast: string, mid: string, slow: string) => ({
+      '--am-motion-duration-fast': fast,
+      '--am-motion-duration-mid': mid,
+      '--am-motion-duration-slow': slow,
+    })
+    // `motion: false` zeroes every duration, explicit ones included
+    expect(resolveTheme({ token: { motion: false, motionDurationMid: '1s' } }).style).toEqual(durations('0s', '0s', '0s'))
+    // base + unit * 1 | 2 | 3, and the seeds are not css variables of their own
+    expect(resolveTheme({ token: { motionUnit: 0.2, motionBase: 0.1 } }).style).toEqual(durations('0.3s', '0.5s', '0.7s'))
+    // an explicit duration wins over the seeds; a number is milliseconds
+    expect(resolveTheme({ token: { motionUnit: 0.2, motionDurationMid: 250 } }).style).toEqual(durations('0.2s', '250ms', '0.6s'))
+    // `motion: true` declares the defaults again through a class (reduced motion still applies to it),
+    // so it turns motion back on below a provider that turned it off
+    const restored = resolveTheme(mergeTheme({ token: { motion: false } }, { token: { motion: true } }))
+    expect(restored.style).toEqual({})
+    expect(restored.className).toContain('am-theme-motion')
+    expect(resolveTheme({ token: { motion: false } }).className).not.toContain('am-theme-motion')
+    expect(resolveTheme({ token: { motionEaseOut: 'linear' } }).style).toEqual({ '--am-motion-ease-out': 'linear' })
+  })
+
   it('merges with the parent theme unless inherit is false', () => {
     const parent = { algorithm: 'dark' as const, token: { colorPrimary: 'red', borderRadius: 2 }, components: { Button: { height: 40 } } }
     const merged = mergeTheme(parent, { token: { borderRadius: 10 }, components: { Button: { fontSize: 18 } } })!

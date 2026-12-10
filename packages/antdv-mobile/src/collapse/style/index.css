@@ -19,6 +19,7 @@
   font-size: var(--am-font-size);
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
+  transition: var(--am-theme-transition);
 }
 
 .am-collapse-sm {
@@ -42,6 +43,7 @@
   box-sizing: border-box;
   color: var(--am-collapse-header-color);
   font-family: var(--am-font-family);
+  transition: var(--am-theme-transition);
 }
 
 /* ---------- hairlines ---------- */
@@ -57,6 +59,7 @@
   transform: scaleY(0.5);
   content: '';
   pointer-events: none;
+  transition: var(--am-theme-transition);
 }
 
 .am-collapse-bordered::before,
@@ -84,7 +87,9 @@
   background: var(--am-collapse-header-background, var(--am-color-bg-container));
   outline: none;
   cursor: pointer;
-  transition: background-color var(--am-motion-duration-mid);
+  transition:
+    var(--am-theme-transition),
+    background-color var(--am-motion-duration-mid);
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
@@ -124,6 +129,7 @@
   flex: none;
   color: var(--am-color-text-tertiary);
   font-size: var(--am-font-size);
+  transition: var(--am-theme-transition);
 }
 
 .am-collapse-expand-icon {
@@ -132,6 +138,7 @@
   align-items: center;
   color: var(--am-collapse-icon-color, var(--am-color-text-tertiary));
   font-size: var(--am-collapse-icon-size, 14px);
+  transition: var(--am-theme-transition);
 }
 
 .am-collapse-icon-end .am-collapse-expand-icon {
@@ -193,6 +200,7 @@
   color: var(--am-collapse-content-color, var(--am-color-text-secondary));
   font-size: var(--am-collapse-content-font-size, 14px);
   background: var(--am-collapse-content-background, var(--am-color-bg-container));
+  transition: var(--am-theme-transition);
 }
 
 .am-collapse-body {

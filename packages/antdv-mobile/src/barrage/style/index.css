@@ -16,6 +16,7 @@
   font-size: var(--am-font-size);
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
+  transition: var(--am-theme-transition);
 }
 
 [dir='rtl'] .am-barrage,
@@ -60,6 +61,7 @@
   text-shadow:
     0 0 2px var(--am-barrage-shadow-color),
     0 1px 2px var(--am-barrage-shadow-color);
+  transition: var(--am-theme-transition);
   animation: am-barrage-item var(--am-barrage-duration, 4000ms) linear var(--am-barrage-delay, 0ms) both;
   will-change: transform;
 }

@@ -176,7 +176,7 @@ describe('message', () => {
     await nextTick()
     await nextTick()
     expect(notices()).toHaveLength(1)
-    expect(notices()[0].classList.contains('am-message-motion-enter-active')).toBe(true)
+    expect(notices()[0].classList.contains('am-move-up-enter-active')).toBe(true)
     message.destroy()
     await flush()
   })

@@ -20,6 +20,7 @@
   line-height: var(--am-line-height);
   /* a measured row must not jump when the browser re-anchors the scroll position */
   overflow-anchor: none;
+  transition: var(--am-theme-transition);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -37,10 +38,13 @@
   box-sizing: border-box;
   padding: var(--am-listy-item-padding-block) var(--am-listy-item-padding-inline);
   border-bottom: var(--am-line-width) solid var(--am-listy-item-border-color);
+  transition: var(--am-theme-transition);
 }
 
 .am-listy-hoverable .am-listy-item {
-  transition: background-color var(--am-motion-duration-mid) var(--am-motion-ease-in-out);
+  transition:
+    var(--am-theme-transition),
+    background-color var(--am-motion-duration-mid) var(--am-motion-ease-in-out);
 }
 
 .am-listy-hoverable .am-listy-item:active {
@@ -62,6 +66,7 @@
   /* opaque, so the rows never show through the pinned header */
   background-color: var(--am-listy-group-header-bg);
   background-image: linear-gradient(var(--am-listy-group-header-fill), var(--am-listy-group-header-fill));
+  transition: var(--am-theme-transition);
 }
 
 /* zero-height sticky layer at the top of the scroll container: holds the pinned header */

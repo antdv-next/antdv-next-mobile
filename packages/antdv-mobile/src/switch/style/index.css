@@ -30,7 +30,9 @@
   border-radius: 999px;
   outline: none;
   cursor: pointer;
-  transition: background-color var(--am-switch-duration);
+  transition:
+    var(--am-theme-transition),
+    background-color var(--am-switch-duration);
   user-select: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -62,6 +64,7 @@
   border-radius: 999px;
   box-shadow: var(--am-box-shadow-secondary);
   transition:
+    var(--am-theme-transition),
     inset-inline-start var(--am-switch-duration) var(--am-motion-ease-in-out),
     width var(--am-switch-duration) var(--am-motion-ease-in-out),
     color var(--am-switch-duration);

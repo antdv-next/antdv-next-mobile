@@ -20,6 +20,7 @@
   font-size: var(--am-font-size);
   font-family: var(--am-font-family);
   line-height: 1.5;
+  transition: var(--am-theme-transition);
 }
 
 .am-action-bar-safe-area {
@@ -35,6 +36,7 @@
   height: var(--am-action-bar-height);
   padding: 0 var(--am-action-bar-padding-inline) var(--am-action-bar-safe-area-bottom);
   background: var(--am-action-bar-background);
+  transition: var(--am-theme-transition);
 }
 
 .am-action-bar-bordered > .am-action-bar-content::before {
@@ -47,6 +49,7 @@
   transform-origin: top;
   content: '';
   pointer-events: none;
+  transition: var(--am-theme-transition);
 }
 
 .am-action-bar-fixed > .am-action-bar-content {
@@ -94,6 +97,7 @@
   line-height: 1.2;
   outline: none;
   cursor: pointer;
+  transition: var(--am-theme-transition);
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
@@ -123,12 +127,14 @@
   color: var(--am-action-bar-icon-color);
   font-size: var(--am-action-bar-icon-size);
   line-height: 1;
+  transition: var(--am-theme-transition);
 }
 
 .am-action-bar-icon-text {
   position: relative;
   max-width: 100%;
   white-space: nowrap;
+  transition: var(--am-theme-transition);
 }
 
 /* only a text: make it read like a text action */

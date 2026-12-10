@@ -80,4 +80,5 @@
 .am-space-item-separator {
   flex: none;
   color: var(--am-color-text-quaternary);
+  transition: var(--am-theme-transition);
 }

@@ -25,6 +25,7 @@
   vertical-align: middle;
   /* figures keep their reading order in rtl pages */
   direction: ltr;
+  transition: var(--am-theme-transition);
 }
 
 .am-rolling-text-item {
@@ -37,6 +38,7 @@
   text-align: center;
   background: var(--am-rolling-text-item-background);
   border-radius: var(--am-rolling-text-item-border-radius);
+  transition: var(--am-theme-transition);
 }
 
 .am-rolling-text-item-box {

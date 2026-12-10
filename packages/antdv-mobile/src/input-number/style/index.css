@@ -27,6 +27,7 @@
   font-family: var(--am-font-family);
   line-height: 1.2;
   vertical-align: middle;
+  transition: var(--am-theme-transition);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -42,6 +43,7 @@
   border: var(--am-line-width) var(--am-line-type) var(--am-input-number-border-color);
   border-radius: var(--am-input-number-border-radius);
   transition:
+    var(--am-theme-transition),
     border-color var(--am-motion-duration-mid),
     background-color var(--am-motion-duration-mid);
 }
@@ -72,6 +74,7 @@
 .am-input-number-input::placeholder {
   color: var(--am-color-text-placeholder);
   opacity: 1;
+  transition: var(--am-theme-transition);
 }
 
 .am-input-number-prefix,
@@ -80,6 +83,7 @@
   flex: none;
   align-items: center;
   color: var(--am-color-text-tertiary);
+  transition: var(--am-theme-transition);
 }
 
 .am-input-number-clear {
@@ -94,6 +98,7 @@
   font-size: var(--am-input-number-clear-size);
   line-height: 1;
   cursor: pointer;
+  transition: var(--am-theme-transition);
   touch-action: manipulation;
 }
 
@@ -124,7 +129,9 @@
   border-radius: var(--am-input-number-border-radius);
   outline: none;
   cursor: pointer;
-  transition: background-color var(--am-motion-duration-fast);
+  transition:
+    var(--am-theme-transition),
+    background-color var(--am-motion-duration-fast);
   user-select: none;
   touch-action: manipulation;
   appearance: none;

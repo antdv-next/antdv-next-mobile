@@ -164,7 +164,7 @@ const [messageApi, ContextHolder] = message.useMessage()
 - 类型名带有组件前缀：`MessageArgsProps`、`MessageConfigOptions`、`MessageJointContent`、`MessageTypeOpen`、`MessageInstance`、`MessageApi`、`MessageType`、`MessageNoticeType`、`MessageArgsClassNamesType`、`MessageArgsStylesType`。
 - `pauseOnHover` 在移动端表现为“手指按住时暂停计时”，鼠标悬停时同样生效。
 - `classes` / `styles` 的语义化结构为 `root`、`wrapper`、`icon`、`title`、`list`，没有 `listContent`（容器内没有额外的包裹元素）。
-- 不支持 `stack` 堆叠模式（胶囊只有一行高，用 `maxCount` 限制数量）、`prefixCls`、`transitionName`（动画通过覆盖 `.am-message-motion-*` 定制）、`rtl`（方向跟随 `ConfigProvider` 的 `direction`）以及单条提示上的 `appContext`。
+- 不支持 `stack` 堆叠模式（胶囊只有一行高，用 `maxCount` 限制数量）、`prefixCls`、`transitionName`（动画使用全局的 `am-move-up`，可通过覆盖 `.am-message .am-move-up-*` 定制）、`rtl`（方向跟随 `ConfigProvider` 的 `direction`）以及单条提示上的 `appContext`。
 - `getContainer` 只能返回 `HTMLElement`，不支持 `ShadowRoot`。
 - `ConfigProvider` 没有 `message` 组件配置，也没有 `ConfigProvider.config({ holderRender })`：静态方法的主题与语言跟随 `ConfigProvider.config({ theme, locale })`，需要应用上下文时使用 `message.config({ appContext })` 或 `useMessage`。
 - 关闭回调：自动关闭、调用返回的关闭函数、被 `maxCount` 挤掉时都会触发 `onClose` 并 resolve；`message.destroy()` / `message.destroy(key)` 立即移除消息，只 resolve，不触发 `onClose`。PC 端只有自动关闭才会触发 `onClose` 和 resolve。

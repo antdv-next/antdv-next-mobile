@@ -27,4 +27,5 @@
   border-radius: var(--am-highlight-border-radius);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+  transition: var(--am-theme-transition);
 }

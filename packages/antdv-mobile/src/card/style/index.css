@@ -23,6 +23,7 @@
   line-height: var(--am-line-height);
   background: var(--am-card-bg);
   border-radius: var(--am-card-border-radius);
+  transition: var(--am-theme-transition);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -51,6 +52,7 @@
   font-size: var(--am-card-header-font-size);
   background: var(--am-card-header-bg);
   border-bottom: var(--am-line-width) solid var(--am-card-border-color);
+  transition: var(--am-theme-transition);
 }
 
 .am-card-title {
@@ -67,6 +69,7 @@
   color: var(--am-color-text-secondary);
   font-weight: normal;
   font-size: var(--am-font-size);
+  transition: var(--am-theme-transition);
 }
 
 .am-card-type-inner {
@@ -101,6 +104,7 @@
   padding: var(--am-padding-sm) var(--am-card-padding);
   color: var(--am-color-text-secondary);
   border-top: var(--am-line-width) solid var(--am-card-border-color);
+  transition: var(--am-theme-transition);
 }
 
 /* ---------- actions ---------- */
@@ -112,6 +116,7 @@
   list-style: none;
   background: var(--am-card-actions-bg);
   border-top: var(--am-line-width) solid var(--am-card-border-color);
+  transition: var(--am-theme-transition);
 }
 
 .am-card-action {
@@ -127,7 +132,9 @@
   font-size: var(--am-font-size);
   text-align: center;
   cursor: pointer;
-  transition: background-color var(--am-motion-duration-mid);
+  transition:
+    var(--am-theme-transition),
+    background-color var(--am-motion-duration-mid);
   user-select: none;
 }
 
@@ -141,12 +148,14 @@
   inset-inline-end: 0;
   border-inline-end: var(--am-line-width) solid var(--am-card-border-color);
   content: '';
+  transition: var(--am-theme-transition);
 }
 
 /* ---------- clickable ---------- */
 .am-card-clickable {
   cursor: pointer;
   transition:
+    var(--am-theme-transition),
     opacity var(--am-motion-duration-mid),
     transform var(--am-motion-duration-mid);
   touch-action: manipulation;
@@ -197,11 +206,13 @@
   font-size: var(--am-font-size-lg);
   white-space: nowrap;
   text-overflow: ellipsis;
+  transition: var(--am-theme-transition);
 }
 
 .am-card-meta-description {
   color: var(--am-color-text-description);
   font-size: var(--am-font-size);
+  transition: var(--am-theme-transition);
 }
 
 .am-card-meta-title + .am-card-meta-description {

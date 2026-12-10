@@ -20,6 +20,7 @@
   font-size: var(--am-selector-font-size);
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
+  transition: var(--am-theme-transition);
 }
 
 .am-selector-grid {
@@ -44,6 +45,7 @@
   outline: none;
   cursor: pointer;
   transition:
+    var(--am-theme-transition),
     background-color var(--am-motion-duration-mid),
     color var(--am-motion-duration-mid),
     opacity var(--am-motion-duration-mid);
@@ -71,6 +73,7 @@
   color: var(--am-color-text-tertiary);
   font-size: var(--am-font-size-sm);
   overflow-wrap: anywhere;
+  transition: var(--am-theme-transition);
 }
 
 .am-selector-item-active {
@@ -93,6 +96,7 @@
   color: var(--am-color-text-light-solid);
   font-size: calc(var(--am-selector-check-mark-size) * 0.45);
   line-height: 1;
+  transition: var(--am-theme-transition);
 }
 
 .am-selector-check-mark::before {
@@ -101,6 +105,7 @@
   background: var(--am-selector-active-color);
   clip-path: polygon(100% 0, 100% 100%, 0 100%);
   content: '';
+  transition: var(--am-theme-transition);
 }
 
 [dir='rtl'] .am-selector-check-mark::before {

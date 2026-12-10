@@ -16,6 +16,7 @@
   font-size: var(--am-font-size);
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
+  transition: var(--am-theme-transition);
   touch-action: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -25,7 +26,9 @@
   position: absolute;
   inset: 0;
   background: var(--am-image-preview-bg);
-  transition: opacity var(--am-image-preview-duration);
+  transition:
+    var(--am-theme-transition),
+    opacity var(--am-image-preview-duration);
 }
 
 .am-image-preview-swiper {

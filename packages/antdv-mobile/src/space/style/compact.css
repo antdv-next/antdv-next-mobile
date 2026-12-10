@@ -260,6 +260,7 @@
   background: var(--am-space-addon-bg);
   border: var(--am-line-width) var(--am-line-type) var(--am-space-addon-border-color);
   border-radius: var(--am-space-addon-border-radius);
+  transition: var(--am-theme-transition);
 }
 
 .am-space-addon-sm {

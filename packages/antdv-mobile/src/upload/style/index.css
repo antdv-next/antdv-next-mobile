@@ -17,6 +17,7 @@
   font-size: var(--am-font-size);
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
+  transition: var(--am-theme-transition);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -39,6 +40,7 @@
   overflow: hidden;
   background: var(--am-upload-item-bg);
   border-radius: var(--am-upload-item-border-radius);
+  transition: var(--am-theme-transition);
 }
 
 .am-upload-item-image {
@@ -60,6 +62,7 @@
   height: 100%;
   padding: var(--am-padding-xxs);
   color: var(--am-color-text-secondary);
+  transition: var(--am-theme-transition);
 }
 
 .am-upload-picture-card .am-upload-item-icon {
@@ -86,6 +89,7 @@
   color: var(--am-upload-mask-color);
   font-size: var(--am-font-size-sm);
   background: var(--am-upload-mask-bg);
+  transition: var(--am-theme-transition);
 }
 
 .am-upload-item-mask-icon {
@@ -120,6 +124,7 @@
   border-end-start-radius: var(--am-upload-item-border-radius);
   outline: none;
   cursor: pointer;
+  transition: var(--am-theme-transition);
 }
 
 /* enlarge the touch target of the badge */
@@ -167,6 +172,7 @@
   box-sizing: border-box;
   min-height: var(--am-control-height);
   color: var(--am-color-text);
+  transition: var(--am-theme-transition);
 }
 
 .am-upload-text .am-upload-item:first-child {
@@ -176,6 +182,7 @@
 .am-upload-text .am-upload-item-icon {
   flex: none;
   color: var(--am-color-text-description);
+  transition: var(--am-theme-transition);
 }
 
 .am-upload-text .am-upload-item-name {
@@ -190,6 +197,7 @@
   flex: none;
   color: var(--am-color-text-description);
   font-size: var(--am-font-size-sm);
+  transition: var(--am-theme-transition);
 }
 
 .am-upload-text .am-upload-item-error,

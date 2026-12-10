@@ -44,6 +44,7 @@
   background: var(--am-toast-bg);
   border-radius: var(--am-toast-border-radius);
   transform: translate(-50%, -50%);
+  transition: var(--am-theme-transition);
   pointer-events: auto;
 }
 
@@ -70,14 +71,4 @@
 
 .am-toast-icon + .am-toast-content {
   margin-top: var(--am-margin-xs);
-}
-
-.am-toast-fade-enter-active,
-.am-toast-fade-leave-active {
-  transition: opacity var(--am-motion-duration-mid) var(--am-motion-ease-out);
-}
-
-.am-toast-fade-enter-from,
-.am-toast-fade-leave-to {
-  opacity: 0;
 }

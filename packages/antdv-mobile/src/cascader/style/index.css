@@ -19,6 +19,7 @@
   font-size: var(--am-cascader-view-font-size);
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
+  transition: var(--am-theme-transition);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -30,6 +31,7 @@
   overflow-x: auto;
   box-shadow: inset 0 -1px 0 var(--am-color-split);
   scrollbar-width: none;
+  transition: var(--am-theme-transition);
 }
 
 .am-cascader-view-tabs::-webkit-scrollbar {
@@ -49,6 +51,7 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   cursor: pointer;
+  transition: var(--am-theme-transition);
 }
 
 .am-cascader-view-tab-placeholder {
@@ -69,6 +72,7 @@
   background: var(--am-cascader-view-active-color);
   border-radius: 2px;
   content: '';
+  transition: var(--am-theme-transition);
 }
 
 .am-cascader-view-search {
@@ -82,11 +86,13 @@
   padding: 0 var(--am-padding-sm);
   background: var(--am-cascader-view-search-bg);
   border-radius: var(--am-border-radius);
+  transition: var(--am-theme-transition);
 }
 
 .am-cascader-view-search-icon {
   flex: none;
   color: var(--am-color-icon);
+  transition: var(--am-theme-transition);
 }
 
 .am-cascader-view-search-input {
@@ -101,6 +107,7 @@
   background: transparent;
   border: 0;
   outline: none;
+  transition: var(--am-theme-transition);
   appearance: none;
 }
 
@@ -114,6 +121,7 @@
 
 .am-cascader-view-keyword {
   color: var(--am-cascader-view-active-color);
+  transition: var(--am-theme-transition);
 }
 
 /* the scroll container is a VirtualList: it owns overflow / scrolling */
@@ -130,6 +138,7 @@
   min-height: var(--am-cascader-view-option-height);
   padding: var(--am-padding-xs) var(--am-cascader-view-option-padding-inline);
   cursor: pointer;
+  transition: var(--am-theme-transition);
 }
 
 .am-cascader-view-option:active {
@@ -144,6 +153,7 @@
 .am-cascader-view-option-icon {
   flex: none;
   color: var(--am-cascader-view-active-color);
+  transition: var(--am-theme-transition);
 }
 
 .am-cascader-view-option-selected {
@@ -165,6 +175,7 @@
   color: var(--am-color-text-tertiary);
   font-size: var(--am-font-size);
   text-align: center;
+  transition: var(--am-theme-transition);
 }
 
 .am-cascader-view-loading {
@@ -174,4 +185,5 @@
   padding: var(--am-padding-xl) var(--am-padding);
   color: var(--am-cascader-view-active-color);
   font-size: 24px;
+  transition: var(--am-theme-transition);
 }

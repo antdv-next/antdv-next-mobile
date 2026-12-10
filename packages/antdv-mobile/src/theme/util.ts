@@ -28,9 +28,37 @@ export function tokenValue(key: string, value: string | number) {
   // the unit itself is a real length, every other number is a length on the design of the user
   if (key === 'unit')
     return typeof value === 'number' ? `${value}px` : value
+  if (typeof value === 'number' && key.startsWith('motionDuration'))
+    return `${value}ms`
   if (typeof value === 'number' && !unitlessReg.test(key))
     return toDesignUnit(value)
   return String(value)
+}
+
+const MOTION_DURATIONS = ['motionDurationFast', 'motionDurationMid', 'motionDurationSlow'] as const
+/** Switches and seeds of the durations, not css variables of their own. */
+const MOTION_SEEDS = new Set(['motion', 'motionUnit', 'motionBase'])
+
+/**
+ * Same rules as antdv-next: `motionBase + motionUnit * 1 | 2 | 3` seconds, an explicit
+ * `motionDuration*` token wins over the seeds, and `motion: false` turns all of them to `0s`.
+ * An explicit `motion: true` adds `am-theme-motion` (tokens.css), which declares the default
+ * durations again: it turns motion back on below a provider that turned it off, and reduced
+ * motion still zeroes it (motion.css), unlike durations written inline.
+ */
+function resolveMotion(token: AliasToken, style: Record<string, string>, className: string[]) {
+  const unit = token.motionUnit
+  const base = token.motionBase
+  if (token.motion === true)
+    className.push('am-theme-motion')
+  if ((unit !== undefined && unit !== null) || (base !== undefined && base !== null)) {
+    MOTION_DURATIONS.forEach((key, index) => {
+      if (token[key] === undefined || token[key] === null)
+        style[tokenToCssVarName(key)] = `${(Number(base ?? 0) + Number(unit ?? 0.1) * (index + 1)).toFixed(1)}s`
+    })
+  }
+  if (token.motion === false)
+    MOTION_DURATIONS.forEach(key => style[tokenToCssVarName(key)] = '0s')
 }
 
 function createAlgorithm(name: ThemeAlgorithmName): ThemeAlgorithm {
@@ -118,8 +146,11 @@ export function resolveTheme(theme?: ScopedTheme, scope?: string): ResolvedTheme
         style[DESIGN_UNIT_VAR] = width === BASE_DESIGN_WIDTH ? `var(${UNIT_VAR})` : `calc(var(${UNIT_VAR}) * ${BASE_DESIGN_WIDTH} / ${width})`
       return
     }
+    if (MOTION_SEEDS.has(key) || typeof value === 'boolean')
+      return
     style[tokenToCssVarName(key)] = tokenValue(key, value)
   })
+  resolveMotion(token, style, className)
 
   let css = ''
   const components = theme?.components ?? {}

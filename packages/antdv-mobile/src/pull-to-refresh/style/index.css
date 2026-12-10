@@ -10,6 +10,7 @@
   font-size: var(--am-font-size);
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
+  transition: var(--am-theme-transition);
   user-select: none;
   /* the page keeps scrolling vertically, the browser pull-to-refresh is replaced */
   overscroll-behavior-y: contain;
@@ -35,6 +36,7 @@
   color: var(--am-pull-to-refresh-head-color);
   font-size: var(--am-pull-to-refresh-head-font-size);
   transform: translateY(-100%);
+  transition: var(--am-theme-transition);
 }
 
 .am-pull-to-refresh-icon {

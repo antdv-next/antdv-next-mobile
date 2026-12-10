@@ -31,6 +31,7 @@
   border: var(--am-line-width) var(--am-line-type) var(--am-input-border-color);
   border-radius: var(--am-input-border-radius);
   transition:
+    var(--am-theme-transition),
     border-color var(--am-motion-duration-mid),
     background-color var(--am-motion-duration-mid);
   -webkit-tap-highlight-color: transparent;
@@ -76,6 +77,7 @@
 .am-textarea-input::placeholder {
   color: var(--am-input-placeholder-color);
   opacity: 1;
+  transition: var(--am-theme-transition);
 }
 
 .am-input-input::-webkit-search-cancel-button,
@@ -98,6 +100,7 @@
   gap: var(--am-input-affix-gap);
   align-items: center;
   color: var(--am-input-affix-color);
+  transition: var(--am-theme-transition);
 }
 
 .am-input-count,
@@ -105,6 +108,7 @@
   color: var(--am-color-text-tertiary);
   font-size: var(--am-font-size-sm);
   white-space: nowrap;
+  transition: var(--am-theme-transition);
 }
 
 /* `count.max` exceeded */
@@ -126,6 +130,7 @@
   font-size: var(--am-input-clear-size);
   line-height: 1;
   cursor: pointer;
+  transition: var(--am-theme-transition);
 }
 
 .am-input-clear:active,
@@ -323,6 +328,7 @@
   line-height: 1;
   outline: none;
   cursor: pointer;
+  transition: var(--am-theme-transition);
 }
 
 .am-input-password-icon:active {
@@ -352,6 +358,7 @@
   font-size: var(--am-font-size-lg);
   font-family: var(--am-font-family);
   line-height: var(--am-line-height-lg);
+  transition: var(--am-theme-transition);
 }
 
 .am-input-search-round {
@@ -404,6 +411,7 @@
   border: 0;
   outline: none;
   cursor: pointer;
+  transition: var(--am-theme-transition);
   appearance: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -446,6 +454,7 @@
   font-family: var(--am-font-family);
   line-height: 1;
   vertical-align: middle;
+  transition: var(--am-theme-transition);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -485,6 +494,7 @@
   border: var(--am-line-width) var(--am-line-type) var(--am-otp-border-color);
   border-radius: var(--am-otp-border-radius);
   transition:
+    var(--am-theme-transition),
     border-color var(--am-motion-duration-mid),
     background-color var(--am-motion-duration-mid);
 }
@@ -499,6 +509,7 @@
   background: var(--am-otp-active-border-color);
   border-radius: 1px;
   animation: am-otp-blink 1s steps(1) infinite;
+  transition: var(--am-theme-transition);
 }
 
 .am-otp-separator {
@@ -506,6 +517,7 @@
   flex: none;
   align-items: center;
   color: var(--am-color-text-quaternary);
+  transition: var(--am-theme-transition);
 }
 
 /* ---------- variants ---------- */

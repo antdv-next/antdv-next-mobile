@@ -1,4 +1,4 @@
-/* Shared base rules & motions. Kept tiny on purpose: no global element resets. */
+/* Shared base rules. Kept tiny on purpose: no global element resets. Motions live in motion.css. */
 .am-config-provider {
   display: contents;
 }
@@ -89,77 +89,5 @@
 
   to {
     transform: rotate(360deg);
-  }
-}
-
-/* ---------- motions (used with <Transition name="am-fade"> etc.) ---------- */
-.am-fade-enter-active,
-.am-fade-leave-active {
-  transition: opacity var(--am-motion-duration-slow) var(--am-motion-ease-out);
-}
-
-.am-fade-enter-from,
-.am-fade-leave-to {
-  opacity: 0;
-}
-
-.am-zoom-enter-active,
-.am-zoom-leave-active {
-  transition:
-    opacity var(--am-motion-duration-mid) var(--am-motion-ease-out),
-    transform var(--am-motion-duration-mid) var(--am-motion-ease-out);
-}
-
-.am-zoom-enter-from,
-.am-zoom-leave-to {
-  transform: scale(0.85);
-  opacity: 0;
-}
-
-.am-slide-bottom-enter-active,
-.am-slide-bottom-leave-active,
-.am-slide-top-enter-active,
-.am-slide-top-leave-active,
-.am-slide-left-enter-active,
-.am-slide-left-leave-active,
-.am-slide-right-enter-active,
-.am-slide-right-leave-active {
-  transition: transform var(--am-motion-duration-slow) var(--am-motion-ease-out-circ);
-}
-
-.am-slide-bottom-enter-from,
-.am-slide-bottom-leave-to {
-  transform: translate3d(0, 100%, 0);
-}
-
-.am-slide-top-enter-from,
-.am-slide-top-leave-to {
-  transform: translate3d(0, -100%, 0);
-}
-
-.am-slide-left-enter-from,
-.am-slide-left-leave-to {
-  transform: translate3d(-100%, 0, 0);
-}
-
-.am-slide-right-enter-from,
-.am-slide-right-leave-to {
-  transform: translate3d(100%, 0, 0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .am-fade-enter-active,
-  .am-fade-leave-active,
-  .am-zoom-enter-active,
-  .am-zoom-leave-active,
-  .am-slide-bottom-enter-active,
-  .am-slide-bottom-leave-active,
-  .am-slide-top-enter-active,
-  .am-slide-top-leave-active,
-  .am-slide-left-enter-active,
-  .am-slide-left-leave-active,
-  .am-slide-right-enter-active,
-  .am-slide-right-leave-active {
-    transition-duration: 0.01s;
   }
 }

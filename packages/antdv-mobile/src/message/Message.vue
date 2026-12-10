@@ -73,7 +73,7 @@ defineExpose({
       :dir="theme.dir"
     >
       <!-- `appear`: the static holder is mounted by the first call, with its notice already in the list -->
-      <TransitionGroup name="am-message-motion" appear>
+      <TransitionGroup name="am-move-up" appear>
         <div
           v-for="notice in notices"
           :key="notice.id"

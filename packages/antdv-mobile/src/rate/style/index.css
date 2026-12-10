@@ -17,6 +17,7 @@
   line-height: 1;
   list-style: none;
   outline: none;
+  transition: var(--am-theme-transition);
   user-select: none;
   touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
@@ -48,7 +49,9 @@
 .am-rate-star-second {
   display: inline-flex;
   color: var(--am-rate-color-inactive);
-  transition: color var(--am-motion-duration-mid);
+  transition:
+    var(--am-theme-transition),
+    color var(--am-motion-duration-mid);
 }
 
 .am-rate-star-first {

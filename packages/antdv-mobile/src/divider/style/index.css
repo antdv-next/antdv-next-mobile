@@ -18,6 +18,7 @@
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
   border: 0 var(--am-divider-style) var(--am-divider-color);
+  transition: var(--am-theme-transition);
 }
 
 .am-divider-dashed {
@@ -79,6 +80,7 @@
   min-width: 0;
   border: 0 var(--am-divider-style) var(--am-divider-color);
   border-top-width: var(--am-divider-line-width);
+  transition: var(--am-theme-transition);
 }
 
 .am-divider-content {
