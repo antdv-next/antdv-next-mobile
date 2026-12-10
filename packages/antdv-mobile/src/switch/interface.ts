@@ -1,7 +1,11 @@
 import type { CSSProperties } from 'vue'
 import type { VueNode } from '../_util/type'
 
-export type SwitchSize = 'small' | 'middle' | 'default'
+/**
+ * `'middle'` is the normal size. `'medium'` (the PC name) and `'default'` (deprecated on PC) are
+ * accepted as aliases of it.
+ */
+export type SwitchSize = 'small' | 'middle' | 'medium' | 'default'
 export type SwitchCheckedValue = boolean | string | number | object
 
 export interface SwitchSemanticClassNames {
@@ -38,7 +42,7 @@ export interface SwitchProps {
   tabIndex?: number
   id?: string
   /**
-   * Mobile: async guard called with the next value before it is applied. Returning `false`
+   * Mobile: async guard called with the next value (`checkedValue` / `unCheckedValue`) before it is applied. Returning `false`
    * (or a promise that resolves to `false` / rejects) cancels the change; the switch shows
    * its loading state while the promise is pending.
    */
@@ -49,9 +53,13 @@ export interface SwitchProps {
 }
 
 export interface SwitchEmits {
-  'change': [checked: any, event: MouseEvent | KeyboardEvent]
-  'click': [checked: any, event: MouseEvent | KeyboardEvent]
+  /** `checked` is the boolean on / off state (same as antdv-next), not the mapped `checkedValue` */
+  'change': [checked: boolean, event: MouseEvent]
+  /** `checked` is the boolean on / off state the click asks for */
+  'click': [checked: boolean, event: MouseEvent]
+  /** carries `checkedValue` / `unCheckedValue` */
   'update:checked': [checked: any]
+  /** carries `checkedValue` / `unCheckedValue` */
   'update:value': [checked: any]
   'focus': [event: FocusEvent]
   'blur': [event: FocusEvent]

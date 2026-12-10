@@ -3,6 +3,7 @@ import type { CSSProperties } from 'vue'
 import type { FlexProps, FlexSlots } from './interface'
 import { computed } from 'vue'
 import { addUnit } from '../_util'
+import { useOrientation } from '../_util/hooks'
 import { mergeAttrsStyle } from '../_util/vnode'
 import '../style'
 import './style/index.css'
@@ -16,17 +17,23 @@ const props = withDefaults(defineProps<FlexProps>(), {
 })
 defineSlots<FlexSlots>()
 
-const presetGaps = ['small', 'middle', 'large']
+const presetGaps = ['small', 'middle', 'medium', 'large']
 
-const isVertical = computed(() => props.vertical ?? props.orientation === 'vertical')
-const isPresetGap = computed(() => typeof props.gap === 'string' && presetGaps.includes(props.gap))
+// same precedence as everywhere else (PC `useOrientation`): `orientation` > `vertical`
+const [, isVertical] = useOrientation(() => props.orientation, () => props.vertical)
+/** antdv-next calls the 16px preset `medium`; it is the same as `middle`. */
+const presetGap = computed(() => {
+  if (typeof props.gap !== 'string' || !presetGaps.includes(props.gap))
+    return undefined
+  return props.gap === 'medium' ? 'middle' : props.gap
+})
 
 const classNames = computed(() => [
   'am-flex',
   {
     'am-flex-vertical': isVertical.value,
     'am-flex-wrap': props.wrap === true || props.wrap === 'wrap',
-    [`am-flex-gap-${props.gap}`]: isPresetGap.value,
+    [`am-flex-gap-${presetGap.value}`]: !!presetGap.value,
   },
   props.rootClass,
 ])
@@ -41,7 +48,7 @@ const mergedStyle = computed<CSSProperties>(() => {
     style.alignItems = props.align
   if (props.flex !== undefined)
     style.flex = props.flex
-  if (!isPresetGap.value && props.gap !== undefined && props.gap !== null)
+  if (!presetGap.value && props.gap !== undefined && props.gap !== null)
     style.gap = addUnit(props.gap)
   return style
 })

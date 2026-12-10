@@ -1,8 +1,8 @@
-import type { FormInstance } from '..'
+import type { FormHookInstance, FormInstance } from '..'
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, reactive, ref } from 'vue'
-import Form, { FormItem } from '..'
+import Form, { FormItem, useForm, useFormInstance } from '..'
 import Button from '../../button'
 import ConfigProvider from '../../config-provider'
 import Input from '../../input'
@@ -25,7 +25,7 @@ function setup(options: SetupOptions = {}) {
         default: () => [
           h(FormItem, { name: 'name', label: 'Name', rules: [{ required: true }], ...options.nameProps }, () => h(Input, {
             'value': model.name,
-            'onUpdate:value': (v: string) => {
+            'onUpdate:value': (v: string | number) => {
               model.name = v
             },
           })),
@@ -311,8 +311,8 @@ describe('Form', () => {
       setup: () => () => h(Form, { ref: formRef, model }, () =>
         h(FormItem, { name: ['user', 'email'], label: 'Email', rules: [{ type: 'email' }] }, () => h(Input, {
           'value': model.user.email,
-          'onUpdate:value': (v: string) => {
-            model.user.email = v
+          'onUpdate:value': (v: string | number) => {
+            model.user.email = String(v)
           },
         }))),
     }))
@@ -469,5 +469,478 @@ describe('FormItem', () => {
     show.value = false
     await nextTick()
     await expect(formRef.value!.validate()).resolves.toEqual({})
+  })
+})
+
+describe('Form PC parity', () => {
+  it('exposes useForm / useFormInstance as static methods', () => {
+    expect(Form.useForm).toBe(useForm)
+    expect(Form.useFormInstance).toBe(useFormInstance)
+    expect(Form.Item).toBe(FormItem)
+  })
+
+  it('useFormInstance returns the closest form instance', async () => {
+    let inner: FormInstance | undefined
+    const Child = defineComponent({
+      setup() {
+        inner = useFormInstance()
+        return () => h('i')
+      },
+    })
+    const { form, model } = setup({ extra: () => h(Child) })
+    expect(inner!.getFieldValue('name')).toBe('')
+    inner!.setFieldValue('name', 'Tom')
+    expect(model.name).toBe('Tom')
+    expect(inner!.nativeElement).toBe(form().nativeElement)
+  })
+
+  it('useForm binds by declaration order, by name and by template ref, and unbinds on unmount', async () => {
+    let auto!: FormHookInstance
+    let named!: FormHookInstance
+    let explicit!: FormHookInstance
+    const show = ref(true)
+    const a = reactive({ v: 'a' })
+    const b = reactive({ v: 'b' })
+    const c = reactive({ v: 'c' })
+    mount(defineComponent({
+      setup() {
+        auto = useForm()
+        named = useForm('login')
+        explicit = useForm()
+        // not connected yet: methods are no-ops
+        expect(auto.getFieldValue('v')).toBeUndefined()
+        return () => [
+          h(Form, { ref: explicit as any, model: c }, () => h(FormItem, { name: 'v' }, () => h('i'))),
+          h(Form, { name: 'login', model: b }, () => h(FormItem, { name: 'v' }, () => h('i'))),
+          show.value ? h(Form, { model: a }, () => h(FormItem, { name: 'v' }, () => h('i'))) : null,
+        ]
+      },
+    }))
+    await nextTick()
+    expect(explicit.getFieldValue('v')).toBe('c')
+    expect(named.getFieldValue('v')).toBe('b')
+    expect(auto.getFieldValue('v')).toBe('a')
+    await expect(auto.validateFields()).resolves.toEqual({ v: 'a' })
+    expect(auto.nativeElement).toBeInstanceOf(HTMLFormElement)
+
+    show.value = false
+    await nextTick()
+    expect(auto.getFieldValue('v')).toBeUndefined()
+    expect(named.getFieldValue('v')).toBe('b')
+  })
+
+  it('emits fieldsChange on value change, validation and setFields', async () => {
+    const onFieldsChange = vi.fn()
+    const { wrapper, form } = setup({ formProps: { onFieldsChange } })
+    await type(wrapper, 'x')
+    expect(onFieldsChange).toHaveBeenCalled()
+    const [changed, all] = onFieldsChange.mock.calls[onFieldsChange.mock.calls.length - 1]
+    expect(changed).toEqual([expect.objectContaining({ name: ['name'], value: 'x', touched: true, validating: false, errors: [] })])
+    expect(all.map((f: any) => f.name)).toEqual([['name'], ['agree']])
+
+    await type(wrapper, '')
+    expect(onFieldsChange.mock.calls[onFieldsChange.mock.calls.length - 1][0][0]).toMatchObject({ name: ['name'], errors: ['请输入Name'] })
+
+    onFieldsChange.mockClear()
+    form().setFields([{ name: 'name', errors: ['server'] }])
+    expect(onFieldsChange).toHaveBeenCalledTimes(1)
+    expect(onFieldsChange.mock.calls[0][0].find((f: any) => f.name[0] === 'name').errors).toEqual(['server'])
+  })
+
+  it('valuesChange / touched follow every change of the model, except resetFields', async () => {
+    const onValuesChange = vi.fn()
+    const model = reactive<Record<string, any>>({ nick: '' })
+    const formRef = ref<FormInstance>()
+    const wrapper = mount(defineComponent({
+      setup: () => () => h(Form, { ref: formRef, model, onValuesChange }, () =>
+        h(FormItem, { name: 'nick' }, () => h('input', {
+          class: 'native',
+          value: model.nick,
+          onInput: (e: any) => {
+            model.nick = e.target.value
+          },
+        }))),
+    }))
+    expect(formRef.value!.isFieldTouched('nick')).toBe(false)
+    await wrapper.find('input.native').setValue('a')
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(1)
+    expect(onValuesChange).toHaveBeenCalledWith({ nick: 'a' }, { nick: 'a' })
+    expect(formRef.value!.isFieldTouched('nick')).toBe(true)
+
+    // setFieldValue reports synchronously (0.2.0 behaviour), and a registered field does not report it again
+    formRef.value!.setFieldValue('nick', 'b')
+    expect(onValuesChange).toHaveBeenCalledTimes(2)
+    expect(onValuesChange).toHaveBeenLastCalledWith({ nick: 'b' }, model)
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(2)
+    // the mute does not leak: the next direct change is reported, and so is an unchanged setFieldValue
+    model.nick = 'c'
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(3)
+    formRef.value!.setFieldValue('nick', 'c')
+    expect(onValuesChange).toHaveBeenCalledTimes(4)
+    model.nick = 'b'
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(5)
+    // an unregistered path is reported directly
+    formRef.value!.setFieldValue('other', 1)
+    expect(onValuesChange).toHaveBeenCalledTimes(6)
+    expect(onValuesChange).toHaveBeenLastCalledWith({ other: 1 }, model)
+
+    formRef.value!.resetFields()
+    await flushPromises()
+    expect(model.nick).toBe('')
+    expect(onValuesChange).toHaveBeenCalledTimes(6)
+    expect(formRef.value!.isFieldTouched('nick')).toBe(false)
+  })
+
+  it('a programmatic write reports valuesChange once, whatever fields it reaches', async () => {
+    const onValuesChange = vi.fn()
+    const model = reactive<Record<string, any>>({ address: { city: '', street: '' }, user: { name: '' }, nick: '' })
+    const formRef = ref<FormInstance>()
+    mount(defineComponent({
+      setup: () => () => h(Form, { ref: formRef, model, onValuesChange }, () => [
+        h(FormItem, { name: ['address', 'city'] }, () => h('input')),
+        h(FormItem, { name: ['address', 'street'] }, () => h('input')),
+        h(FormItem, { name: 'user' }, () => h('input')),
+        h(FormItem, { name: 'nick' }, () => h('input')),
+      ]),
+    }))
+    const form = formRef.value!
+
+    // a parent path: the fields below it do not report again
+    form.setFieldValue('address', { city: 'a', street: 'b' })
+    expect(onValuesChange).toHaveBeenCalledTimes(1)
+    expect(onValuesChange).toHaveBeenLastCalledWith({ address: { city: 'a', street: 'b' } }, model)
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(1)
+    expect(form.isFieldTouched(['address', 'city'])).toBe(true)
+
+    // a child path: the field above it does not report again
+    form.setFieldValue(['user', 'name'], 'x')
+    expect(onValuesChange).toHaveBeenCalledTimes(2)
+    expect(onValuesChange).toHaveBeenLastCalledWith({ user: { name: 'x' } }, model)
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(2)
+
+    // a sibling that kept its value is not muted: its next change is reported
+    form.setFieldValue('address', { city: 'a', street: 'c' })
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(3)
+    model.address.city = 'z'
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(4)
+    expect(onValuesChange).toHaveBeenLastCalledWith({ address: { city: 'z' } }, model)
+
+    // setFieldsValue: once, with the payload
+    form.setFieldsValue({ address: { city: 'q' }, nick: 'n', other: 1 })
+    expect(onValuesChange).toHaveBeenCalledTimes(5)
+    expect(onValuesChange).toHaveBeenLastCalledWith({ address: { city: 'q' }, nick: 'n', other: 1 }, model)
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(5)
+    expect(model.address).toEqual({ city: 'q', street: 'c' })
+
+    // setFields: once for all the values, nothing when only the state is set
+    form.setFields([{ name: ['address', 'street'], value: 's' }, { name: 'nick', value: 'm', errors: ['e'] }])
+    expect(onValuesChange).toHaveBeenCalledTimes(6)
+    expect(onValuesChange).toHaveBeenLastCalledWith({ address: { street: 's' }, nick: 'm' }, model)
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(6)
+    form.setFields([{ name: 'nick', errors: ['e'] }])
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(6)
+
+    // a write that is restored within the tick leaves no mute behind
+    form.setFieldValue('nick', 'tmp')
+    form.setFieldValue('nick', 'm')
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(8)
+    model.nick = 'tmp'
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(9)
+    // a direct change after a write in the same tick is still reported
+    form.setFieldValue('nick', 'p')
+    model.nick = 'q'
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(11)
+    expect(onValuesChange).toHaveBeenLastCalledWith({ nick: 'q' }, model)
+  })
+
+  it('instance writes never reach a prototype', () => {
+    const onValuesChange = vi.fn()
+    const { form, model } = setup({ formProps: { onValuesChange } })
+    form().setFieldValue(['__proto__', 'polluted'], true)
+    form().setFields([{ name: ['constructor', 'prototype', 'polluted'], value: true }])
+    expect(({} as any).polluted).toBeUndefined()
+    expect(Object.keys(model)).toEqual(['name', 'agree'])
+    expect(onValuesChange).not.toHaveBeenCalled()
+  })
+
+  it('a change that is reset within the same tick does not swallow the next change', async () => {
+    const onValuesChange = vi.fn()
+    const { form, model } = setup({ formProps: { onValuesChange } })
+    model.name = 'x'
+    form().resetFields()
+    await flushPromises()
+    expect(model.name).toBe('')
+    expect(form().isFieldTouched('name')).toBe(false)
+    onValuesChange.mockClear()
+
+    model.name = 'y'
+    await flushPromises()
+    expect(onValuesChange).toHaveBeenCalledTimes(1)
+    expect(onValuesChange.mock.calls[0][0]).toEqual({ name: 'y' })
+    expect(form().isFieldTouched('name')).toBe(true)
+  })
+
+  it('setFieldsValue deep merges and does not alias the payload', async () => {
+    const model = reactive<Record<string, any>>({ user: { name: 'a', age: 1 }, tags: ['x'] })
+    const formRef = ref<FormInstance>()
+    mount(defineComponent({ setup: () => () => h(Form, { ref: formRef, model }) }))
+    const user = model.user
+    const payload = { user: { name: 'b' }, tags: ['y', 'z'], extra: { k: 1 } }
+    formRef.value!.setFieldsValue(payload)
+    expect(model).toEqual({ user: { name: 'b', age: 1 }, tags: ['y', 'z'], extra: { k: 1 } })
+    expect(model.user).toBe(user)
+    payload.tags.push('w')
+    payload.extra.k = 2
+    expect(model.tags).toEqual(['y', 'z'])
+    expect(model.extra.k).toBe(1)
+  })
+
+  it('preserve: false removes the value of an unmounted field (Form and FormItem level)', async () => {
+    const model = reactive<Record<string, any>>({ a: 1, b: 2, c: 3, d: 4 })
+    const show = ref(true)
+    const preserve = ref<boolean | undefined>(undefined)
+    mount(defineComponent({
+      setup: () => () => h(Form, { model, preserve: preserve.value }, () => [
+        show.value ? h(FormItem, { name: 'a' }, () => h('i')) : null,
+        show.value ? h(FormItem, { name: 'b', preserve: false }, () => h('i')) : null,
+        // two owners of the same path: the value stays while one of them is mounted
+        show.value ? h(FormItem, { name: 'c', preserve: false }, () => h('i')) : null,
+        h(FormItem, { name: 'c', preserve: false }, () => h('i')),
+        h(FormItem, { name: 'd' }, () => h('i')),
+      ]),
+    }))
+    show.value = false
+    await flushPromises()
+    expect(model).toEqual({ a: 1, c: 3, d: 4 })
+
+    show.value = true
+    await flushPromises()
+    preserve.value = false
+    await flushPromises()
+    show.value = false
+    await flushPromises()
+    expect(model).toEqual({ c: 3, d: 4 })
+  })
+
+  it('clearOnDestroy empties the model when the form unmounts', () => {
+    const model = reactive<Record<string, any>>({ a: 1, b: { c: 2 } })
+    const wrapper = mount(Form, { props: { model, clearOnDestroy: true } })
+    wrapper.unmount()
+    expect(model).toEqual({})
+
+    const kept = reactive<Record<string, any>>({ a: 1 })
+    mount(Form, { props: { model: kept } }).unmount()
+    expect(kept).toEqual({ a: 1 })
+  })
+
+  it('validateOnRuleChange validates again when the form rules change', async () => {
+    const rules = reactive<Record<string, any>>({ name: [{ required: false }] })
+    const off = setup({ formProps: { rules }, nameProps: { rules: undefined } })
+    rules.name[0].required = true
+    await flushPromises()
+    expect(off.wrapper.find('.am-form-item-explain-error').exists()).toBe(false)
+    off.wrapper.unmount()
+
+    rules.name[0].required = false
+    const on = setup({ formProps: { rules, validateOnRuleChange: true }, nameProps: { rules: undefined } })
+    rules.name[0].required = true
+    await flushPromises()
+    expect(on.wrapper.find('.am-form-item-explain-error').text()).toBe('请输入Name')
+  })
+
+  it('function rules receive the form instance', async () => {
+    const { wrapper, form, model } = setup({
+      model: { name: 'a', agree: false, confirm: 'b' },
+      extra: () => h(FormItem, {
+        name: 'confirm',
+        label: 'Confirm',
+        rules: [
+          (f: FormInstance) => ({
+            required: true,
+            validator: (_: any, value: any) => (value === f.getFieldValue('name') ? Promise.resolve() : Promise.reject(new Error('Mismatch'))),
+          }),
+        ],
+      }, () => h('i')),
+    })
+    // `required` of a function rule drives the required mark
+    expect(wrapper.findAll('.am-form-item')[2].classes()).toContain('am-form-item-required')
+    await expect(form().validateFields(['confirm'])).rejects.toMatchObject({ message: 'Mismatch' })
+    model.confirm = 'a'
+    await expect(form().validateFields(['confirm'])).resolves.toEqual({ confirm: 'a' })
+  })
+
+  it('rule messages: a function is rendered reactively, a component is rendered', async () => {
+    const text = ref('Required A')
+    const Msg = defineComponent({ render: () => h('b', { class: 'msg-comp' }, 'Component message') })
+    const { wrapper, form } = setup({
+      nameProps: { rules: [{ required: true, message: () => text.value }] },
+      model: { name: '', agree: false, age: undefined },
+      extra: () => h(FormItem, { name: 'age', rules: [{ required: true, message: Msg }] }, () => h('i')),
+    })
+    await form().validate().catch(e => e)
+    await nextTick()
+    const errors = wrapper.findAll('.am-form-item-explain-error')
+    expect(errors[0].text()).toBe('Required A')
+    expect(errors[1].find('.msg-comp').text()).toBe('Component message')
+    text.value = 'Required B'
+    await nextTick()
+    expect(wrapper.find('.am-form-item-explain-error').text()).toBe('Required B')
+    expect(typeof form().getFieldError('name')[0]).toBe('function')
+  })
+
+  it('validateMessages accepts function templates', async () => {
+    const { wrapper, form } = setup({ formProps: { validateMessages: { required: () => 'Fill ${label}' } } })
+    await form().validate().catch(e => e)
+    await nextTick()
+    expect(wrapper.find('.am-form-item-explain-error').text()).toBe('Fill Name')
+  })
+
+  it('getFieldsValue: filter function, config object and narrowing to registered fields', async () => {
+    const model = reactive<Record<string, any>>({ user: { name: 'a', age: 1 }, other: 2, free: 3 })
+    const formRef = ref<FormInstance>()
+    const wrapper = mount(defineComponent({
+      setup: () => () => h(Form, { ref: formRef, model }, () => [
+        h(FormItem, { name: ['user', 'name'] }, () => h(Input, {
+          'value': model.user.name,
+          'onUpdate:value': (v: string | number) => {
+            model.user.name = v
+          },
+        })),
+        h(FormItem, { name: 'other' }, () => h('i')),
+      ]),
+    }))
+    const form = formRef.value!
+    await type(wrapper, 'b')
+    expect(form.getFieldsValue()).toEqual({ user: { name: 'b' }, other: 2 })
+    expect(form.getFieldsValue(true)).toEqual({ user: { name: 'b', age: 1 }, other: 2, free: 3 })
+    // a parent path is narrowed to its registered fields, an unregistered path reads the model
+    expect(form.getFieldsValue(['user', 'free'])).toEqual({ user: { name: 'b' }, free: 3 })
+    expect(form.getFieldsValue({ filter: meta => !!meta?.touched })).toEqual({ user: { name: 'b' } })
+    expect(form.getFieldsValue(true, meta => !meta?.touched)).toEqual({ other: 2 })
+    const filter = vi.fn(() => true)
+    expect(form.getFieldsValue(['free', 'other'], filter)).toEqual({ free: 3, other: 2 })
+    expect(filter).toHaveBeenCalledWith(null)
+    expect(filter).toHaveBeenCalledWith(expect.objectContaining({ name: ['other'], touched: false }))
+  })
+
+  it('validateFields recursive validates the fields below a name path', async () => {
+    const model = reactive({ user: { name: '', age: 1 }, other: '' })
+    const formRef = ref<FormInstance>()
+    mount(defineComponent({
+      setup: () => () => h(Form, { ref: formRef, model }, () => [
+        h(FormItem, { name: ['user', 'name'], rules: [{ required: true }] }, () => h('i')),
+        h(FormItem, { name: ['user', 'age'] }, () => h('i')),
+        h(FormItem, { name: 'other', rules: [{ required: true }] }, () => h('i')),
+      ]),
+    }))
+    await expect(formRef.value!.validateFields(['user'])).resolves.toEqual({ user: { name: '', age: 1 } })
+    await expect(formRef.value!.validateFields(['user'], { recursive: true })).rejects.toMatchObject({
+      errorFields: [{ name: ['user', 'name'] }],
+    })
+    expect(formRef.value!.getFieldError('other')).toEqual([])
+    model.user.name = 'a'
+    await expect(formRef.value!.validateFields(['user'], { recursive: true })).resolves.toEqual({ user: { name: 'a', age: 1 } })
+  })
+
+  it('feedbackIcons on Form and hasFeedback.icons on FormItem', async () => {
+    const { wrapper, form } = setup({
+      model: { name: '', agree: false, age: undefined },
+      formProps: { feedbackIcons: ({ status, errors }: any) => ({ error: h('i', { class: 'form-icon' }, `${status}:${errors.length}`) }) },
+      nameProps: { hasFeedback: true },
+      extra: () => h(FormItem, {
+        name: 'age',
+        rules: [{ required: true }],
+        hasFeedback: { icons: () => ({ error: () => h('i', { class: 'item-icon' }), success: false }) },
+      }, () => h('i')),
+    })
+    await form().validate().catch(e => e)
+    await nextTick()
+    const [name, , age] = wrapper.findAll('.am-form-item')
+    expect(name.find('.am-form-item-feedback-icon .form-icon').text()).toBe('error:1')
+    expect(age.classes()).toContain('am-form-item-has-feedback')
+    expect(age.find('.am-form-item-feedback-icon .item-icon').exists()).toBe(true)
+
+    // a status the function does not return keeps the built-in icon, `false` hides it
+    form().setFieldsValue({ name: 'a', age: 1 })
+    await flushPromises()
+    await form().validate()
+    await nextTick()
+    expect(name.find('.am-form-item-feedback-icon svg').exists()).toBe(true)
+    expect(age.classes()).toContain('am-form-item-has-success')
+    expect(age.find('.am-form-item-feedback-icon').exists()).toBe(false)
+  })
+
+  it('requiredMark as a function renders the whole label', () => {
+    const requiredMark = (label: any, { required }: { required: boolean }) => [label, h('em', { class: 'mark' }, required ? 'required' : 'optional')]
+    const { wrapper } = setup({ formProps: { requiredMark } })
+    const [name, agree] = wrapper.findAll('.am-form-item')
+    expect(name.find('.am-form-item-required-mark').exists()).toBe(false)
+    expect(name.find('.am-form-item-label-text').text()).toBe('Namerequired')
+    expect(agree.find('.am-form-item-label-text .mark').text()).toBe('optional')
+  })
+
+  it('helpItem semantic class / style reach every message line', async () => {
+    const { wrapper, form } = setup({
+      formProps: { classes: { helpItem: 'form-line' }, styles: { helpItem: { fontWeight: 600 } } },
+      nameProps: { classes: { helpItem: 'item-line' } },
+      extra: () => h(FormItem, { label: 'Tip', help: 'Help text' }, () => h('i')),
+    })
+    await form().validate().catch(e => e)
+    await nextTick()
+    const line = wrapper.find('.am-form-item-explain-error')
+    expect(line.classes()).toEqual(expect.arrayContaining(['form-line', 'item-line']))
+    expect(line.attributes('style')).toContain('font-weight: 600')
+    const help = wrapper.find('.am-form-item-explain-help')
+    expect(help.text()).toBe('Help text')
+    expect(help.classes()).toContain('form-line')
+  })
+
+  it('tooltip: prop, options object with Form defaults, and slot priority', async () => {
+    const onClick = vi.fn()
+    const wrapper = mount(defineComponent({
+      setup: () => () => h(Form, { tooltip: { mode: 'dark', icon: h('i', { class: 'form-tip-icon' }) } }, () => [
+        h(FormItem, { label: 'Plain', tooltip: 'Plain tip', clickable: true, onClick }, () => h('i')),
+        h(FormItem, { label: 'Options', tooltip: { title: 'Options tip', icon: h('i', { class: 'item-tip-icon' }) } }, () => h('i')),
+        h(FormItem, { label: 'Slot', tooltip: 'Prop tip' }, { default: () => h('i'), tooltip: () => 'Slot tip' }),
+        h(FormItem, { label: 'None' }, () => h('i')),
+      ]),
+    }), { attachTo: document.body })
+    const tips = wrapper.findAll('.am-form-item-tooltip')
+    expect(tips).toHaveLength(3)
+    expect(tips[0].classes()).toContain('am-popover-trigger')
+    expect(tips[0].find('.form-tip-icon').exists()).toBe(true)
+    expect(tips[1].find('.item-tip-icon').exists()).toBe(true)
+
+    await tips[0].trigger('click')
+    await flushPromises()
+    // the tap opens the bubble and does not reach the clickable cell
+    expect(onClick).not.toHaveBeenCalled()
+    const popups = () => [...document.querySelectorAll<HTMLElement>('.am-popover')]
+    expect(popups()).toHaveLength(1)
+    expect(popups()[0].classList.contains('am-popover-dark')).toBe(true)
+    expect(popups()[0].querySelector('.am-popover-title')).toBeNull()
+    expect(popups()[0].textContent).toContain('Plain tip')
+
+    await tips[1].trigger('click')
+    await tips[2].trigger('click')
+    await flushPromises()
+    const text = popups().map(el => el.textContent).join('|')
+    expect(text).toContain('Options tip')
+    expect(text).toContain('Slot tip')
+    expect(text).not.toContain('Prop tip')
   })
 })

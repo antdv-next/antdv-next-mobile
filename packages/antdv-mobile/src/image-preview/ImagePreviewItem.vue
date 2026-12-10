@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { CSSProperties } from 'vue'
+import type { CSSProperties, ImgHTMLAttributes } from 'vue'
 import { PictureOutlined } from '@antdv-next/icons'
-import { computed, onBeforeUnmount, reactive, watch } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { Spinner } from '../_base'
 import { clamp, preventDefault } from '../_util'
 import { useTouch } from '../_util/hooks'
@@ -12,10 +12,16 @@ defineOptions({ name: 'AmImagePreviewItem' })
 const props = defineProps<{
   src: string
   alt?: string
+  crossorigin?: 'anonymous' | 'use-credentials' | ''
+  referrerpolicy?: ImgHTMLAttributes['referrerpolicy']
+  srcset?: string
+  sizes?: string
+  /** shown instead of `src` once it failed to load */
+  fallback?: string
   index: number
   active: boolean
-  maxZoom: number
-  minZoom: number
+  maxScale: number
+  minScale: number
   doubleTapZoom: boolean | number
   swipeToClose: boolean
   rootWidth: number
@@ -55,6 +61,13 @@ const state = reactive({
   status: 'loading' as 'loading' | 'loaded' | 'error',
 })
 
+/** `src` failed and the fallback image took its place */
+const useFallback = ref(false)
+const mergedSrc = computed(() => (useFallback.value ? props.fallback : props.src))
+// the browser picks `srcset` over `src`, so it must not stay next to the fallback url
+const mergedSrcset = computed(() => (useFallback.value ? undefined : props.srcset))
+const mergedSizes = computed(() => (useFallback.value ? undefined : props.sizes))
+
 const vertical = computed(() => {
   const rootRatio = props.rootHeight / props.rootWidth
   return state.imageRatio > rootRatio
@@ -90,7 +103,7 @@ const imageStyle = computed<CSSProperties>(() => {
 })
 
 function setScale(scale: number, center?: { x: number, y: number }) {
-  const next = clamp(scale, props.minZoom, props.maxZoom + 1)
+  const next = clamp(scale, props.minScale, props.maxScale + 1)
   if (next === state.scale)
     return
   const ratio = next / state.scale
@@ -120,7 +133,7 @@ function toggleScale(center?: { x: number, y: number }) {
   }
   else {
     const target = typeof props.doubleTapZoom === 'number' ? props.doubleTapZoom : 2
-    setScale(Math.min(target, props.maxZoom), center)
+    setScale(Math.min(target, props.maxScale), center)
   }
 }
 
@@ -246,8 +259,8 @@ function onTouchEnd(event: TouchEvent) {
       state.zooming = false
       if (state.scale < 1)
         resetScale()
-      if (state.scale > props.maxZoom)
-        setScale(props.maxZoom)
+      if (state.scale > props.maxScale)
+        setScale(props.maxScale)
       state.moveX = clamp(state.moveX, -maxMoveX.value, maxMoveX.value)
       state.moveY = clamp(state.moveY, -maxMoveY.value, maxMoveY.value)
     }
@@ -274,6 +287,11 @@ function onLoad(event: Event) {
 }
 
 function onError() {
+  // swap to the fallback once, a failing fallback ends in the error state
+  if (!useFallback.value && props.fallback && props.fallback !== props.src) {
+    useFallback.value = true
+    return
+  }
   state.status = 'error'
 }
 
@@ -281,7 +299,8 @@ watch(() => props.active, (active) => {
   if (!active)
     resetScale()
 })
-watch(() => props.src, () => {
+watch(() => [props.src, props.srcset], () => {
+  useFallback.value = false
   state.status = 'loading'
   resetScale()
 })
@@ -306,8 +325,12 @@ defineExpose({ resetScale })
         <img
           v-show="state.status !== 'error'"
           class="am-image-preview-img"
-          :src="src"
+          :src="mergedSrc"
           :alt="alt"
+          :crossorigin="crossorigin"
+          :referrerpolicy="referrerpolicy"
+          :srcset="mergedSrcset"
+          :sizes="mergedSizes"
           draggable="false"
           @load="onLoad"
           @error="onError"

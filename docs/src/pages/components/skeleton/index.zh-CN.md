@@ -23,7 +23,7 @@ API 与 Antdv Next 的 `Skeleton` 对齐：`loading` 为 `false` 时渲染默认
 <demo src="./demo/active.vue">动画效果</demo>
 <demo src="./demo/children.vue">包含子组件</demo>
 <demo src="./demo/list.vue" full>列表</demo>
-<demo src="./demo/element.vue">按钮 / 头像 / 输入框 / 图像</demo>
+<demo src="./demo/element.vue">按钮 / 头像 / 输入框 / 图像 / 自定义节点</demo>
 <demo src="./demo/style-class.vue">语义化类名与组件变量</demo>
 
 ## API
@@ -39,8 +39,8 @@ API 与 Antdv Next 的 `Skeleton` 对齐：`loading` 为 `false` 时渲染默认
 | paragraph | 是否显示段落占位图 | `boolean \| SkeletonParagraphConfig` | `true` |
 | round | 为 `true` 时，段落和标题显示圆角 | `boolean` | `false` |
 | rootClass | 根节点类名 | `string` | - |
-| classes | 语义化结构类名 | `Record<'root' \| 'header' \| 'section' \| 'avatar' \| 'title' \| 'paragraph', string>` | - |
-| styles | 语义化结构样式 | `Record<'root' \| 'header' \| 'section' \| 'avatar' \| 'title' \| 'paragraph', CSSProperties>` | - |
+| classes | 语义化结构类名 | `Partial<Record<'root' \| 'header' \| 'section' \| 'avatar' \| 'title' \| 'paragraph', string>>` | - |
+| styles | 语义化结构样式 | `Partial<Record<'root' \| 'header' \| 'section' \| 'avatar' \| 'title' \| 'paragraph', CSSProperties>>` | - |
 
 #### SkeletonAvatarConfig
 
@@ -59,7 +59,7 @@ API 与 Antdv Next 的 `Skeleton` 对齐：`loading` 为 `false` 时渲染默认
 
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| rows | 段落占位图的行数 | `number` | `3`（带头像时为 `2`） |
+| rows | 段落占位图的行数 | `number` | `3`（带头像或无标题时为 `2`） |
 | width | 段落占位图的宽度，数组时对应每行宽度，否则为最后一行的宽度 | `number \| string \| Array<number \| string>` | - |
 
 ### Skeleton.Button 属性 {#button-props}
@@ -69,7 +69,10 @@ API 与 Antdv Next 的 `Skeleton` 对齐：`loading` 为 `false` 时渲染默认
 | active | 是否展示动画效果 | `boolean` | `false` |
 | block | 宽度撑满父元素 | `boolean` | `false` |
 | shape | 按钮形状 | `'default' \| 'circle' \| 'round' \| 'square'` | `'default'` |
-| size | 按钮大小 | `'small' \| 'middle' \| 'large'` | `'middle'` |
+| size | 按钮大小，未设置时跟随 `ConfigProvider` 的 `componentSize` | `'small' \| 'middle' \| 'large'` | `'middle'` |
+| rootClass | 根节点类名 | `string` | - |
+| classes | 语义化结构类名 | `Partial<Record<'root' \| 'content', string>>` | - |
+| styles | 语义化结构样式 | `Partial<Record<'root' \| 'content', CSSProperties>>` | - |
 
 ### Skeleton.Avatar 属性 {#avatar-props}
 
@@ -77,7 +80,10 @@ API 与 Antdv Next 的 `Skeleton` 对齐：`loading` 为 `false` 时渲染默认
 | --- | --- | --- | --- |
 | active | 是否展示动画效果 | `boolean` | `false` |
 | shape | 头像形状 | `'circle' \| 'square'` | `'circle'` |
-| size | 头像大小 | `'small' \| 'middle' \| 'large' \| number` | `'middle'` |
+| size | 头像大小，未设置时跟随 `ConfigProvider` 的 `componentSize` | `'small' \| 'middle' \| 'large' \| number` | `'middle'` |
+| rootClass | 根节点类名 | `string` | - |
+| classes | 语义化结构类名 | `Partial<Record<'root' \| 'content', string>>` | - |
+| styles | 语义化结构样式 | `Partial<Record<'root' \| 'content', CSSProperties>>` | - |
 
 ### Skeleton.Input 属性 {#input-props}
 
@@ -85,7 +91,10 @@ API 与 Antdv Next 的 `Skeleton` 对齐：`loading` 为 `false` 时渲染默认
 | --- | --- | --- | --- |
 | active | 是否展示动画效果 | `boolean` | `false` |
 | block | 宽度撑满父元素 | `boolean` | `false` |
-| size | 输入框大小 | `'small' \| 'middle' \| 'large'` | `'middle'` |
+| size | 输入框大小，未设置时跟随 `ConfigProvider` 的 `componentSize` | `'small' \| 'middle' \| 'large'` | `'middle'` |
+| rootClass | 根节点类名 | `string` | - |
+| classes | 语义化结构类名 | `Partial<Record<'root' \| 'content', string>>` | - |
+| styles | 语义化结构样式 | `Partial<Record<'root' \| 'content', CSSProperties>>` | - |
 
 ### Skeleton.Image 属性 {#image-props}
 
@@ -93,14 +102,36 @@ API 与 Antdv Next 的 `Skeleton` 对齐：`loading` 为 `false` 时渲染默认
 | --- | --- | --- | --- |
 | active | 是否展示动画效果 | `boolean` | `false` |
 | size | 图像占位图尺寸，数组为 `[宽, 高]` | `number \| string \| [number \| string, number \| string]` | `96` |
+| rootClass | 根节点类名 | `string` | - |
+| classes | 语义化结构类名 | `Partial<Record<'root' \| 'content', string>>` | - |
+| styles | 语义化结构样式 | `Partial<Record<'root' \| 'content', CSSProperties>>` | - |
 
-四个元素组件同样支持 `rootClass`、`classes` 与 `styles`（语义化结构：`root`、`content`）。
+### Skeleton.Node 属性 {#node-props}
+
+自定义占位块，默认插槽的内容渲染在占位块内部（图标、二维码、图表占位等）。尺寸默认 `96px`，通过 `styles.content` 修改。
+
+| 属性 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| active | 是否展示动画效果 | `boolean` | `false` |
+| rootClass | 根节点类名 | `string` | - |
+| classes | 语义化结构类名 | `Partial<Record<'root' \| 'content', string>>` | - |
+| styles | 语义化结构样式 | `Partial<Record<'root' \| 'content', CSSProperties>>` | - |
 
 ### 插槽 {#slots}
 
 | 插槽 | 说明 |
 | --- | --- |
 | default | `loading` 为 `false` 时显示的真实内容 |
+
+`Skeleton.Node` 的 `default` 插槽为占位块内部的自定义内容。
+
+### 方法 {#methods}
+
+通过 `ref` 获取 `Skeleton` 实例（类型 `SkeletonRef`）。
+
+| 名称 | 说明 | 类型 |
+| --- | --- | --- |
+| nativeElement | 占位图根节点，`loading` 为 `false` 时为 `null` | `HTMLDivElement \| null` |
 
 ## 主题变量 {#design-token}
 
@@ -119,6 +150,10 @@ API 与 Antdv Next 的 `Skeleton` 对齐：`loading` 为 `false` 时渲染默认
 
 ## 与 PC 端的差异 {#diff}
 
-- 不提供 `Skeleton.Node`，需要自定义形状时直接覆盖 `Skeleton.Image` / `Skeleton.Button` 的尺寸即可。
 - `Skeleton.Image` 新增 `size` 属性，便于适配移动端不同比例的图片。
-- 尺寸使用移动端的 `'small' \| 'middle' \| 'large'`，不支持 PC 端已废弃的 `'default'`。
+- 元素组件（Button / Avatar / Input / Image / Node）的 `class` 与 `style` 都落在根节点上（PC 端的 `style` 落在内部占位块上）；调整占位块尺寸请使用 `styles.content`，`Skeleton.Image` 也可以使用 `size`。
+- 尺寸使用移动端的 `'small' \| 'middle' \| 'large'`，不支持 PC 端的 `'medium'` 与已废弃的 `'default'`。
+- `classes` / `styles` 只支持对象形式，不支持函数形式；语义化结构的键与 PC 端一致。
+- 不支持 `prefixCls`，也不支持通过 `ConfigProvider` 的 `skeleton` 配置全局 `class` / `style` / `classes` / `styles`，请使用 `theme.components.Skeleton` 或 CSS 变量；RTL 由 `[dir='rtl']` 选择器处理。
+- `avatar` / `title` / `paragraph` 配置对象只包含文档中列出的字段（类型名为 `Skeleton*Config`），类名与样式通过同名的语义化结构传入。
+- `Skeleton.Node` 不提供 PC 端声明但未使用的 `fullSize`。

@@ -251,3 +251,66 @@ describe('List virtual', () => {
     expect(mount(List, { props: { virtual: true } }).find('.am-virtual-list').exists()).toBe(false)
   })
 })
+
+describe('List in ConfigProvider', () => {
+  const dataSource = Array.from({ length: 200 }, (_, i) => ({ id: `r${i}`, name: `Row ${i}` }))
+  const renderItem = ({ item }: any) => h(ListItem, { title: item.name })
+
+  it('virtual: own prop > ConfigProvider > off', () => {
+    const on = mount(ConfigProvider, {
+      props: { virtual: true },
+      slots: { default: () => h(List, { dataSource, rowKey: 'id', height: 400 }, { renderItem }) },
+    })
+    expect(on.find('.am-list').classes()).toContain('am-list-virtual')
+    expect(on.findAll('.am-list-item').length).toBeLessThan(30)
+    const off = mount(ConfigProvider, {
+      props: { virtual: true },
+      slots: { default: () => h(List, { dataSource, rowKey: 'id', height: 400, virtual: false }, { renderItem }) },
+    })
+    expect(off.find('.am-virtual-list').exists()).toBe(false)
+    expect(off.findAll('.am-list-item')).toHaveLength(200)
+    // `virtual: false` of the provider turns an own default off, never an own `true`
+    const forced = mount(ConfigProvider, {
+      props: { virtual: false },
+      slots: { default: () => h(List, { dataSource, rowKey: 'id', height: 400, virtual: true }, { renderItem }) },
+    })
+    expect(forced.findAll('.am-list-item').length).toBeLessThan(30)
+  })
+
+  it('locale.emptyText: null falls back to the default text', () => {
+    const wrapper = mount(List, { props: { dataSource: [], locale: { emptyText: null } } })
+    expect(wrapper.find('.am-list-empty').text()).not.toBe('')
+  })
+
+  it('renderEmpty: emptyText slot > locale.emptyText > ConfigProvider > locale text', () => {
+    const renderEmpty = vi.fn((name?: string) => h('i', { class: 'by-config' }, name))
+    const byConfig = mount(ConfigProvider, {
+      props: { renderEmpty },
+      slots: { default: () => h(List, { dataSource: [] }) },
+    })
+    expect(byConfig.find('.am-list-empty .by-config').text()).toBe('List')
+    expect(renderEmpty).toHaveBeenCalledWith('List')
+    // virtual mode renders the same empty state
+    const virtual = mount(ConfigProvider, {
+      props: { renderEmpty },
+      slots: { default: () => h(List, { dataSource: [], virtual: true, height: 200 }) },
+    })
+    expect(virtual.find('.am-virtual-list .am-list-empty .by-config').text()).toBe('List')
+    // the slot of ConfigProvider wins over its prop
+    const bySlot = mount(ConfigProvider, {
+      props: { renderEmpty },
+      slots: { default: () => h(List, { dataSource: [] }), renderEmpty: (name?: string) => `slot-${name}` },
+    })
+    expect(bySlot.find('.am-list-empty').text()).toBe('slot-List')
+    const byLocale = mount(ConfigProvider, {
+      props: { renderEmpty },
+      slots: { default: () => h(List, { dataSource: [], locale: { emptyText: 'Nothing' } }) },
+    })
+    expect(byLocale.find('.am-list-empty').text()).toBe('Nothing')
+    const ownSlot = mount(ConfigProvider, {
+      props: { renderEmpty },
+      slots: { default: () => h(List, { dataSource: [], locale: { emptyText: 'Nothing' } }, { emptyText: () => 'own-slot' }) },
+    })
+    expect(ownSlot.find('.am-list-empty').text()).toBe('own-slot')
+  })
+})

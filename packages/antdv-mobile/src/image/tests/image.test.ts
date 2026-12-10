@@ -133,6 +133,116 @@ describe('Image', () => {
     expect(wrapper.emitted('openChange')![1]).toEqual([false])
   })
 
+  it('gives the preview image the native attributes and the fallback of the thumbnail', async () => {
+    const wrapper = mount(Image, {
+      props: { src: 'a.png', alt: 'pic', preview: true, fallback: 'fallback.png', crossorigin: 'anonymous', referrerpolicy: 'no-referrer', srcset: 'a@2x.png 2x', sizes: '100vw' },
+    })
+    await wrapper.trigger('click')
+    const img = q('.am-image-preview-img')!
+    expect(img.getAttribute('alt')).toBe('pic')
+    expect(img.getAttribute('crossorigin')).toBe('anonymous')
+    expect(img.getAttribute('referrerpolicy')).toBe('no-referrer')
+    expect(img.getAttribute('srcset')).toBe('a@2x.png 2x')
+    expect(img.getAttribute('sizes')).toBe('100vw')
+    img.dispatchEvent(new Event('error'))
+    await nextTick()
+    expect(img.getAttribute('src')).toBe('fallback.png')
+    expect(img.getAttribute('srcset')).toBeNull()
+    // the failing preview image does not touch the thumbnail
+    expect(wrapper.emitted('error')).toBeUndefined()
+  })
+
+  it('preview.src keeps crossorigin / referrerpolicy but drops the srcset of the thumbnail', async () => {
+    const wrapper = mount(Image, {
+      props: { src: 'thumb.png', preview: { src: 'origin.png' }, crossorigin: 'anonymous', srcset: 'thumb@2x.png 2x', sizes: '100vw' },
+    })
+    await wrapper.trigger('click')
+    const img = q('.am-image-preview-img')!
+    expect(img.getAttribute('src')).toBe('origin.png')
+    expect(img.getAttribute('crossorigin')).toBe('anonymous')
+    expect(img.getAttribute('srcset')).toBeNull()
+    expect(img.getAttribute('sizes')).toBeNull()
+  })
+
+  it('passes preview.maxScale / minScale straight to the viewer', async () => {
+    const wrapper = mount(Image, { props: { src: 'a.png', preview: { maxScale: 5, minScale: 0.5 } } })
+    await wrapper.trigger('click')
+    const viewer = wrapper.findComponent({ name: 'AmImagePreview' })
+    expect(viewer.props('maxScale')).toBe(5)
+    expect(viewer.props('minScale')).toBe(0.5)
+    expect(viewer.props('maxZoom')).toBeUndefined()
+  })
+
+  it('puts the native img attributes on the img element', () => {
+    const wrapper = mount(Image, {
+      props: {
+        src: 'a.png',
+        srcset: 'a.png 1x, a@2x.png 2x',
+        sizes: '100vw',
+        decoding: 'async',
+        loading: 'lazy',
+        fetchpriority: 'high',
+        usemap: '#map',
+        crossorigin: 'anonymous',
+        referrerpolicy: 'no-referrer',
+      },
+    })
+    const img = wrapper.find('img')
+    expect(img.attributes('srcset')).toBe('a.png 1x, a@2x.png 2x')
+    expect(img.attributes('sizes')).toBe('100vw')
+    expect(img.attributes('decoding')).toBe('async')
+    expect(img.attributes('loading')).toBe('lazy')
+    expect(img.attributes('fetchpriority')).toBe('high')
+    expect(img.attributes('usemap')).toBe('#map')
+    expect(img.attributes('crossorigin')).toBe('anonymous')
+    expect(img.attributes('referrerpolicy')).toBe('no-referrer')
+    // not duplicated on the root
+    expect(wrapper.attributes('srcset')).toBeUndefined()
+  })
+
+  it('drops srcset / sizes while the fallback is shown and retries when srcset changes', async () => {
+    const wrapper = mount(Image, {
+      props: { src: 'a.png', srcset: 'a@2x.png 2x', sizes: '100vw', fallback: 'fallback.png' },
+    })
+    await wrapper.find('img').trigger('error')
+    let img = wrapper.find('img')
+    expect(img.attributes('src')).toBe('fallback.png')
+    expect(img.attributes('srcset')).toBeUndefined()
+    expect(img.attributes('sizes')).toBeUndefined()
+
+    await img.trigger('error')
+    expect(wrapper.find('img').exists()).toBe(false)
+    await wrapper.setProps({ srcset: 'b@2x.png 2x' })
+    img = wrapper.find('img')
+    expect(img.attributes('src')).toBe('a.png')
+    expect(img.attributes('srcset')).toBe('b@2x.png 2x')
+    expect(img.attributes('sizes')).toBe('100vw')
+  })
+
+  it('forwards classes.popup / styles.popup to the preview layer', async () => {
+    const wrapper = mount(Image, {
+      props: {
+        src: 'a.png',
+        preview: true,
+        classes: { popup: { root: 'popup-root', image: 'popup-image' } },
+        styles: { popup: { root: { opacity: 0.9 } } },
+      },
+    })
+    await wrapper.trigger('click')
+    const root = q('.am-image-preview')!
+    expect(root.classList.contains('popup-root')).toBe(true)
+    expect(root.getAttribute('style')).toContain('opacity: 0.9')
+    expect(q('.am-image-preview-image')!.classList.contains('popup-image')).toBe(true)
+    expect(wrapper.classes()).not.toContain('popup-root')
+  })
+
+  it('re-emits afterOpenChange of the preview', async () => {
+    const wrapper = mount(Image, { props: { src: 'a.png', preview: true } })
+    await wrapper.trigger('click')
+    wrapper.findComponent({ name: 'AmImagePreview' }).vm.$emit('afterOpenChange', true)
+    expect(wrapper.emitted('afterOpenChange')![0]).toEqual([true])
+  })
+
   it('preview.open controls the viewer', async () => {
     const wrapper = mount(Image, { props: { src: 'a.png', preview: { open: true } } })
     await nextTick()
@@ -199,6 +309,71 @@ describe('ImagePreviewGroup', () => {
     expect(q('.am-image-preview')).toBeNull()
     await wrapper.find('img').trigger('error')
     expect(wrapper.find('img').attributes('src')).toBe('group-fallback.png')
+  })
+
+  it('registers the native attributes of its images and uses the group fallback in the preview', async () => {
+    const wrapper = mount(ImagePreviewGroup, {
+      props: { fallback: 'group-fallback.png', preview: { maxScale: 6, minScale: 0.4 } },
+      slots: {
+        default: () => [
+          h(Image, { src: 'a.png', crossorigin: 'use-credentials', referrerpolicy: 'origin', srcset: 'a@2x.png 2x', sizes: '50vw' }),
+          h(Image, { src: 'b.png' }),
+        ],
+      },
+    })
+    await nextTick()
+    await wrapper.findAll('.am-image')[0].trigger('click')
+    const [first, second] = qa('.am-image-preview-img')
+    expect(first.getAttribute('crossorigin')).toBe('use-credentials')
+    expect(first.getAttribute('referrerpolicy')).toBe('origin')
+    expect(first.getAttribute('srcset')).toBe('a@2x.png 2x')
+    expect(first.getAttribute('sizes')).toBe('50vw')
+    expect(second.getAttribute('crossorigin')).toBeNull()
+    second.dispatchEvent(new Event('error'))
+    await nextTick()
+    expect(second.getAttribute('src')).toBe('group-fallback.png')
+    const viewer = wrapper.findComponent({ name: 'AmImagePreview' })
+    expect(viewer.props('maxScale')).toBe(6)
+    expect(viewer.props('minScale')).toBe(0.4)
+  })
+
+  it('forwards classes.popup / styles.popup and re-emits afterOpenChange', async () => {
+    const wrapper = mount(ImagePreviewGroup, {
+      props: {
+        items: ['1.png', '2.png'],
+        preview: { open: true },
+        classes: { popup: { root: 'popup-root', index: 'popup-index' } },
+        styles: { popup: { index: { opacity: 0.5 } } },
+      },
+    })
+    await nextTick()
+    expect(q('.am-image-preview')!.classList.contains('popup-root')).toBe(true)
+    const index = q('.am-image-preview-index')!
+    expect(index.classList.contains('popup-index')).toBe(true)
+    expect(index.getAttribute('style')).toContain('opacity: 0.5')
+    wrapper.findComponent({ name: 'AmImagePreview' }).vm.$emit('afterOpenChange', false)
+    expect(wrapper.emitted('afterOpenChange')![0]).toEqual([false])
+  })
+
+  it('countRender: preview.countRender gets (current, total) starting at 1, the slot wins', async () => {
+    const countRender = vi.fn((current: number, total: number) => h('i', { class: 'prop-count' }, `${current} of ${total}`))
+    const byProp = mount(ImagePreviewGroup, {
+      props: { items: ['1.png', '2.png', '3.png'], preview: { open: true, current: 1, countRender } },
+    })
+    await nextTick()
+    expect(countRender).toHaveBeenCalledWith(2, 3)
+    expect(q('.am-image-preview-index .prop-count')!.textContent).toBe('2 of 3')
+    // not passed down as an attribute of the preview layer
+    expect(q('.am-image-preview')!.getAttribute('countrender')).toBeNull()
+    byProp.unmount()
+
+    mount(ImagePreviewGroup, {
+      props: { items: ['1.png', '2.png', '3.png'], preview: { open: true, current: 2, countRender } },
+      slots: { countRender: ({ current, total }: { current: number, total: number }) => h('i', { class: 'slot-count' }, `${current}-${total}`) },
+    })
+    await nextTick()
+    expect(q('.am-image-preview-index .slot-count')!.textContent).toBe('3-3')
+    expect(q('.am-image-preview-index .prop-count')).toBeNull()
   })
 
   it('unregisters removed images', async () => {

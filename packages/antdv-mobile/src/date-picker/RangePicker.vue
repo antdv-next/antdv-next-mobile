@@ -2,26 +2,30 @@
 import type { Dayjs } from 'dayjs'
 import type { SegmentedValue } from '../segmented/interface'
 import type {
+  DatePickerMode,
+  DatePickerPopupSemanticClassNames,
+  DatePickerPopupSemanticStyles,
   DatePickerValue,
   RangePickerEmits,
+  RangePickerExpose,
   RangePickerProps,
   RangePickerRange,
   RangePickerSlots,
   RangePickerValue,
 } from './interface'
 import { SwapRightOutlined } from '@antdv-next/icons'
-import dayjs from 'dayjs'
 import { computed, markRaw, reactive, ref, shallowRef, toRef, watch } from 'vue'
-import { cls } from '../_util'
+import { cls, isRenderable } from '../_util'
 import { useControlled } from '../_util/hooks'
 import RenderNode from '../_util/RenderNode'
 import { useLocale } from '../locale'
 import PickerPopup from '../picker/PickerPopup.vue'
 import PickerTrigger from '../picker/PickerTrigger.vue'
-import { usePickerField } from '../picker/usePickerField'
+import { normalizePopupClasses, normalizePopupStyles, usePickerField } from '../picker/usePickerField'
 import Segmented from '../segmented/Segmented.vue'
+import DatePickerPresets from './DatePickerPresets.vue'
 import DatePickerView from './DatePickerView.vue'
-import { createDateContext, formatDate, isDateSelectable, settleDate, toDayjs, toValue } from './util'
+import { applyTime, createDateContext, formatDate, getOpenDate, getOpenTime, isDateSelectable, settleDate, toDayjs, toValue } from './util'
 import '../style'
 import './style/index.css'
 
@@ -31,6 +35,7 @@ const props = withDefaults(defineProps<RangePickerProps>(), {
   picker: 'date',
   showTime: false,
   use12Hours: undefined,
+  hideDisabledOptions: undefined,
   separator: undefined,
   allowEmpty: false,
   open: undefined,
@@ -38,11 +43,14 @@ const props = withDefaults(defineProps<RangePickerProps>(), {
   disabled: undefined,
   allowClear: false,
   trigger: true,
+  prefix: undefined,
+  suffix: undefined,
   suffixIcon: undefined,
+  renderExtraFooter: undefined,
   getContainer: undefined,
   maskClosable: true,
   destroyOnHidden: false,
-  virtual: true,
+  virtual: undefined,
 })
 const emit = defineEmits<RangePickerEmits>()
 defineSlots<RangePickerSlots>()
@@ -53,7 +61,8 @@ const SIDES: Side[] = [0, 1]
 const RANGES: RangePickerRange[] = ['start', 'end']
 
 const locale = useLocale('DatePicker')
-const ctx = computed(() => createDateContext(props, locale.value))
+/** shared by both sides: formats and value conversion (the disabled rules are per side, see `sideProps`) */
+const ctx = computed(() => createDateContext({ ...props, defaultPickerValue: undefined, disabledDate: undefined, disabledTime: undefined }, locale.value))
 const fallbackFormat = computed(() => (typeof ctx.value.format === 'string' ? ctx.value.format : undefined))
 const parse = (value: DatePickerValue | null | undefined) => toDayjs(value, props.valueFormat, fallbackFormat.value)
 
@@ -63,7 +72,7 @@ const fieldProps = reactive({
   defaultOpen: toRef(props, 'defaultOpen'),
   disabled: computed(() => (Array.isArray(props.disabled) ? (props.disabled[0] && props.disabled[1]) || undefined : props.disabled)),
 })
-const { open, setOpen, disabled, commit } = usePickerField(fieldProps, (value) => {
+const { open, setOpen, disabled, commit, setTriggerRef, expose } = usePickerField(fieldProps, (value) => {
   emit('update:open', value)
   emit('openChange', value)
 })
@@ -101,31 +110,55 @@ let requested: Side | undefined
 const earlier = (a?: Dayjs, b?: Dayjs) => (a && b ? (a.isBefore(b) ? a : b) : a ?? b)
 const later = (a?: Dayjs, b?: Dayjs) => (a && b ? (a.isAfter(b) ? a : b) : a ?? b)
 
+/** the start the end side is picked from: PC `info.from` (the start wheel is always free) */
+const chosenStart = () => (sideDisabled.value[0] ? valueDates.value[0] : pending.value?.[0])
+const fromOf = (side: Side) => (side === 1 ? chosenStart() : undefined)
+
+/** `disabledDate` / `disabledTime` of each side, in the single-picker shape the wheels understand */
+const sideDisabledDate = computed(() => {
+  const fn = props.disabledDate
+  return SIDES.map(side => fn && ((current: Dayjs, info: { type: DatePickerMode }) => fn(current, { ...info, from: fromOf(side) })))
+})
+const sideDisabledTime = computed(() => {
+  const fn = props.disabledTime
+  return SIDES.map(side => fn && ((date: Dayjs) => fn(date, RANGES[side], { from: fromOf(side) })))
+})
+function sideProps(side: Side) {
+  return { ...props, defaultPickerValue: undefined, disabledDate: sideDisabledDate.value[side], disabledTime: sideDisabledTime.value[side] }
+}
+
 /** start wheel: capped by a disabled (fixed) end */
 const startCtx = computed(() => {
   const fixedEnd = sideDisabled.value[1] ? valueDates.value[1] : undefined
-  return fixedEnd
-    ? createDateContext({ ...props, maxDate: earlier(fixedEnd, toDayjs(props.maxDate, props.valueFormat)) }, locale.value)
-    : ctx.value
+  return createDateContext({
+    ...sideProps(0),
+    maxDate: fixedEnd ? earlier(fixedEnd, toDayjs(props.maxDate, props.valueFormat)) : props.maxDate,
+  }, locale.value)
 })
 /** end wheel: its min follows the chosen start */
 const endCtx = computed(() => {
-  const start = sideDisabled.value[0] ? valueDates.value[0] : pending.value?.[0]
-  return start
-    ? createDateContext({ ...props, minDate: later(start, toDayjs(props.minDate, props.valueFormat)) }, locale.value)
-    : ctx.value
+  const start = chosenStart()
+  return createDateContext({
+    ...sideProps(1),
+    minDate: start ? later(start, toDayjs(props.minDate, props.valueFormat)) : props.minDate,
+  }, locale.value)
 })
 const activeCtx = computed(() => (active.value === 0 ? startCtx.value : endCtx.value))
 
+/** `defaultPickerValue: [start, end]` names an end of its own, otherwise an end without a value follows the start */
+const hasEndDefault = computed(() => Array.isArray(props.defaultPickerValue) && isRenderable(props.defaultPickerValue[1]))
+const endOf = (start: Dayjs) => applyTime(start, getOpenTime(props, 1))
+
 function initPending() {
   const [startValue, endValue] = valueDates.value
-  let start = startValue ?? parse(props.defaultPickerValue) ?? dayjs()
+  let start = startValue ?? getOpenDate(props, fallbackFormat.value, 0)
   if (!startValue && endValue && start.isAfter(endValue))
     start = endValue
   start = settleDate(startCtx.value, start)
   pending.value = [start, start]
   // endCtx now reads the settled start
-  pending.value = [start, settleDate(endCtx.value, endValue ?? start)]
+  const end = endValue ?? (hasEndDefault.value ? getOpenDate(props, fallbackFormat.value, 1) : endOf(start))
+  pending.value = [start, settleDate(endCtx.value, end)]
 }
 
 function enabledSide(side: Side): Side {
@@ -193,12 +226,27 @@ function onSelect(next: DatePickerValue) {
   }
   else {
     // an end that was never chosen follows the start
-    const end = !visited.value[1] && !valueDates.value[1] ? date : pending.value[1]
+    const end = !visited.value[1] && !valueDates.value[1] && !hasEndDefault.value ? endOf(date) : pending.value[1]
     pending.value = [date, end]
     if (!sideDisabled.value[1])
       pending.value = [date, settleDate(endCtx.value, end)]
   }
   emit('calendarChange', toValues(resolved.value), toStrings(resolved.value), { range: RANGES[side] })
+}
+
+/** a preset moves both wheels, the value is committed on confirm */
+function onPreset(index: number) {
+  const preset = props.presets?.[index]
+  if (!pending.value || !preset)
+    return
+  const [from, to] = typeof preset.value === 'function' ? preset.value() : preset.value
+  const start = sideDisabled.value[0] ? pending.value[0] : settleDate(startCtx.value, parse(from) ?? pending.value[0])
+  pending.value = [start, pending.value[1]]
+  // endCtx now reads the new start
+  const end = sideDisabled.value[1] ? pending.value[1] : settleDate(endCtx.value, parse(to) ?? start)
+  pending.value = [start, end]
+  visited.value = [true, true]
+  emit('calendarChange', toValues(resolved.value), toStrings(resolved.value), { range: RANGES[active.value] })
 }
 
 function onConfirm() {
@@ -212,6 +260,7 @@ function onConfirm() {
   })
   if (changed)
     update(dates)
+  emit('ok', toValues(dates))
   emit('confirm', toValues(dates), toStrings(dates))
   setOpen(false)
 }
@@ -250,7 +299,11 @@ function onTabChange(side: SegmentedValue) {
 
 const triggerClasses = computed(() => ({ ...props.classes, content: cls('am-range-picker-content', props.classes?.content) }))
 
-defineExpose({ toggle })
+const popupClasses = computed(() => normalizePopupClasses<DatePickerPopupSemanticClassNames>(props.classes?.popup))
+const popupStyles = computed(() => normalizePopupStyles<DatePickerPopupSemanticStyles>(props.styles?.popup))
+
+// `toggle` of the range picker also takes the tab to open on
+defineExpose<RangePickerExpose>(Object.assign(expose, { toggle }))
 </script>
 
 <template>
@@ -267,14 +320,17 @@ defineExpose({ toggle })
     v-else-if="trigger"
     v-bind="$attrs"
     :id="id"
+    :ref="setTriggerRef"
     class="am-range-picker"
     :label="label || placeholders.join(' ~ ')"
     :open="open"
     :disabled="disabled"
-    :allow-clear="allowClear && hasValue"
+    :allow-clear="hasValue ? allowClear : false"
     :status="status"
     :variant="variant"
     :size="size"
+    :prefix="prefix"
+    :suffix="suffix"
     :suffix-icon="suffixIcon"
     :root-class="rootClass"
     :classes="triggerClasses"
@@ -298,6 +354,12 @@ defineExpose({ toggle })
         }"
         :data-range="RANGES[side]"
       >{{ texts[side] || placeholders[side] }}</span>
+    </template>
+    <template v-if="$slots.prefix" #prefix>
+      <slot name="prefix" />
+    </template>
+    <template v-if="$slots.suffix" #suffix="info">
+      <slot name="suffix" v-bind="info" />
     </template>
     <template v-if="$slots.suffixIcon" #suffixIcon>
       <slot name="suffixIcon" />
@@ -340,6 +402,13 @@ defineExpose({ toggle })
       </Segmented>
     </div>
     <slot name="header" />
+    <DatePickerPresets
+      v-if="presets?.length"
+      :presets="presets"
+      :root-class="popupClasses.presets"
+      :root-style="popupStyles.presets"
+      @select="onPreset"
+    />
     <DatePickerView
       v-if="pending"
       :key="active"
@@ -349,19 +418,27 @@ defineExpose({ toggle })
       :format="format"
       :min-date="activeCtx.min"
       :max-date="activeCtx.max"
-      :disabled-date="disabledDate"
-      :disabled-time="disabledTime"
+      :disabled-date="sideDisabledDate[active]"
+      :disabled-time="sideDisabledTime[active]"
       :use12-hours="use12Hours"
       :hour-step="hourStep"
       :minute-step="minuteStep"
       :second-step="secondStep"
+      :hide-disabled-options="hideDisabledOptions"
       :filter="filter"
       :render-label="renderLabel"
       :item-height="itemHeight"
       :visible-item-count="visibleItemCount"
       :virtual="virtual"
+      :classes="{ root: popupClasses.content, item: popupClasses.item }"
+      :styles="{ root: popupStyles.content, item: popupStyles.item }"
       @change="onSelect"
     />
     <slot name="footer" />
+    <template v-if="$slots.renderExtraFooter || isRenderable(renderExtraFooter)" #footer>
+      <slot name="renderExtraFooter" :mode="picker">
+        <RenderNode :node="renderExtraFooter" :params="picker" />
+      </slot>
+    </template>
   </PickerPopup>
 </template>

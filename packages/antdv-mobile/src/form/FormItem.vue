@@ -1,19 +1,21 @@
 <script setup lang="ts">
 import type { ValidateStatus } from '../_util/type'
 import type { FormItemInputContext } from './context'
-import type { FormItemEmits, FormItemInstance, FormItemProps, FormItemSlots, FormRuleObject, FormTriggerType, FormValidateOptions } from './interface'
-import type { FormFieldEntity, FormFieldMeta, FormItemChildState } from './internal'
+import type { FormItemEmits, FormItemInstance, FormItemProps, FormItemSlots, FormRuleObject, FormTooltipProps, FormTriggerType, FormValidateOptions } from './interface'
+import type { FormFieldEntity, FormFieldState, FormItemChildState } from './internal'
 import type { FormRuleError } from './utils'
-import { CheckCircleFilled, CloseCircleFilled, ExclamationCircleFilled, RightOutlined } from '@antdv-next/icons'
-import { computed, inject, nextTick, onBeforeUnmount, provide, reactive, ref, shallowRef, watch } from 'vue'
+import { CheckCircleFilled, CloseCircleFilled, ExclamationCircleFilled, QuestionCircleOutlined, RightOutlined } from '@antdv-next/icons'
+import { computed, inject, isVNode, nextTick, onBeforeUnmount, provide, reactive, ref, shallowRef, watch } from 'vue'
 import { Spinner } from '../_base'
 import { addUnit, isRenderable, toArray } from '../_util'
 import RenderNode from '../_util/RenderNode'
 import { useDisabled } from '../config-provider/context'
 import { useLocale } from '../locale'
+import Popover from '../popover'
 import { formItemInputContextKey } from './context'
 import { formInternalContextKey, formItemParentContextKey } from './internal'
-import { cloneValue, getFieldId, getNamePath, getValue, isEqualValue, setValue, validateRules } from './utils'
+import { formInstanceContextKey } from './useForm'
+import { cloneValue, getFieldId, getNamePath, getValue, isEqualValue, setValue, toMessageNode, validateRules } from './utils'
 import '../style'
 import './style/index.css'
 
@@ -24,6 +26,9 @@ const props = withDefaults(defineProps<FormItemProps>(), {
   required: undefined,
   help: undefined,
   extra: undefined,
+  hasFeedback: false,
+  tooltip: undefined,
+  preserve: undefined,
   validateTrigger: undefined,
   validateFirst: false,
   colon: undefined,
@@ -33,6 +38,7 @@ const emit = defineEmits<FormItemEmits>()
 const slots = defineSlots<FormItemSlots>()
 
 const form = inject(formInternalContextKey, undefined)
+const formInstance = inject(formInstanceContextKey, undefined)
 const parentItem = inject(formItemParentContextKey, undefined)
 const locale = useLocale('Form')
 const formDisabled = useDisabled(() => undefined)
@@ -47,10 +53,15 @@ const fieldValue = computed(() => (hasName.value && form?.props.model ? getValue
 function getMergedRules(): FormRuleObject[] {
   const rules: FormRuleObject[] = []
   const formRules = form?.props.rules && hasName.value ? getValue(form.props.rules, namePath.value) : undefined
+  // A function rule is resolved with the form instance on every read (cross field rules).
+  const push = (rule: any) => {
+    const resolved = typeof rule === 'function' ? rule(formInstance) : rule
+    if (resolved)
+      rules.push(resolved)
+  }
   if (Array.isArray(formRules))
-    rules.push(...formRules)
-  if (props.rules)
-    rules.push(...props.rules)
+    formRules.forEach(push)
+  props.rules?.forEach(push)
   return rules
 }
 
@@ -98,6 +109,7 @@ function validateRulesInner(options: FormValidateOptions & { triggerName?: FormT
       meta.validating = false
       meta.validated = true
       form?.onValidate(namePath.value, true, null)
+      form?.triggerFieldsChange([namePath.value])
     }
     return Promise.resolve([])
   }
@@ -141,6 +153,7 @@ function validateRulesInner(options: FormValidateOptions & { triggerName?: FormT
         meta.validating = false
         meta.validated = true
         form?.onValidate(name, mergedErrors.length === 0, mergedErrors.length ? mergedErrors : null)
+        form?.triggerFieldsChange([name])
       }
 
       if (mergedErrors.length)
@@ -219,8 +232,32 @@ function onFieldBlur() {
   triggerValidate('blur')
 }
 
-// Also covers controls that do not know about the form (native inputs, custom components) and programmatic changes.
-watch(fieldValue, () => scheduleChange(false), { deep: true })
+// Every change of the value (library controls, native inputs, custom components, programmatic assignment)
+// touches the field and is reported through `valuesChange`, as on PC; only a reset is silent.
+// A write through the Form instance is reported by the Form itself (once, synchronously): it hands the
+// written value over, and the watcher stays silent as long as that is still the value it sees.
+let reportedValue: { value: any } | undefined
+
+function muteValuesChange(value: any) {
+  const reported = { value: cloneValue(value) }
+  reportedValue = reported
+  // The watcher runs before this; a write it did not see (changed and restored within a tick) must
+  // not swallow a later change.
+  nextTick(() => {
+    if (reportedValue === reported)
+      reportedValue = undefined
+  })
+}
+
+watch(fieldValue, (value) => {
+  const reported = !!reportedValue && isEqualValue(reportedValue.value, value)
+  reportedValue = undefined
+  if (!hasName.value)
+    return
+  if (!skipNextChange)
+    meta.touched = true
+  scheduleChange(!skipNextChange && !reported)
+}, { deep: true })
 
 // ---------- messages of `noStyle` children ----------
 const childStates = reactive(new Map<symbol, FormItemChildState>())
@@ -287,7 +324,7 @@ const entity: FormFieldEntity = {
   validateRules: validateRulesInner,
   clearValidate,
   resetField,
-  getMeta: (): FormFieldMeta => ({ ...meta, errors: errors.value, warnings: warnings.value }),
+  getMeta: (): FormFieldState => ({ ...meta, errors: errors.value, warnings: warnings.value }),
   setFieldState: (state) => {
     validateId += 1
     if (state.errors)
@@ -303,6 +340,8 @@ const entity: FormFieldEntity = {
   },
   getElement: () => rootRef.value ?? (fieldId.value && typeof document !== 'undefined' ? document.getElementById(fieldId.value) ?? undefined : undefined),
   getId: () => fieldId.value,
+  muteValuesChange,
+  isPreserve: () => props.preserve,
 }
 form?.addField(entity)
 
@@ -311,6 +350,8 @@ onBeforeUnmount(() => {
   validateId += 1
   cancelDebounce?.()
   form?.removeField(entity)
+  // Deferred: a field that is re-created in the same update (same name) keeps its value.
+  Promise.resolve().then(() => form?.removeFieldValue(entity))
   parentItem?.remove(itemKey)
 })
 
@@ -333,8 +374,54 @@ const showArrow = computed(() => !!slots.arrow || (props.arrow === '' ? true : !
 const customArrow = computed(() => (props.arrow === true || props.arrow === '' || props.arrow === undefined ? undefined : props.arrow))
 const showExplain = computed(() => hasHelp.value || mergedErrors.value.length > 0 || mergedWarnings.value.length > 0)
 
+// ---------- required mark ----------
+const isRenderMark = computed(() => typeof requiredMark.value === 'function')
+
+function renderRequiredMark() {
+  const labelNode = slots.label ? slots.label() : (typeof props.label === 'function' ? props.label() : props.label)
+  return (requiredMark.value as (...args: any[]) => any)(labelNode, { required: isRequired.value })
+}
+
+// ---------- tooltip ----------
+function isTooltipOptions(value: unknown): value is FormTooltipProps {
+  return !!value && typeof value === 'object' && !Array.isArray(value) && !isVNode(value)
+}
+
+const tooltipProps = computed<FormTooltipProps | undefined>(() => {
+  const tooltip = props.tooltip
+  if (isTooltipOptions(tooltip))
+    return { ...form?.props.tooltip, ...tooltip }
+  if (slots.tooltip || isRenderable(tooltip))
+    return { ...form?.props.tooltip, content: tooltip as any, title: undefined }
+  return undefined
+})
+// PC `title` is the bubble text: it becomes the Popover content unless `content` is given.
+const tooltipPopoverProps = computed(() => {
+  const { icon, title, content, ...rest } = tooltipProps.value ?? {}
+  return { ...rest, title: isRenderable(content) ? title : undefined }
+})
+const tooltipContent = computed(() => {
+  const { title, content } = tooltipProps.value ?? {}
+  return isRenderable(content) ? content : title
+})
+
+function onTooltipClick(event: MouseEvent) {
+  // Neither focus the control (the icon sits inside the label) nor trigger a clickable cell.
+  event.preventDefault()
+  event.stopPropagation()
+}
+
+// ---------- feedback icon ----------
+const customFeedbackIcon = computed(() => {
+  const status = mergedStatus.value
+  if (!props.hasFeedback || !status)
+    return undefined
+  const icons = (typeof props.hasFeedback === 'object' && props.hasFeedback.icons) || form?.props.feedbackIcons
+  return icons?.({ status, errors: mergedErrors.value, warnings: mergedWarnings.value })?.[status]
+})
+
 const feedbackIcon = computed(() => {
-  if (!props.hasFeedback)
+  if (!props.hasFeedback || customFeedbackIcon.value === false)
     return undefined
   switch (mergedStatus.value) {
     case 'success': return CheckCircleFilled
@@ -355,7 +442,7 @@ const classNames = computed(() => [
     'am-form-item-clickable': props.clickable && !formDisabled.value,
     'am-form-item-label-wrap': form?.props.labelWrap,
     'am-form-item-content-end': mergedContentAlign.value === 'end',
-    'am-form-item-has-feedback': props.hasFeedback,
+    'am-form-item-has-feedback': !!props.hasFeedback,
     [`am-form-item-has-${mergedStatus.value}`]: !!mergedStatus.value,
   },
   form?.props.classes?.item,
@@ -399,10 +486,20 @@ defineExpose(instance)
       <label :for="fieldId" :class="{ 'am-form-item-colon': mergedColon }">
         <span v-if="isRequired && requiredMark === true" class="am-form-item-required-mark" aria-hidden="true">*</span>
         <span class="am-form-item-label-text">
-          <slot name="label">
+          <RenderNode v-if="isRenderMark" :node="renderRequiredMark" />
+          <slot v-else name="label">
             <RenderNode :node="label" />
           </slot>
         </span>
+        <Popover v-if="tooltipProps" v-bind="tooltipPopoverProps" class="am-form-item-tooltip" @click="onTooltipClick">
+          <RenderNode v-if="isRenderable(tooltipProps.icon)" :node="tooltipProps.icon" />
+          <QuestionCircleOutlined v-else />
+          <template #content>
+            <slot name="tooltip">
+              <RenderNode :node="tooltipContent" />
+            </slot>
+          </template>
+        </Popover>
         <span v-if="!isRequired && requiredMark === 'optional'" class="am-form-item-optional">{{ locale.optional }}</span>
       </label>
     </div>
@@ -412,7 +509,8 @@ defineExpose(instance)
           <slot />
         </div>
         <span v-if="feedbackIcon" class="am-form-item-feedback-icon">
-          <component :is="feedbackIcon" />
+          <RenderNode v-if="isRenderable(customFeedbackIcon)" :node="customFeedbackIcon" />
+          <component :is="feedbackIcon" v-else />
         </span>
         <span v-if="showArrow" class="am-form-item-arrow">
           <slot name="arrow">
@@ -428,15 +526,34 @@ defineExpose(instance)
         :style="[form?.props.styles?.help, styles?.help]"
         role="alert"
       >
-        <slot v-if="hasHelp" name="help">
-          <RenderNode :node="help" />
-        </slot>
+        <div
+          v-if="hasHelp"
+          class="am-form-item-explain-help"
+          :class="[form?.props.classes?.helpItem, classes?.helpItem]"
+          :style="[form?.props.styles?.helpItem, styles?.helpItem]"
+        >
+          <slot name="help">
+            <RenderNode :node="help" />
+          </slot>
+        </div>
         <template v-else>
-          <div v-for="(error, index) in mergedErrors" :key="`error-${index}`" class="am-form-item-explain-error">
-            {{ error }}
+          <div
+            v-for="(error, index) in mergedErrors"
+            :key="`error-${index}`"
+            class="am-form-item-explain-error"
+            :class="[form?.props.classes?.helpItem, classes?.helpItem]"
+            :style="[form?.props.styles?.helpItem, styles?.helpItem]"
+          >
+            <RenderNode :node="toMessageNode(error)" />
           </div>
-          <div v-for="(warning, index) in mergedWarnings" :key="`warning-${index}`" class="am-form-item-explain-warning">
-            {{ warning }}
+          <div
+            v-for="(warning, index) in mergedWarnings"
+            :key="`warning-${index}`"
+            class="am-form-item-explain-warning"
+            :class="[form?.props.classes?.helpItem, classes?.helpItem]"
+            :style="[form?.props.styles?.helpItem, styles?.helpItem]"
+          >
+            <RenderNode :node="toMessageNode(warning)" />
           </div>
         </template>
       </div>

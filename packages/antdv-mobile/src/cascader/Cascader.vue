@@ -1,12 +1,22 @@
 <script setup lang="ts">
-import type { CascaderEmits, CascaderOption, CascaderProps, CascaderSlots, CascaderValue } from './interface'
+import type {
+  CascaderEmits,
+  CascaderOption,
+  CascaderPopupSemanticClassNames,
+  CascaderPopupSemanticStyles,
+  CascaderProps,
+  CascaderSlots,
+  CascaderValue,
+  CascaderViewExpose,
+} from './interface'
 import { computed, nextTick, ref, watch } from 'vue'
+import { isObject } from '../_util'
 import { useControlled } from '../_util/hooks'
 import RenderNode from '../_util/RenderNode'
 import { useLocale } from '../locale'
 import PickerPopup from '../picker/PickerPopup.vue'
 import PickerTrigger from '../picker/PickerTrigger.vue'
-import { usePickerField } from '../picker/usePickerField'
+import { normalizePopupClasses, normalizePopupStyles, usePickerField } from '../picker/usePickerField'
 import CascaderView from './CascaderView.vue'
 import { getLabels, getSelectedOptions } from './util'
 import '../style'
@@ -18,23 +28,27 @@ const props = withDefaults(defineProps<CascaderProps>(), {
   changeOnSelect: false,
   optionRender: undefined,
   notFoundContent: undefined,
+  showSearch: false,
+  loading: false,
   open: undefined,
   defaultOpen: false,
   disabled: undefined,
   allowClear: false,
   trigger: true,
+  prefix: undefined,
+  suffix: undefined,
   suffixIcon: undefined,
   getContainer: undefined,
   maskClosable: true,
   destroyOnHidden: false,
-  virtual: true,
+  virtual: undefined,
 })
 const emit = defineEmits<CascaderEmits>()
 defineSlots<CascaderSlots>()
 
 const locale = useLocale('Cascader')
 
-const { open, setOpen, toggle, disabled, commit } = usePickerField(props, (value) => {
+const { open, setOpen, toggle, disabled, commit, setTriggerRef, expose } = usePickerField(props, (value) => {
   emit('update:open', value)
   emit('openChange', value)
 })
@@ -45,12 +59,19 @@ const [value, setValue] = useControlled<CascaderProps, 'value', CascaderValue[]>
 
 /** path of the popup, committed on confirm (`changeOnSelect`) or when a leaf is selected */
 const pending = ref<CascaderValue[]>(value.value.slice())
-const viewRef = ref<{ scrollToSelected: () => void }>()
+const viewRef = ref<CascaderViewExpose>()
 watch(open, (val) => {
   if (val) {
     pending.value = value.value.slice()
     // the view stays mounted while the popup is hidden: bring the selection back into view
-    nextTick(() => nextTick(() => viewRef.value?.scrollToSelected()))
+    nextTick(() => nextTick(() => {
+      viewRef.value?.scrollToSelected()
+      if (isObject(props.showSearch) && props.showSearch.autoFocus)
+        viewRef.value?.focusSearch()
+    }))
+  }
+  else {
+    viewRef.value?.clearSearch()
   }
 })
 watch(value, (val) => {
@@ -60,6 +81,19 @@ watch(value, (val) => {
 const selectedOptions = computed(() => getSelectedOptions(props.options, value.value, props.fieldNames))
 const labels = computed(() => getLabels(props.options, value.value, props.fieldNames))
 const label = computed(() => labels.value.join(' / '))
+
+// `classes.popup`: a class for the popup body, or one class per part (PC `popup.root / list / listItem`)
+const popupClasses = computed(() => normalizePopupClasses<CascaderPopupSemanticClassNames>(props.classes?.popup))
+const popupStyles = computed(() => normalizePopupStyles<CascaderPopupSemanticStyles>(props.styles?.popup))
+/** parts that live inside the view; `root` / `header` / `title` belong to the popup */
+const viewClasses = computed(() => {
+  const { search, tabs, tab, list, listItem } = popupClasses.value
+  return { search, tabs, tab, list, listItem }
+})
+const viewStyles = computed(() => {
+  const { search, tabs, tab, list, listItem } = popupStyles.value
+  return { search, tabs, tab, list, listItem }
+})
 
 function update(next: CascaderValue[], selected: CascaderOption[]) {
   setValue(next)
@@ -97,7 +131,7 @@ function onClear() {
   emit('clear')
 }
 
-defineExpose({ toggle })
+defineExpose(expose)
 </script>
 
 <template>
@@ -114,15 +148,19 @@ defineExpose({ toggle })
     v-else-if="trigger"
     v-bind="$attrs"
     :id="id"
+    :ref="setTriggerRef"
     class="am-cascader"
     :label="label"
     :placeholder="placeholder ?? locale.placeholder"
     :open="open"
     :disabled="disabled"
     :allow-clear="allowClear"
+    :loading="loading"
     :status="status"
     :variant="variant"
     :size="size"
+    :prefix="prefix"
+    :suffix="suffix"
     :suffix-icon="suffixIcon"
     :root-class="rootClass"
     :classes="classes"
@@ -136,6 +174,12 @@ defineExpose({ toggle })
         {{ label }}
       </template>
     </slot>
+    <template v-if="$slots.prefix" #prefix>
+      <slot name="prefix" />
+    </template>
+    <template v-if="$slots.suffix" #suffix="info">
+      <slot name="suffix" v-bind="info" />
+    </template>
     <template v-if="$slots.suffixIcon" #suffixIcon>
       <slot name="suffixIcon" />
     </template>
@@ -146,14 +190,14 @@ defineExpose({ toggle })
     :ok-text="okText"
     :cancel-text="cancelText"
     :show-confirm="changeOnSelect"
-    :confirm-disabled="!pending.length"
+    :confirm-disabled="loading || !pending.length"
     :get-container="getContainer"
     :z-index="zIndex"
     :mask-closable="maskClosable"
     :destroy-on-hidden="destroyOnHidden"
     :root-class="rootClass"
-    :popup-class="classes?.popup"
-    :popup-style="styles?.popup"
+    :popup-class="popupClasses"
+    :popup-style="popupStyles"
     @confirm="finish(pending)"
     @cancel="onCancel"
   >
@@ -169,6 +213,11 @@ defineExpose({ toggle })
       :load-data="loadData"
       :option-render="optionRender"
       :not-found-content="notFoundContent"
+      :show-search="showSearch"
+      :loading="loading"
+      :disabled="disabled"
+      :classes="viewClasses"
+      :styles="viewStyles"
       :virtual="virtual"
       :list-height="listHeight"
       :list-item-height="listItemHeight"
@@ -176,7 +225,11 @@ defineExpose({ toggle })
       @finish="onFinish"
       @select="(option, level) => emit('select', option, level)"
       @tab-change="emit('tabChange', $event)"
+      @search="emit('search', $event)"
     >
+      <template v-if="$slots.optionRender" #optionRender="info">
+        <slot name="optionRender" v-bind="info" />
+      </template>
       <template v-if="$slots.option" #option="info">
         <slot name="option" v-bind="info" />
       </template>

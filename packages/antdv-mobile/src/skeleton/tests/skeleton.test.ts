@@ -1,7 +1,8 @@
+import type { SkeletonRef } from '..'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { h } from 'vue'
-import Skeleton, { SkeletonAvatar, SkeletonButton, SkeletonImage, SkeletonInput } from '..'
+import Skeleton, { SkeletonAvatar, SkeletonButton, SkeletonImage, SkeletonInput, SkeletonNode } from '..'
 import ConfigProvider from '../../config-provider'
 
 describe('Skeleton', () => {
@@ -95,6 +96,18 @@ describe('Skeleton', () => {
     expect(Skeleton.Avatar).toBe(SkeletonAvatar)
     expect(Skeleton.Input).toBe(SkeletonInput)
     expect(Skeleton.Image).toBe(SkeletonImage)
+    expect(Skeleton.Node).toBe(SkeletonNode)
+  })
+
+  it('exposes nativeElement, null when loading is false', async () => {
+    const wrapper = mount(Skeleton, { slots: { default: () => h('p', 'content') } })
+    const vm = wrapper.vm as unknown as SkeletonRef
+    expect(vm.nativeElement).toBe(wrapper.element)
+    expect(vm.nativeElement?.classList.contains('am-skeleton')).toBe(true)
+    await wrapper.setProps({ loading: false })
+    expect(vm.nativeElement).toBeNull()
+    await wrapper.setProps({ loading: true })
+    expect(vm.nativeElement).toBe(wrapper.element)
   })
 })
 
@@ -119,6 +132,52 @@ describe('Skeleton elements', () => {
     const avatar = wrapper.find('.am-skeleton-avatar')
     expect(avatar.classes()).toContain('am-skeleton-avatar-square')
     expect(avatar.attributes('style')).toContain('height: calc(20 * var(--am-design-unit))')
+  })
+
+  it('avatar follows ConfigProvider componentSize unless size is given', () => {
+    const wrapper = mount(ConfigProvider, {
+      props: { componentSize: 'small' },
+      slots: {
+        default: () => [
+          h(SkeletonAvatar, { class: 'ctx' }),
+          h(SkeletonAvatar, { class: 'own', size: 'large' }),
+          h(SkeletonAvatar, { class: 'num', size: 20 }),
+        ],
+      },
+    })
+    expect(wrapper.find('.ctx .am-skeleton-avatar').classes()).toContain('am-skeleton-avatar-sm')
+    expect(wrapper.find('.own .am-skeleton-avatar').classes()).toContain('am-skeleton-avatar-lg')
+    expect(wrapper.find('.own .am-skeleton-avatar').classes()).not.toContain('am-skeleton-avatar-sm')
+    const num = wrapper.find('.num .am-skeleton-avatar')
+    expect(num.classes()).not.toContain('am-skeleton-avatar-sm')
+    expect(num.attributes('style')).toContain('width: calc(20 * var(--am-design-unit))')
+  })
+
+  it('avatar keeps the middle size without ConfigProvider', () => {
+    const avatar = mount(SkeletonAvatar).find('.am-skeleton-avatar')
+    expect(avatar.classes()).not.toContain('am-skeleton-avatar-sm')
+    expect(avatar.classes()).not.toContain('am-skeleton-avatar-lg')
+  })
+
+  it('node: default slot, active, attrs and semantic classes / styles', () => {
+    const wrapper = mount(SkeletonNode, {
+      props: {
+        active: true,
+        rootClass: 'r',
+        classes: { root: 'sem-root', content: 'sem-content' },
+        styles: { root: { margin: '1px' }, content: { width: '160px' } },
+      },
+      attrs: { 'class': 'custom', 'data-id': 'x' },
+      slots: { default: () => h('i', { class: 'inner' }, 'play') },
+    })
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['am-skeleton', 'am-skeleton-element', 'am-skeleton-active', 'custom', 'r', 'sem-root']))
+    expect(wrapper.attributes('data-id')).toBe('x')
+    expect(wrapper.attributes('style')).toContain('margin: 1px')
+    const node = wrapper.find('.am-skeleton-node')
+    expect(node.classes()).toContain('sem-content')
+    expect(node.attributes('style')).toContain('width: 160px')
+    expect(node.find('.inner').text()).toBe('play')
+    expect(mount(SkeletonNode).classes()).not.toContain('am-skeleton-active')
   })
 
   it('image: size and semantic classes', () => {

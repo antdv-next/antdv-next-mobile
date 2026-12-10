@@ -1,11 +1,17 @@
 <script setup lang="ts">
-import type { SizeType, ValidateStatus, VueNode } from '../_util/type'
+import type { RenderNodeFn, SizeType, ValidateStatus, VueNode } from '../_util/type'
 import type { Variant } from '../form/context'
-import type { PickerFieldSemanticClassNames, PickerFieldSemanticStyles } from './interface'
+import type {
+  PickerAllowClearConfig,
+  PickerFieldSemanticClassNames,
+  PickerFieldSemanticStyles,
+  PickerSuffixRenderInfo,
+} from './interface'
 import { CloseCircleFilled, DownOutlined, RightOutlined } from '@antdv-next/icons'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useCompactItemContext } from '../_base/compact'
-import { isRenderable } from '../_util'
+import Spinner from '../_base/Spinner.vue'
+import { isObject, isRenderable } from '../_util'
 import RenderNode from '../_util/RenderNode'
 import { useDisabled, useSize } from '../config-provider/context'
 import { useFormItemInputContext, useMergedStatus, useVariant } from '../form/context'
@@ -22,10 +28,18 @@ const props = withDefaults(defineProps<{
   placeholder?: string
   open?: boolean
   disabled?: boolean
-  allowClear?: boolean
+  /** `true`, or `{ clearIcon, disabled, label }` */
+  allowClear?: boolean | PickerAllowClearConfig
+  /** show a spinner instead of the default suffix icon */
+  loading?: boolean
   status?: ValidateStatus
   variant?: Variant
   size?: SizeType
+  /** content before the value, the `prefix` slot wins */
+  prefix?: VueNode
+  /** suffix, the `suffix` slot wins. `null` / `false` hides it */
+  suffix?: RenderNodeFn<PickerSuffixRenderInfo>
+  /** @deprecated use `suffix` */
   suffixIcon?: VueNode
   id?: string
   rootClass?: string
@@ -33,11 +47,22 @@ const props = withDefaults(defineProps<{
   styles?: PickerFieldSemanticStyles
 }>(), {
   disabled: undefined,
+  allowClear: false,
+  loading: false,
+  prefix: undefined,
+  suffix: undefined,
   suffixIcon: undefined,
 })
 const emit = defineEmits<{ click: [event: Event], clear: [event: MouseEvent] }>()
-defineSlots<{ default?: () => any, suffixIcon?: () => any }>()
+const slots = defineSlots<{
+  default?: () => any
+  prefix?: () => any
+  suffix?: (info: PickerSuffixRenderInfo) => any
+  /** @deprecated use `suffix` */
+  suffixIcon?: () => any
+}>()
 
+const rootRef = ref<HTMLElement | null>(null)
 const formItem = useFormItemInputContext()
 const inputLocale = useLocale('Input')
 const compact = useCompactItemContext()
@@ -47,7 +72,13 @@ const status = useMergedStatus(() => props.status)
 const variant = useVariant(() => props.variant)
 
 const hasValue = computed(() => isRenderable(props.label))
-const showClear = computed(() => props.allowClear && hasValue.value && !disabled.value)
+const clearConfig = computed<PickerAllowClearConfig>(() => isObject(props.allowClear) ? props.allowClear : {})
+const showClear = computed(() => !!props.allowClear && !clearConfig.value.disabled && hasValue.value && !disabled.value)
+
+/** `suffix` is the PC name, `suffixIcon` its deprecated alias */
+const mergedSuffix = computed(() => props.suffix !== undefined ? props.suffix : props.suffixIcon)
+const suffixInfo = computed<PickerSuffixRenderInfo>(() => ({ open: !!props.open, loading: props.loading }))
+const showSuffix = computed(() => !!slots.suffix || !!slots.suffixIcon || (mergedSuffix.value !== null && mergedSuffix.value !== false))
 
 const classNames = computed(() => [
   'am-picker-trigger',
@@ -57,6 +88,7 @@ const classNames = computed(() => [
     'am-picker-trigger-lg': size.value === 'large',
     'am-picker-trigger-open': props.open,
     'am-picker-trigger-disabled': disabled.value,
+    'am-picker-trigger-loading': props.loading,
     [`am-picker-trigger-status-${status.value}`]: status.value === 'error' || status.value === 'warning',
   },
   compact.classes.value,
@@ -80,26 +112,45 @@ function onClear(event: MouseEvent) {
   event.stopPropagation()
   emit('clear', event)
 }
+
+defineExpose({
+  focus: (options?: FocusOptions) => rootRef.value?.focus(options),
+  blur: () => rootRef.value?.blur(),
+  /** root element of the trigger */
+  nativeElement: rootRef,
+})
 </script>
 
 <template>
   <div
     v-bind="$attrs"
     :id="id ?? formItem.id.value"
+    ref="rootRef"
     :class="classNames"
     :style="styles?.root"
     role="combobox"
     aria-haspopup="dialog"
     :aria-expanded="!!open"
     :aria-disabled="disabled || undefined"
+    :aria-busy="loading || undefined"
     :tabindex="disabled ? -1 : 0"
     @click="onClick"
     @keydown="onKeydown"
   >
     <span
+      v-if="$slots.prefix || isRenderable(prefix)"
+      class="am-picker-trigger-prefix"
+      :class="classes?.prefix"
+      :style="styles?.prefix"
+    >
+      <slot name="prefix">
+        <RenderNode :node="prefix" />
+      </slot>
+    </span>
+    <span
       class="am-picker-trigger-content"
-      :class="[{ 'am-picker-trigger-placeholder': !hasValue }, classes?.content]"
-      :style="styles?.content"
+      :class="[classes?.content, !hasValue && ['am-picker-trigger-placeholder', classes?.placeholder]]"
+      :style="[styles?.content, !hasValue && styles?.placeholder]"
     >
       <template v-if="hasValue">
         <slot>
@@ -111,25 +162,30 @@ function onClear(event: MouseEvent) {
     <span
       v-if="showClear"
       class="am-picker-trigger-suffix am-picker-trigger-clear"
-      :class="classes?.suffix"
-      :style="styles?.suffix"
+      :class="[classes?.suffix, classes?.clear]"
+      :style="[styles?.suffix, styles?.clear]"
       role="button"
-      :aria-label="inputLocale.clear"
+      :aria-label="clearConfig.label ?? inputLocale.clear"
       @click="onClear"
     >
-      <CloseCircleFilled />
+      <RenderNode v-if="isRenderable(clearConfig.clearIcon)" :node="clearConfig.clearIcon" />
+      <CloseCircleFilled v-else />
     </span>
     <span
-      v-else-if="$slots.suffixIcon || (suffixIcon !== null && suffixIcon !== false)"
+      v-else-if="showSuffix"
       class="am-picker-trigger-suffix"
       :class="classes?.suffix"
       :style="styles?.suffix"
     >
-      <slot name="suffixIcon">
-        <RenderNode v-if="suffixIcon !== undefined" :node="suffixIcon" />
-        <!-- a borderless field sits in a list cell: use the cell arrow -->
-        <RightOutlined v-else-if="variant === 'borderless'" />
-        <DownOutlined v-else />
+      <slot name="suffix" v-bind="suffixInfo">
+        <RenderNode v-if="suffix !== undefined" :node="suffix" :params="suffixInfo" />
+        <slot v-else name="suffixIcon">
+          <RenderNode v-if="suffixIcon !== undefined" :node="suffixIcon" />
+          <Spinner v-else-if="loading" />
+          <!-- a borderless field sits in a list cell: use the cell arrow -->
+          <RightOutlined v-else-if="variant === 'borderless'" />
+          <DownOutlined v-else />
+        </slot>
       </slot>
     </span>
   </div>

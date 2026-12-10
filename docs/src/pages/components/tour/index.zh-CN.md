@@ -42,12 +42,12 @@ API 与 Antdv Next 的 `Tour` 对齐，并针对手机做了适配：卡片宽�
 | scrollIntoViewOptions | 是否把当前目标滚动到视窗内，也可传入 `scrollIntoView` 的参数 | `boolean \| ScrollIntoViewOptions` | `true`（`{ block: 'center', inline: 'center' }`） |
 | indicatorsRender | 自定义指示器，同名插槽优先 | `(current: number, total: number) => VNodeChild` | - |
 | actionsRender | 自定义操作按钮，`originNode` 为默认的上一步 / 下一步按钮，同名插槽优先 | `(originNode: VNode, info: { current: number, total: number }) => VNodeChild` | - |
-| closable | 是否显示关闭按钮，也可传入 `{ closeIcon }` | `boolean \| { closeIcon?: VueNode }` | `true` |
+| closable | 是否显示关闭按钮，也可传入 `{ closeIcon }`；配置中的 `aria-*` / `data-*` / `role` 会透传到关闭按钮 | `boolean \| ({ closeIcon?: VueNode } & AriaAttributes & DataAttributes)` | `true` |
 | closeIcon | 自定义关闭图标，`false` 时隐藏关闭按钮，同名插槽优先 | `VueNode` | - |
 | keyboard | 是否启用键盘行为（外接键盘：ESC 关闭，左右方向键切换步骤） | `boolean` | `true` |
 | lockScroll | 显示蒙层时是否锁定页面滚动 | `boolean` | `true` |
 | zIndex | Tour 的层级 | `number` | 自动递增 |
-| getPopupContainer | 设置 Tour 浮层的渲染节点，默认是 body；`false` 时原地渲染 | `((node: HTMLElement) => HTMLElement) \| false` | `() => document.body` |
+| getPopupContainer | 设置 Tour 浮层的渲染节点，默认是 body；`false` 时原地渲染。未设置时使用 `ConfigProvider` 的 `getPopupContainer`（不带节点调用） | `((node: HTMLElement) => HTMLElement) \| false` | `() => document.body` |
 | rootClass | 浮层根节点类名 | `string` | - |
 | classes | 语义化结构类名 | `Record<'root' \| 'mask' \| 'section' \| 'close' \| 'cover' \| 'header' \| 'title' \| 'description' \| 'footer' \| 'indicators' \| 'indicator' \| 'actions', string>` | - |
 | styles | 语义化结构样式 | `Record<'root' \| 'mask' \| 'section' \| 'close' \| 'cover' \| 'header' \| 'title' \| 'description' \| 'footer' \| 'indicators' \| 'indicator' \| 'actions', CSSProperties>` | - |
@@ -89,7 +89,7 @@ API 与 Antdv Next 的 `Tour` 对齐，并针对手机做了适配：卡片宽�
 
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| target | 引导卡片指向的元素：元素、组件实例、它们的 `ref`，或返回它们的函数；为空时居中于屏幕 | `HTMLElement \| Ref<HTMLElement> \| (() => HTMLElement) \| null` | - |
+| target | 引导卡片指向的元素：元素、组件实例、它们的 `ref`，或返回它们的函数；为空时居中于屏幕 | [TourTarget](#tourtarget) | - |
 | title | 标题 | `VueNode` | - |
 | description | 主要描述部分 | `VueNode` | - |
 | cover | 展示的图片或者视频 | `VueNode` | - |
@@ -97,15 +97,23 @@ API 与 Antdv Next 的 `Tour` 对齐，并针对手机做了适配：卡片宽�
 | arrow | 是否显示箭头 | `boolean \| { pointAtCenter: boolean }` | `true` |
 | mask | 是否启用蒙层，默认跟随 Tour 的 `mask` 属性 | `boolean \| { style?: CSSProperties; color?: string }` | `true` |
 | type | 类型，影响底色与文字颜色 | `'default' \| 'primary'` | `'default'` |
-| nextButtonProps | 下一步按钮的属性 | `{ children?: VueNode; onClick?: (e: MouseEvent) => void; class?: string; style?: CSSProperties }` | - |
-| prevButtonProps | 上一步按钮的属性 | `{ children?: VueNode; onClick?: (e: MouseEvent) => void; class?: string; style?: CSSProperties }` | - |
+| nextButtonProps | 下一步按钮的属性，其余 [Button](/components/button#props) 属性（`disabled`、`loading`、`danger`、`icon` 等）会透传给按钮 | `{ children?: VueNode; onClick?: (e: MouseEvent) => void; class?: string; style?: StyleValue } & ButtonProps` | - |
+| prevButtonProps | 上一步按钮的属性，其余 [Button](/components/button#props) 属性会透传给按钮 | `{ children?: VueNode; onClick?: (e: MouseEvent) => void; class?: string; style?: StyleValue } & ButtonProps` | - |
 | scrollIntoViewOptions | 是否把目标滚动到视窗内，默认跟随 Tour 的 `scrollIntoViewOptions` 属性 | `boolean \| ScrollIntoViewOptions` | `true` |
-| closable | 是否显示关闭按钮，默认跟随 Tour | `boolean \| { closeIcon?: VueNode }` | - |
+| closable | 是否显示关闭按钮，默认跟随 Tour；对象形式同 Tour 的 `closable` | `boolean \| ({ closeIcon?: VueNode } & AriaAttributes & DataAttributes)` | - |
 | closeIcon | 自定义关闭图标，`false` 时隐藏 | `VueNode` | - |
 | class | 该步骤卡片的类名 | `string` | - |
 | style | 该步骤卡片的样式 | `CSSProperties` | - |
 | classes | 该步骤的语义化结构类名，优先于 Tour 的 `classes` | 同 Tour 的 `classes` | - |
 | styles | 该步骤的语义化结构样式，优先于 Tour 的 `styles` | 同 Tour 的 `styles` | - |
+
+### TourTarget {#tourtarget}
+
+```ts
+// 元素或组件实例（取其根元素）
+type TourTargetElement = HTMLElement | ComponentPublicInstance | null | undefined
+type TourTarget = TourTargetElement | Ref<TourTargetElement> | (() => TourTargetElement)
+```
 
 ## 主题变量 {#design-token}
 
@@ -142,10 +150,11 @@ API 与 Antdv Next 的 `Tour` 对齐，并针对手机做了适配：卡片宽�
 - `arrow` 的 `{ pointAtCenter }` 仅为类型兼容：箭头始终指向目标中心。
 - 显示蒙层时默认锁定页面滚动，新增 `lockScroll` 属性；`mask` 为 `false` 时页面可正常滚动与操作（PC 在没有 `target` 的步骤仍会拦截页面点击）。
 - `disabledInteraction` 只拦截高亮区域内的点击，在 `mask` 为 `false` 时同样生效。
-- 按钮使用小号 `Button` 并扩展触控区域到 40px；`type="primary"` 时下一步按钮为反色（白底主色字），上一步按钮为幽灵按钮。
+- 按钮使用小号 `Button` 并扩展触控区域到 40px；`type="primary"` 时下一步按钮仍是 `type="primary"` 的 `Button`，通过样式反色（白底主色字，PC 为 `type="default"`），上一步按钮为幽灵按钮。
 - 插槽参数为对象：`indicatorsRender` 为 `{ current, total }`，`actionsRender` 为 `{ originNode, current, total }`（PC 为位置参数）；`originNode` 是单个 VNode。
 - 插槽优先于属性：`titleRender` / `descriptionRender` / `coverRender` 渲染了内容时优先于步骤的 `title` / `description` / `cover`（PC 以步骤属性优先）。新增 `closeIcon` 插槽。
-- `open` 未传入时默认关闭，需要通过 `open` / `defaultOpen` 打开；补充了 `defaultOpen`、`defaultCurrent`、`closable` 属性和 `updatePosition` 方法。
+- `open` 未传入时默认关闭，需要通过 `open` / `defaultOpen` 打开；补充了 `defaultOpen`、`defaultCurrent` 属性和 `updatePosition` 方法；`zIndex` 未传入时自动递增（PC 默认 `1001`）。
 - 关闭后浮层即销毁；切换步骤时高亮区域与卡片带移动动画，页面滚动时不做动画以保持跟手。
-- 不支持 `popupAlign` 事件、`builtinPlacements`、`animated`、`prefixCls`，`classes` / `styles` 仅支持对象形式；`closeIcon` 暂不支持通过 ConfigProvider 全局配置。
+- 不支持 `popupAlign` 事件、`builtinPlacements`、`animated`、`prefixCls`，`classes` / `styles` 仅支持对象形式；`closeIcon` / `classes` / `styles` 暂不支持通过 ConfigProvider 全局配置。
+- `target` 额外支持组件实例；`closable` 配置除 `aria-*` / `role` 外还会透传 `data-*`。
 - 语言包字段为 `Tour.next` / `Tour.prev` / `Tour.finish`（PC 为 `Next` / `Previous` / `Finish`）。

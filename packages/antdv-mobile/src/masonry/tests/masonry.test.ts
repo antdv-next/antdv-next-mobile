@@ -1,5 +1,6 @@
+import type { MasonryEmits, MasonryItemRenderInfo, MasonryItemType, MasonryLayoutInfo, MasonryProps, MasonrySlots } from '..'
 import { mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import Masonry from '..'
 import { computeMasonryLayout, normalizeColumns } from '../layout'
@@ -368,6 +369,35 @@ describe('Masonry', () => {
 
     await wrapper.setProps({ fresh: false })
     expect([...observer.elements]).toEqual([wrapper.element])
+  })
+
+  it('carries the type of `data` into itemRender and layoutChange (generic props)', async () => {
+    interface Card { title: string, h: number }
+    expectTypeOf<NonNullable<MasonryProps<Card>['items']>>().toEqualTypeOf<MasonryItemType<Card>[]>()
+    expectTypeOf<Parameters<NonNullable<MasonryProps<Card>['itemRender']>>[0]>().toEqualTypeOf<MasonryItemRenderInfo<Card>>()
+    expectTypeOf<Parameters<NonNullable<MasonrySlots<Card>['itemRender']>>[0]['data']>().toEqualTypeOf<Card>()
+    expectTypeOf<MasonryEmits<Card>['layoutChange'][0]>().toEqualTypeOf<MasonryLayoutInfo<Card>[]>()
+    // untyped usage keeps working
+    expectTypeOf<Parameters<NonNullable<MasonryProps['itemRender']>>[0]['data']>().toBeAny()
+
+    const items: MasonryItemType<Card>[] = [
+      { key: 'a', data: { title: 'First', h: 30 } },
+      { key: 'b', data: { title: 'Second', h: 10 } },
+    ]
+    const render: MasonryProps<Card>['itemRender'] = info => h('div', { 'class': 'card', 'data-h': info.data.h }, info.data.title)
+    const wrapper = mount(Masonry, { props: { items, itemRender: render, gutter: 0 } })
+    await flushFrames()
+    expect(wrapper.findAll('.card').map(node => node.text())).toEqual(['First', 'Second'])
+    const sortInfo = wrapper.emitted('layoutChange')![0][0] as MasonryLayoutInfo<Card>[]
+    expect(sortInfo.map(info => [info.data.title, info.column])).toEqual([['First', 0], ['Second', 1]])
+  })
+
+  it('keeps the public instance members typed on InstanceType<typeof Masonry>', () => {
+    type Instance = InstanceType<typeof Masonry>
+    expectTypeOf<Instance['$el']>().toBeAny()
+    expectTypeOf<Instance['layout']>().toEqualTypeOf<() => void>()
+    expectTypeOf<Instance>().toHaveProperty('$attrs')
+    expectTypeOf<Instance>().toHaveProperty('nativeElement')
   })
 
   it('exposes nativeElement and layout()', async () => {

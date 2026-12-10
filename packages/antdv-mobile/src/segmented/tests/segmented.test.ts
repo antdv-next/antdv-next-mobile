@@ -7,7 +7,7 @@ import ConfigProvider from '../../config-provider'
 const options = [
   'Daily',
   { label: 'Weekly', value: 'weekly', icon: () => h('i', { class: 'opt-icon' }) },
-  { label: 'Monthly', value: 'monthly', disabled: true, className: 'opt-cls' },
+  { label: 'Monthly', value: 'monthly', disabled: true, class: 'opt-cls' },
   3,
 ]
 
@@ -81,6 +81,61 @@ describe('Segmented', () => {
     expect(items[1].find('.slot-icon').text()).toBe('weekly')
     expect(items[1].find('.opt-icon').exists()).toBe(false)
     expect(items[1].find('.am-segmented-item-label').text()).toBe('label-weekly')
+  })
+
+  it('keeps the deprecated option className working', () => {
+    const wrapper = mount(Segmented, { props: { options: [{ label: 'A', value: 'a', class: 'new-cls', className: 'old-cls' }] } })
+    expect(wrapper.find('.am-segmented-item').classes()).toEqual(expect.arrayContaining(['new-cls', 'old-cls']))
+  })
+
+  it('supports iconRender / labelRender props, slots win over them', () => {
+    const iconRender = (option: any) => h('b', { class: 'prop-icon' }, String(option.value))
+    const labelRender = (option: any) => `prop-${option.value}`
+    const wrapper = mount(Segmented, { props: { options, iconRender, labelRender } })
+    const items = wrapper.findAll('.am-segmented-item')
+    // raw options get an icon too, option.icon / option.label are replaced
+    expect(items[0].find('.prop-icon').text()).toBe('Daily')
+    expect(items[1].find('.prop-icon').text()).toBe('weekly')
+    expect(items[1].find('.opt-icon').exists()).toBe(false)
+    expect(items[1].find('.am-segmented-item-label').text()).toBe('prop-weekly')
+
+    const withSlots = mount(Segmented, {
+      props: { options, iconRender, labelRender },
+      slots: {
+        iconRender: () => h('b', { class: 'slot-icon' }),
+        labelRender: (option: any) => `slot-${option.value}`,
+      },
+    })
+    const item = withSlots.findAll('.am-segmented-item')[1]
+    expect(item.find('.slot-icon').exists()).toBe(true)
+    expect(item.find('.prop-icon').exists()).toBe(false)
+    expect(item.find('.am-segmented-item-label').text()).toBe('slot-weekly')
+  })
+
+  it('falls back to the option when a render prop / slot renders nothing', () => {
+    const opts = [{ label: 'A', value: 'a' }, { label: 'B', value: 'b', icon: () => h('i', { class: 'opt-icon' }) }]
+    const wrapper = mount(Segmented, {
+      props: {
+        options: opts,
+        iconRender: (option: any) => (option.value === 'a' ? h('b', { class: 'prop-icon' }) : null),
+        labelRender: (option: any) => (option.value === 'a' ? 'custom' : undefined),
+      },
+    })
+    let items = wrapper.findAll('.am-segmented-item')
+    expect(items[0].find('.prop-icon').exists()).toBe(true)
+    expect(items[0].find('.am-segmented-item-label').text()).toBe('custom')
+    expect(items[1].find('.opt-icon').exists()).toBe(true)
+    expect(items[1].find('.am-segmented-item-label').text()).toBe('B')
+
+    // no empty icon wrapper when neither the render nor the option gives an icon
+    const withSlot = mount(Segmented, {
+      props: { options: opts },
+      slots: { iconRender: (option: any) => (option.value === 'b' ? h('b', { class: 'slot-icon' }) : null) },
+    })
+    items = withSlot.findAll('.am-segmented-item')
+    expect(items[0].find('.am-segmented-item-icon').exists()).toBe(false)
+    expect(items[1].find('.slot-icon').exists()).toBe(true)
+    expect(items[1].find('.opt-icon').exists()).toBe(false)
   })
 
   it('positions the sliding thumb on the selected item', async () => {

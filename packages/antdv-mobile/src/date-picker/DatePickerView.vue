@@ -6,7 +6,7 @@ import { computed, markRaw } from 'vue'
 import { useControlled } from '../_util/hooks'
 import { useLocale } from '../locale'
 import PickerView from '../picker-view/PickerView.vue'
-import { createDateContext, dateToValues, formatDate, generateColumns, settleDate, toDayjs, toValue, valuesToDate } from './util'
+import { createDateContext, dateToValues, formatDate, generateColumns, getOpenDate, settleDate, toDayjs, toValue, valuesToDate } from './util'
 import '../style'
 import './style/index.css'
 
@@ -16,7 +16,8 @@ const props = withDefaults(defineProps<DatePickerViewProps>(), {
   picker: 'date',
   showTime: false,
   use12Hours: undefined,
-  virtual: true,
+  hideDisabledOptions: undefined,
+  virtual: undefined,
 })
 const emit = defineEmits<DatePickerViewEmits>()
 
@@ -32,7 +33,7 @@ const fallbackFormat = computed(() => (typeof ctx.value.format === 'string' ? ct
 /** the date shown by the wheels, always selectable */
 const current = computed(() => settleDate(
   ctx.value,
-  toDayjs(innerValue.value, props.valueFormat, fallbackFormat.value) ?? toDayjs(props.defaultPickerValue, props.valueFormat, fallbackFormat.value) ?? now,
+  toDayjs(innerValue.value, props.valueFormat, fallbackFormat.value) ?? getOpenDate(props, fallbackFormat.value, 0, now),
 ))
 const columns = computed(() => generateColumns(ctx.value, current.value))
 const pickerValue = computed(() => dateToValues(ctx.value, current.value))

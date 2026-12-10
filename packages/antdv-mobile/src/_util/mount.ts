@@ -29,17 +29,20 @@ export function mountComponent(render: () => any, appContext?: App['_context'] |
   const Root: Component = {
     name: 'AmStaticRoot',
     render() {
-      return h(
+      const node = h(
         ConfigProvider as any,
         { theme: globalConfig.theme, locale: globalConfig.locale, direction: globalConfig.direction },
         { default: render },
       )
+      // `ConfigProvider.config({ holderRender })` wraps every static root (same as antdv-next)
+      return globalConfig.holderRender ? globalConfig.holderRender(node) : node
     },
   }
   const app = createApp(Root)
-  if (appContext) {
+  const mergedContext = appContext ?? globalConfig.appContext
+  if (mergedContext) {
     // share globally registered components / provides of the host app
-    Object.assign(app._context, { ...appContext, config: { ...appContext.config }, app: app._context.app })
+    Object.assign(app._context, { ...mergedContext, config: { ...mergedContext.config }, app: app._context.app })
   }
   // Each detached app shares a document with the host and other static dialogs.
   app.config.idPrefix = `am-static-${++staticAppId}`

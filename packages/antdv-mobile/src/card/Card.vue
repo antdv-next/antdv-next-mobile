@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { VueNode } from '../_util/type'
-import type { CardProps, CardSlots } from './interface'
-import { computed } from 'vue'
+import type { CardProps, CardRef, CardSlots } from './interface'
+import { computed, shallowRef } from 'vue'
 import { isRenderable } from '../_util'
 import RenderNode from '../_util/RenderNode'
 import { flattenChildren } from '../_util/vnode'
@@ -48,10 +48,18 @@ function collectActions() {
   return actionNodes.length > 0
 }
 const getActions = () => actionNodes as VueNode[]
+
+const rootRef = shallowRef<HTMLDivElement | null>(null)
+
+defineExpose<CardRef>({
+  get nativeElement() {
+    return rootRef.value
+  },
+})
 </script>
 
 <template>
-  <div v-bind="$attrs" :class="classNames" :style="styles?.root">
+  <div v-bind="$attrs" ref="rootRef" :class="classNames" :style="styles?.root">
     <div v-if="hasTitle || hasExtra" class="am-card-header" :class="classes?.header" :style="styles?.header">
       <div v-if="hasTitle" class="am-card-title" :class="classes?.title" :style="styles?.title">
         <slot name="title">

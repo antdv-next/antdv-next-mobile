@@ -31,6 +31,8 @@ export interface CollapseItemType {
   showArrow?: boolean
   collapsible?: CollapseCollapsibleType
   forceRender?: boolean
+  /** Unmount the content of this panel when it is collapsed, wins over `Collapse.destroyOnHidden` */
+  destroyOnHidden?: boolean
   class?: string
   style?: CSSProperties
   classes?: CollapseSemanticClassNames
@@ -61,6 +63,10 @@ export interface CollapseProps {
   size?: SizeType
   expandIcon?: (panelProps: CollapsePanelInfo) => VNodeChild
   expandIconPlacement?: CollapseExpandIconPlacement
+  /** Custom title of the `items` panels (the `labelRender` slot wins) */
+  labelRender?: (ctx: CollapseItemSlotContext) => VNodeChild
+  /** Custom content of the `items` panels (the `contentRender` slot wins) */
+  contentRender?: (ctx: CollapseItemSlotContext) => VNodeChild
   /** @deprecated Please use `expandIconPlacement` instead */
   expandIconPosition?: CollapseExpandIconPlacement
   collapsible?: CollapseCollapsibleType
@@ -95,6 +101,8 @@ export interface CollapsePanelProps {
   showArrow?: boolean
   collapsible?: CollapseCollapsibleType
   forceRender?: boolean
+  /** Unmount the content when collapsed, wins over `Collapse.destroyOnHidden` */
+  destroyOnHidden?: boolean
   classes?: CollapseSemanticClassNames
   styles?: CollapseSemanticStyles
 }

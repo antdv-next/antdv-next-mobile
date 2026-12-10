@@ -1,13 +1,12 @@
 <docs lang="zh-CN">
-`disabledTime` 与 PC 端用法一致，返回不可选的时、分、秒，对应选项置灰且会被自动跳过。希望直接隐藏选项时可以使用 `filter`。
+`disabledTime` 与 PC 端用法一致，返回不可选的时、分、秒，对应选项置灰且会被自动跳过。设置 `hideDisabledOptions` 可以直接隐藏这些选项。
 </docs>
 
 <docs lang="en-US">
-`disabledTime` works the same as on PC: it returns the hours, minutes and seconds that cannot be selected, and the corresponding options are grayed out and skipped automatically. Use `filter` when you want to hide the options instead.
+`disabledTime` works the same as on PC: it returns the hours, minutes and seconds that cannot be selected, and the corresponding options are grayed out and skipped automatically. Set `hideDisabledOptions` to hide these options instead.
 </docs>
 
 <script setup lang="ts">
-import type { PickerOption, TimePickerColumnType } from '@antdv-next/mobile'
 import { ref } from 'vue'
 
 const range = (start: number, end: number) => Array.from({ length: end - start }, (_, index) => start + index)
@@ -20,10 +19,6 @@ function disabledTime() {
   }
 }
 
-function filter(type: TimePickerColumnType, options: PickerOption[]) {
-  return type === 'hour' ? options.filter(option => Number(option.value) >= 9 && Number(option.value) <= 18) : options
-}
-
 const a = ref(null)
 const b = ref(null)
 </script>
@@ -31,6 +26,6 @@ const b = ref(null)
 <template>
   <am-flex vertical gap="small">
     <am-time-picker v-model:value="a" format="HH:mm" :disabled-time="disabledTime" placeholder="Disabled hours grayed out" />
-    <am-time-picker v-model:value="b" format="HH:mm" :disabled-time="disabledTime" :filter="filter" placeholder="Off-hours hidden" />
+    <am-time-picker v-model:value="b" format="HH:mm" :disabled-time="disabledTime" hide-disabled-options placeholder="Off-hours hidden" />
   </am-flex>
 </template>

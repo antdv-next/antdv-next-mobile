@@ -35,6 +35,7 @@ API 与 Antdv Next 的 `Radio` 对齐：`Radio.Group` 的 `v-model:value`、`opt
 | defaultChecked | 初始是否选中 | `boolean` | `false` |
 | disabled | 禁用状态 | `boolean` | `false` |
 | value | 在 `Radio.Group` 中使用时的选项值 | `any` | - |
+| optionType | 展示类型，`Radio.Button` 等价于 `optionType="button"`（仅 `Radio`） | `'default' \| 'button'` | 跟随 `Radio.Group` |
 | block | 通栏展示：文字在左、单选框在右（仅 `Radio`） | `boolean` | `false` |
 | icon | 自定义图标，同名插槽优先（仅 `Radio`） | `VueNode \| (ctx: { checked, disabled }) => VueNode` | - |
 | name | 原生 `input` 的 `name` | `string` | - |
@@ -96,8 +97,8 @@ interface RadioChangeEvent {
 | name | 组内所有 `input` 的 `name`，默认自动生成 | `string` | - |
 | id | 根节点 `id`，在 `Form.Item` 内默认取字段 id | `string` | - |
 | block | 宽度撑满父元素；按钮样式下等分宽度，默认样式下为列表形态 | `boolean` | `false` |
-| vertical | 垂直排列 | `boolean` | `false` |
-| orientation | 排列方向，`vertical` 优先 | `'horizontal' \| 'vertical'` | `'horizontal'` |
+| vertical | 垂直排列，与 `orientation` 同时存在时以 `orientation` 为准 | `boolean` | `false` |
+| orientation | 排列方向，优先于 `vertical` | `'horizontal' \| 'vertical'` | `'horizontal'` |
 | labelRender | 自定义选项文字，同名插槽优先 | `(params: { item: RadioOptionType, index: number }) => VueNode` | - |
 | rootClass | 根节点类名 | `string` | - |
 | classes | 语义化结构类名 | `Record<'root' \| 'item' \| 'itemIcon' \| 'itemLabel', string>` | - |
@@ -113,6 +114,8 @@ interface RadioOptionType {
   required?: boolean
   class?: string
   style?: CSSProperties
+  /** 该选项被选中时触发，早于 Radio.Group 的 change 事件 */
+  onChange?: (e: RadioChangeEvent) => void
 }
 ```
 
@@ -156,7 +159,13 @@ interface RadioOptionType {
 ## 与 PC 端的差异 {#diff}
 
 - 新增 `block`（`Radio` 与默认样式的 `Radio.Group` 为列表形态）、`icon` 属性 / 插槽，`Radio.Group` 新增 `icon` 插槽。
+- `Radio` 的 `optionType` 是公开属性（PC 端为内部属性，仅 `Radio.Group` 可用）。
 - 单选框尺寸更大（20px），整行 `label` 都是点击热区，最小高度 32px。
 - `outline` 风格的按钮选中时带有浅色背景，按压反馈使用 `:active`，没有 hover 态与波纹动效。
-- 不提供 `mouseenter`、`mouseleave`、`keypress`、`keydown` 事件；方向键切换由原生同名 `radio` 提供。
-- `classes` / `styles` 只支持对象形式，不支持函数形式。
+- `Radio` / `Radio.Button` 不提供 `mouseenter`、`mouseleave`、`keypress`、`keydown` 事件，`Radio.Group` 不提供 `mouseenter`、`mouseleave`、`focus`、`blur` 事件；方向键切换由原生同名 `radio` 提供。
+- `Radio` 额外暴露 `nativeElement`，`Radio.Button` 同样暴露 `focus` / `blur` / `input` / `nativeElement`（PC 端的 `Radio.Button` 不暴露方法）。
+- `RadioChangeEvent.nativeEvent` 是原生 `change` 事件（`Event`），PC 端标注为 `MouseEvent`。
+- `size` 为 `'small' | 'middle' | 'large'`，暂不支持 PC 端的 `medium` 写法。
+- 禁用的 `Radio.Group` 内，`options` 中显式设置 `disabled: false` 的选项仍可选中（PC 端 `options` 写法下整组禁用优先）；组内 `Radio` 自身的 `name` 优先于组的 `name`。
+- `classes` / `styles` 只支持对象形式，不支持函数形式，也不支持通过 `ConfigProvider` 全局配置（请使用主题变量）。
+- 不支持 `prefixCls` 以及 PC 端从 Checkbox 继承但未使用的 `type`、`skipGroup`、`checkedValue`、`unCheckedValue`。

@@ -13,6 +13,7 @@
   --am-input-number-action-color: var(--am-color-primary);
   --am-input-number-action-background: var(--am-color-fill-tertiary);
   --am-input-number-action-active-background: var(--am-color-fill);
+  --am-input-number-clear-size: 16px;
 
   position: relative;
   display: inline-flex;
@@ -79,6 +80,30 @@
   flex: none;
   align-items: center;
   color: var(--am-color-text-tertiary);
+}
+
+.am-input-number-clear {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  /* enlarge the touch target without changing the layout */
+  margin: -8px;
+  padding: 8px;
+  color: var(--am-color-text-quaternary);
+  font-size: var(--am-input-number-clear-size);
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.am-input-number-clear:active {
+  color: var(--am-color-text-tertiary);
+}
+
+.am-input-number-clear-hidden {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .am-input-number-action {
@@ -182,6 +207,7 @@
 
 /* ---------- sizes ---------- */
 .am-input-number-sm {
+  --am-input-number-clear-size: 14px;
   --am-input-number-height: var(--am-control-height-xs);
   --am-input-number-input-width: 40px;
 }

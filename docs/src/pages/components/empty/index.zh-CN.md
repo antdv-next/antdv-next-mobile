@@ -30,10 +30,10 @@ group:
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | image | 图片地址（字符串）或自定义节点，同名插槽优先；设为 `false` 不显示图片 | `VueNode` | `Empty.PRESENTED_IMAGE_DEFAULT` |
-| description | 自定义描述内容，同名插槽优先；设为 `false` 或 `null` 不显示描述 | `VueNode` | 国际化文案 `Empty.description` |
+| description | 自定义描述内容，同名插槽优先；设为 `false`、`''` 或 `null` 不显示描述 | `VueNode` | 国际化文案 `Empty.description` |
 | rootClass | 根节点类名 | `string` | - |
-| classes | 语义化结构类名 | `Record<'root' \| 'image' \| 'description' \| 'footer', string>` | - |
-| styles | 语义化结构样式，图片大小可通过 `styles.image` 设置 | `Record<'root' \| 'image' \| 'description' \| 'footer', CSSProperties>` | - |
+| classes | 语义化结构类名，可用 `root` / `image` / `description` / `footer` | `EmptySemanticClassNames` | - |
+| styles | 语义化结构样式，可用 `root` / `image` / `description` / `footer`，图片大小可通过 `styles.image` 设置 | `EmptySemanticStyles` | - |
 
 ### 插槽 {#slots}
 
@@ -42,6 +42,14 @@ group:
 | default | 底部内容，通常是操作按钮 |
 | image | 自定义图片，优先于 `image` 属性 |
 | description | 自定义描述，优先于 `description` 属性 |
+
+### 方法 {#methods}
+
+通过 `ref` 获取组件实例。
+
+| 名称 | 说明 | 类型 |
+| --- | --- | --- |
+| nativeElement | 根节点 DOM 元素 | `HTMLDivElement \| null` |
 
 ### 内置图片 {#images}
 
@@ -78,6 +86,10 @@ import { Empty } from '@antdv-next/mobile'
 
 - 内置插图为移动端重新绘制，颜色全部来自设计变量（PC 端通过 JS 计算主题色）。
 - `Empty.PRESENTED_IMAGE_DEFAULT` / `Empty.PRESENTED_IMAGE_SIMPLE` 是渲染函数而不是 VNode，用法保持一致。
-- 不支持已废弃的 `imageStyle`，请使用 `styles.image`。
-- `image` 额外支持 `false`，用于只显示文字的空状态。
+- `image` 额外支持 `false`，不渲染图片区域，用于只显示文字的空状态；`''` / `true` 显示默认插图（`null` 与 PC 端一致，同样显示默认插图）。
+- `description` 为 `null` 时隐藏描述（PC 端回退为国际化文案），为 `true` 时显示国际化文案；`false` 与 `''` 和 PC 端一致，同样隐藏。
+- 图片的 `alt` 在描述不是文本时使用国际化文案（PC 端为固定的 `empty`）。
+- `classes` / `styles` 只支持对象，不支持函数形式。
+- 不支持 `prefixCls`，类名固定为 `am-empty`。
+- ConfigProvider 没有 `empty` 全局配置（默认图片、class、style 等），请使用 `--am-empty-*` 变量或 `theme.components.Empty`。
 - 组件自带上下内边距并在容器内水平居中。

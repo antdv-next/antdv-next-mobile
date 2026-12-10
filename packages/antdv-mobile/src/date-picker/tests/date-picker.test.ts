@@ -326,4 +326,182 @@ describe('DatePicker', () => {
     expect(onFieldChange).toHaveBeenCalledTimes(1)
     expect(onFieldBlur).toHaveBeenCalledTimes(1)
   })
+
+  it('emits ok with confirm and calendarChange with select (PC names)', async () => {
+    const wrapper = mount(DatePicker, { props: { minDate: min, maxDate: max, defaultValue: dayjs('2024-05-06'), valueFormat: 'YYYY-MM-DD' } })
+    await wrapper.find('.am-picker-trigger').trigger('click')
+    await clickOption(2, '9日')
+    expect(wrapper.emitted('select')![0]).toEqual(['2024-05-09', '2024-05-09'])
+    expect(wrapper.emitted('calendarChange')![0]).toEqual(['2024-05-09', '2024-05-09'])
+    expect(wrapper.emitted('ok')).toBeUndefined()
+    await clickButton('confirm')
+    expect(wrapper.emitted('ok')![0]).toEqual(['2024-05-09'])
+    expect(wrapper.emitted('confirm')![0]).toEqual(['2024-05-09', '2024-05-09'])
+  })
+
+  it('renders prefix and suffix, slots win, suffixIcon stays an alias', () => {
+    const wrapper = mount(DatePicker, { props: { prefix: 'P', suffix: 'S', suffixIcon: 'old', classes: { prefix: 'my-prefix' } } })
+    expect(wrapper.find('.am-picker-trigger-prefix').text()).toBe('P')
+    expect(wrapper.find('.am-picker-trigger-prefix').classes()).toContain('my-prefix')
+    expect(wrapper.find('.am-picker-trigger-suffix').text()).toBe('S')
+
+    const slots = mount(DatePicker, {
+      props: { prefix: 'P', suffix: 'S' },
+      slots: { prefix: () => 'slot prefix', suffix: ({ open }: any) => `slot ${open}` },
+    })
+    expect(slots.find('.am-picker-trigger-prefix').text()).toBe('slot prefix')
+    expect(slots.find('.am-picker-trigger-suffix').text()).toBe('slot false')
+
+    const legacy = mount(DatePicker, { props: { suffixIcon: 'old' } })
+    expect(legacy.find('.am-picker-trigger-suffix').text()).toBe('old')
+    // nothing passed: the default arrow is still there
+    const plain = mount(DatePicker)
+    expect(plain.find('.am-picker-trigger-prefix').exists()).toBe(false)
+    expect(plain.find('.am-picker-trigger-suffix .anticon').exists()).toBe(true)
+    expect(mount(DatePicker, { props: { suffix: null } }).find('.am-picker-trigger-suffix').exists()).toBe(false)
+  })
+
+  it('accepts the object form of allowClear', async () => {
+    const wrapper = mount(DatePicker, {
+      props: { defaultValue: dayjs('2024-05-06'), allowClear: { clearIcon: 'x', label: 'Remove' } },
+    })
+    const clear = wrapper.find('.am-picker-trigger-clear')
+    expect(clear.text()).toBe('x')
+    expect(clear.attributes('aria-label')).toBe('Remove')
+    await clear.trigger('click')
+    expect(wrapper.emitted('clear')).toHaveLength(1)
+  })
+
+  it('exposes toggle, focus, blur and nativeElement', async () => {
+    const wrapper = mount(DatePicker, { attachTo: document.body })
+    const vm = wrapper.vm as any
+    const el = wrapper.find('.am-picker-trigger').element
+    expect(vm.nativeElement).toBe(el)
+    vm.focus()
+    expect(document.activeElement).toBe(el)
+    vm.blur()
+    expect(document.activeElement).not.toBe(el)
+    vm.toggle(true)
+    await nextTick()
+    expect(document.querySelector('.am-picker-popup')).not.toBeNull()
+
+    const custom = mount(DatePicker, { props: { trigger: false } })
+    expect((custom.vm as any).nativeElement).toBeNull()
+    expect(() => (custom.vm as any).focus()).not.toThrow()
+  })
+
+  it('showTime.defaultOpenValue sets the time the wheels open on', async () => {
+    const wrapper = mount(DatePicker, {
+      props: { minDate: min, maxDate: max, defaultPickerValue: dayjs('2024-05-06 10:11:12'), showTime: { defaultOpenValue: '08:30:00' } },
+    })
+    await wrapper.find('.am-picker-trigger').trigger('click')
+    expect(selectedOf()).toEqual(['2024年', '5月', '6日', '08时', '30分', '00秒'])
+
+    const view = mount(DatePickerView, {
+      props: { virtual: false, minDate: min, maxDate: max, defaultPickerValue: dayjs('2024-05-06'), showTime: { format: 'HH:mm', defaultOpenValue: dayjs('2024-01-01 23:59:00') } },
+    })
+    expect(selectedOf(view.element)).toEqual(['2024年', '5月', '6日', '23时', '59分'])
+    // a value wins over it
+    const valued = mount(DatePickerView, {
+      props: { virtual: false, value: dayjs('2024-05-06 07:08:09'), showTime: { defaultOpenValue: '08:30:00' } },
+    })
+    expect(selectedOf(valued.element).slice(3)).toEqual(['07时', '08分', '09秒'])
+    // short time strings work, and `valueFormat` never reads a time as a date (`MM/DD` -> Aug 30th)
+    const short = mount(DatePickerView, {
+      props: { virtual: false, minDate: min, maxDate: max, defaultPickerValue: dayjs('2024-05-06'), showTime: { defaultOpenValue: '23:59' } },
+    })
+    expect(selectedOf(short.element).slice(3)).toEqual(['23时', '59分', '00秒'])
+    const formatted = mount(DatePickerView, {
+      props: { virtual: false, minDate: '01/01', maxDate: '12/31', valueFormat: 'MM/DD', defaultPickerValue: '05/06', showTime: { defaultOpenValue: '08:30:00' } },
+    })
+    expect(selectedOf(formatted.element).slice(1)).toEqual(['5月', '6日', '08时', '30分', '00秒'])
+    const custom = mount(DatePickerView, {
+      props: { virtual: false, minDate: min, maxDate: max, defaultPickerValue: dayjs('2024-05-06'), showTime: { format: 'h:mm a', defaultOpenValue: '9:15 pm' } },
+    })
+    expect(selectedOf(custom.element).slice(3, 5)).toEqual(['09时', '15分'])
+  })
+
+  it('hideDisabledOptions drops the disabled time options', () => {
+    const disabledTime = () => ({ disabledHours: () => [0, 1, 2], disabledMinutes: () => Array.from({ length: 60 }, (_, index) => index) })
+    const props = { virtual: false, picker: 'time' as const, format: 'HH:mm', value: dayjs('2024-05-06 05:10'), disabledTime }
+    const greyed = mount(DatePickerView, { props })
+    expect(labelsOf(columnsOf(greyed.element)[0]).slice(0, 4)).toEqual(['00时', '01时', '02时', '03时'])
+    const hidden = mount(DatePickerView, { props: { ...props, hideDisabledOptions: true } })
+    expect(labelsOf(columnsOf(hidden.element)[0]).slice(0, 2)).toEqual(['03时', '04时'])
+    // a wheel is never emptied: all minutes are disabled, so they stay
+    expect(labelsOf(columnsOf(hidden.element)[1])).toHaveLength(60)
+    // `showTime.hideDisabledOptions` wins over the prop
+    const inner = mount(DatePickerView, { props: { ...props, hideDisabledOptions: true, showTime: { hideDisabledOptions: false } } })
+    expect(labelsOf(columnsOf(inner.element)[0])[0]).toBe('00时')
+  })
+
+  it('presets move the wheels and commit on confirm', async () => {
+    const wrapper = mount(DatePicker, {
+      props: {
+        virtual: false,
+        minDate: min,
+        maxDate: max,
+        defaultValue: dayjs('2024-05-06'),
+        presets: [{ label: 'New year', value: dayjs('2025-01-01') }, { label: () => h('b', 'Fn'), value: () => dayjs('2030-01-01') }],
+        classes: { popup: { root: 'my-popup', presets: 'my-presets', content: 'my-content', item: 'my-item' } },
+        styles: { popup: { header: { color: 'red' } } },
+      },
+    })
+    await wrapper.find('.am-picker-trigger').trigger('click')
+    const row = document.querySelector('.am-date-picker-presets')!
+    expect(row.classList.contains('my-presets')).toBe(true)
+    const chips = [...row.querySelectorAll<HTMLElement>('.am-button')]
+    expect(chips.map(chip => chip.textContent!.trim())).toEqual(['New year', 'Fn'])
+    expect(document.querySelector('.am-picker-popup')!.classList.contains('my-popup')).toBe(true)
+    expect(document.querySelector('.am-date-picker-view')!.classList.contains('my-content')).toBe(true)
+    expect(document.querySelector('.am-picker-view-item')!.classList.contains('my-item')).toBe(true)
+    expect(document.querySelector<HTMLElement>('.am-picker-popup-header')!.style.color).toBe('red')
+
+    chips[0].click()
+    await nextTick()
+    expect(selectedOf()).toEqual(['2025年', '1月', '1日'])
+    expect((wrapper.emitted('select')![0] as any)[1]).toBe('2025-01-01')
+    expect(wrapper.emitted('change')).toBeUndefined()
+    // out of range presets are clamped like any other date
+    chips[1].click()
+    await nextTick()
+    expect(selectedOf()).toEqual(['2025年', '12月', '31日'])
+    await clickButton('confirm')
+    expect((wrapper.emitted('change')![0] as any)[1]).toBe('2025-12-31')
+  })
+
+  it('renderExtraFooter renders the popup footer, the slot wins', async () => {
+    const renderExtraFooter = vi.fn((mode: string) => `footer ${mode}`)
+    const wrapper = mount(DatePicker, { props: { picker: 'month', defaultOpen: true, renderExtraFooter, classes: { popup: { footer: 'my-footer' } } } })
+    await nextTick()
+    const footer = document.querySelector('.am-picker-popup-footer')!
+    expect(footer.textContent).toBe('footer month')
+    expect(footer.classList.contains('my-footer')).toBe(true)
+    wrapper.unmount()
+
+    mount(DatePicker, { props: { defaultOpen: true, renderExtraFooter: 'prop' }, slots: { renderExtraFooter: ({ mode }: any) => `slot ${mode}` } })
+    await nextTick()
+    expect(document.querySelector('.am-picker-popup-footer')!.textContent).toBe('slot date')
+    document.body.innerHTML = ''
+    mount(DatePicker, { props: { defaultOpen: true } })
+    await nextTick()
+    expect(document.querySelector('.am-picker-popup-footer')).toBeNull()
+  })
+})
+
+describe('DatePicker in ConfigProvider', () => {
+  it('virtual: own prop > ConfigProvider > on', () => {
+    const range = { minDate: dayjs('1900-01-01'), maxDate: dayjs('2099-12-31'), value: dayjs('2024-02-15') }
+    const years = (wrapper: ReturnType<typeof mount>) => wrapper.find('.am-picker-view-column').findAll('.am-picker-view-item')
+    const off = mount(ConfigProvider, {
+      props: { virtual: false },
+      slots: { default: () => h(DatePickerView, range) },
+    })
+    expect(years(off)).toHaveLength(200)
+    const on = mount(ConfigProvider, {
+      props: { virtual: false },
+      slots: { default: () => h(DatePickerView, { ...range, virtual: true }) },
+    })
+    expect(years(on).length).toBeLessThan(30)
+  })
 })

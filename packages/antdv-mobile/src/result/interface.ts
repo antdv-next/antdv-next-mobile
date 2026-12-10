@@ -3,6 +3,8 @@ import type { VueNode } from '../_util/type'
 
 export type ResultExceptionStatus = 403 | 404 | 500 | '403' | '404' | '500'
 export type ResultStatus = 'success' | 'error' | 'info' | 'warning' | ResultExceptionStatus
+/** PC-aligned alias of `ResultStatus` */
+export type ResultStatusType = ResultStatus
 
 export interface ResultSemanticClassNames {
   root?: string
@@ -43,4 +45,9 @@ export interface ResultSlots {
   title?: () => any
   subTitle?: () => any
   extra?: () => any
+}
+
+export interface ResultRef {
+  /** The root DOM element */
+  nativeElement: HTMLDivElement | undefined
 }

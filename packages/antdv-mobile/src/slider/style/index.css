@@ -45,6 +45,10 @@
   border-radius: var(--am-slider-rail-size);
 }
 
+.am-slider-track-draggable {
+  cursor: grab;
+}
+
 .am-slider-step {
   position: absolute;
   inset: 0;

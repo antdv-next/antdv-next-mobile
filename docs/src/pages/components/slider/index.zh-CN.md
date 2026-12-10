@@ -17,6 +17,8 @@ API 与 Antdv Next 的 `Slider` 对齐，针对触摸做了优化：更大的滑
 
 <demo src="./demo/basic.vue">基础用法</demo>
 <demo src="./demo/range.vue">双滑块</demo>
+<demo src="./demo/draggable-track.vue">拖动轨道</demo>
+<demo src="./demo/start-point.vue">轨道起点</demo>
 <demo src="./demo/step.vue">步长与刻度点</demo>
 <demo src="./demo/marks.vue">刻度标记</demo>
 <demo src="./demo/tooltip.vue">数值气泡</demo>
@@ -31,12 +33,13 @@ API 与 Antdv Next 的 `Slider` 对齐，针对触摸做了优化：更大的滑
 
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| value | 当前取值，`range` 时为 `[number, number]`，支持 `v-model:value` | `number \| [number, number]` | - |
+| value | 当前取值，`range` 时为 `[number, number]`（最多两个滑块），支持 `v-model:value` | `number \| [number, number]` | - |
 | defaultValue | 初始取值 | `number \| [number, number]` | `0 \| [0, 0]` |
 | min | 最小值 | `number` | `0` |
 | max | 最大值 | `number` | `100` |
 | step | 步长，取值必须大于 0。当 `marks` 不为空时可以设置为 `null`，此时可选值仅有 `marks`、`min` 和 `max` | `number \| null` | `1` |
-| range | 双滑块模式 | `boolean` | `false` |
+| range | 双滑块模式，传入对象时同样开启并可配置拖动轨道 | `boolean` \| [RangeConfig](#rangeconfig) | `false` |
+| startPoint | 单滑块模式下已选轨道的起始值 | `number` | `min` |
 | disabled | 禁用状态 | `boolean` | `false` |
 | marks | 刻度标记，key 必须为 `number` 且在闭区间 [min, max] 内，每个标签可以单独设置样式 | `Record<number, VueNode \| { style?: CSSProperties, label?: VueNode }>` | - |
 | dots | 是否显示每一步的刻度点 | `boolean` | `false` |
@@ -47,10 +50,20 @@ API 与 Antdv Next 的 `Slider` 对齐，针对触摸做了优化：更大的滑
 | keyboard | 支持使用键盘操作滑块（方向键、Home、End） | `boolean` | `true` |
 | tooltip | 数值气泡配置 | [TooltipConfig](#tooltipconfig) | - |
 | id | 第一个滑块的 id，在 `Form.Item` 中自动设置 | `string` | - |
-| ariaLabelForHandle | 滑块的 `aria-label` | `string \| string[]` | - |
+| ariaLabelForHandle | 滑块的 `aria-label`，数组时按滑块顺序对应 | `string \| string[]` | - |
+| ariaLabelledByForHandle | 滑块的 `aria-labelledby` | `string \| string[]` | - |
+| ariaDescribedByForHandle | 滑块的 `aria-describedby` | `string \| string[]` | - |
+| ariaRequired | 滑块的 `aria-required` | `boolean` | - |
+| ariaValueTextFormatterForHandle | 生成滑块的 `aria-valuetext`，供读屏软件朗读格式化后的值 | `((value: number) => string) \| ((value: number) => string)[]` | - |
 | rootClass | 根节点类名 | `string` | - |
 | classes | 语义化结构类名 | `Record<'root' \| 'rail' \| 'track' \| 'handle', string>` | - |
 | styles | 语义化结构样式 | `Record<'root' \| 'rail' \| 'track' \| 'handle', CSSProperties>` | - |
+
+### RangeConfig
+
+| 属性 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| draggableTrack | 按住两个滑块之间的轨道可整体拖动，两个滑块的间距保持不变；`included` 为 `false` 时无效 | `boolean` | `false` |
 
 ### TooltipConfig
 
@@ -101,10 +114,10 @@ API 与 Antdv Next 的 `Slider` 对齐，针对触摸做了优化：更大的滑
 
 ## 与 PC 端的差异 {#diff}
 
-- `tooltip` 简化为数值气泡：仅支持 `open` 与 `formatter`，默认只在拖动过程中显示（PC 端为 hover 显示），不支持 `placement`、`getPopupContainer`、`autoAdjustOverflow`。
-- `range` 仅支持 `boolean`，不支持 `draggableTrack`、`editable` 等 RangeConfig；两个滑块可以互相越过。
+- `tooltip` 简化为数值气泡：仅支持 `open` 与 `formatter`，默认只在拖动过程中显示（PC 端为 hover / 聚焦时显示），不支持 `placement`、`getPopupContainer`、`autoAdjustOverflow` 等弹层定位属性。
+- 最多两个滑块：`range` 的 RangeConfig 仅支持 `draggableTrack`，不支持 `editable`、`minCount`、`maxCount`；`value` 超过两项时只取前两项。两个滑块可以互相越过。
 - `disabled` 仅支持 `boolean`，不支持按滑块分别禁用的 `boolean[]`。
-- `classes` / `styles` 仅支持对象形式，语义化结构为 `root`、`rail`、`track`、`handle`（没有 `tracks`）。
-- 新增 `handle` 插槽用于自定义滑块内容，新增 `focus` / `blur` 事件。
-- 不支持 `autoFocus`、`tabIndex` 及除 `ariaLabelForHandle` 之外的 aria 透传属性。
-- 点击轨道任意位置会让最近的滑块直接跳到该位置并可继续拖动；直接按住滑块时不会跳动。
+- `classes` / `styles` 仅支持对象形式，语义化结构为 `root`、`rail`、`track`、`handle`（只有一段轨道，没有 `tracks`）。
+- 不支持 `autoFocus`、`tabIndex`、`prefixCls`，以及已废弃的 `handleStyle` / `trackStyle` / `railStyle`（请使用 `styles`）。
+- 新增 `handle` 插槽用于自定义滑块内容；`focus` / `blur` 声明为正式事件（PC 端通过 attrs 透传）。
+- 点击轨道任意位置会让最近的滑块直接跳到该位置并可继续拖动；直接按住滑块时不会跳动。开启 `draggableTrack` 后，按住两个滑块之间的区域拖动的是整段轨道。

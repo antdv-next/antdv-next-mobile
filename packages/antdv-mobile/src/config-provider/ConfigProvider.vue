@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { ConfigContext, ConfigProviderProps, ConfigProviderSlots } from './context'
-import { computed, provide, ref, useId, watch } from 'vue'
+import { computed, onBeforeUpdate, provide, ref, useId, useSlots, watch } from 'vue'
 import { isDef } from '../_util'
 import { mergeTheme, resolveTheme } from '../theme/util'
-import { configContextKey, useConfig } from './context'
+import { configContextKey, normalizeSize, useConfig } from './context'
 import { measureUnit, watchUnit } from './unit'
 import '../style'
 
@@ -11,8 +11,15 @@ defineOptions({ name: 'AmConfigProvider', inheritAttrs: false })
 
 const props = withDefaults(defineProps<ConfigProviderProps>(), {
   componentDisabled: undefined,
+  virtual: undefined,
 })
 defineSlots<ConfigProviderSlots>()
+const slots = useSlots() as ConfigProviderSlots
+// `slots` is not reactive: track a conditional `#renderEmpty` so the context follows it
+const hasEmptySlot = ref(!!slots.renderEmpty)
+onBeforeUpdate(() => {
+  hasEmptySlot.value = !!slots.renderEmpty
+})
 
 const parent = useConfig()
 
@@ -45,9 +52,19 @@ watch(() => theme.value.style, () => {
 const context: ConfigContext = {
   locale: computed(() => props.locale ?? parent.locale.value),
   direction: computed(() => props.direction ?? parent.direction.value),
-  componentSize: computed(() => props.componentSize ?? parent.componentSize.value),
+  componentSize: computed(() => normalizeSize(props.componentSize) ?? parent.componentSize.value),
   componentDisabled: computed(() => props.componentDisabled ?? parent.componentDisabled.value),
   getPopupContainer: computed(() => props.getPopupContainer ?? parent.getPopupContainer.value),
+  getTargetContainer: computed(() => props.getTargetContainer ?? parent.getTargetContainer.value),
+  variant: computed(() => props.variant ?? parent.variant.value),
+  virtual: computed(() => props.virtual ?? parent.virtual.value),
+  // slot > prop > parent provider
+  renderEmpty: computed(() => {
+    if (!hasEmptySlot.value && !props.renderEmpty)
+      return parent.renderEmpty.value
+    return (componentName?: string) => (slots.renderEmpty ? slots.renderEmpty(componentName) : props.renderEmpty?.(componentName))
+  }),
+  csp: computed(() => props.csp ?? parent.csp.value),
   themeConfig,
   theme,
   unit: computed(() => (hasUnit.value ? ownUnit.value : parent.unit.value)),
@@ -68,7 +85,7 @@ provide(configContextKey, context)
     :dir="context.direction.value"
     v-bind="$attrs"
   >
-    <component :is="styleTag" v-if="theme.css">
+    <component :is="styleTag" v-if="theme.css" :nonce="context.csp.value?.nonce">
       {{ theme.css }}
     </component>
     <span v-if="hasUnit" ref="probeRef" class="am-unit-probe" aria-hidden="true" />

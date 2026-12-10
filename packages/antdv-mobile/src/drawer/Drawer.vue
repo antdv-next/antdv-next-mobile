@@ -22,7 +22,7 @@ const props = withDefaults(defineProps<DrawerProps>(), {
   placement: 'bottom',
   closable: true,
   mask: true,
-  maskClosable: true,
+  maskClosable: undefined,
   keyboard: true,
   size: 'default',
   destroyOnHidden: false,
@@ -50,6 +50,12 @@ const closableConfig = computed<DrawerClosableConfig | null>(() => {
 })
 const mergedCloseIcon = computed(() => closableConfig.value?.closeIcon ?? props.closeIcon)
 const closeAtStart = computed(() => closableConfig.value?.placement === 'start')
+
+// same precedence as the PC `useMergedMask`: mask.closable > maskClosable > true
+const maskConfig = computed(() => (props.mask !== null && typeof props.mask === 'object' ? props.mask : undefined))
+const mergedMask = computed(() => (maskConfig.value ? maskConfig.value.enabled !== false : !!props.mask))
+const mergedMaskClosable = computed(() => maskConfig.value?.closable ?? props.maskClosable ?? true)
+const maskClass = computed(() => cls({ 'am-drawer-mask-blur': !!maskConfig.value?.blur }, props.classes?.mask))
 
 const hasTitle = computed(() => !!slots.title || isRenderable(props.title))
 const hasExtra = computed(() => !!slots.extra || isRenderable(props.extra))
@@ -216,8 +222,8 @@ defineExpose({
     :aria-describedby="ariaDescribedby"
     :open="open"
     :placement="placement"
-    :mask="mask"
-    :mask-closable="maskClosable"
+    :mask="mergedMask"
+    :mask-closable="mergedMaskClosable"
     :keyboard="keyboard"
     :round="round"
     :safe-area="safeArea"
@@ -229,7 +235,7 @@ defineExpose({
     :width="sizeProps.width"
     :height="sizeProps.height"
     :root-class="cls('am-drawer-root', rootClass)"
-    :classes="{ root: classes?.root, mask: classes?.mask, body: sectionClass }"
+    :classes="{ root: classes?.root, mask: maskClass, body: sectionClass }"
     :styles="{ root: { ...rootStyle, ...styles?.root }, mask: styles?.mask, body: styles?.section }"
     @close="close"
     @after-open-change="onAfterOpenChange"

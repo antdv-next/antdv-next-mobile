@@ -52,10 +52,13 @@ function handleClick(event: MouseEvent) {
 }
 
 function handleKeydown(event: KeyboardEvent) {
-  if (disabled.value || (event.key !== 'Enter' && event.key !== ' '))
+  emit('keydown', event)
+  if (event.defaultPrevented || disabled.value || (event.key !== 'Enter' && event.key !== ' '))
     return
   event.preventDefault()
-  setChecked(!checked.value)
+  // a held key must not flip the state over and over
+  if (!event.repeat)
+    setChecked(!checked.value)
 }
 </script>
 

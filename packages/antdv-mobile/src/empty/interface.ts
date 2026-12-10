@@ -18,11 +18,16 @@ export interface EmptySemanticStyles {
 export interface EmptyProps {
   /** Image url or a custom node, defaults to `Empty.PRESENTED_IMAGE_DEFAULT` */
   image?: VueNode
-  /** Description text, `false` / `null` hides it */
+  /** Description text, `false` / `''` (as on PC) / `null` hides it */
   description?: VueNode
   rootClass?: string
   classes?: EmptySemanticClassNames
   styles?: EmptySemanticStyles
+}
+
+export interface EmptyRef {
+  /** Root element */
+  nativeElement: HTMLDivElement | null
 }
 
 export interface EmptySlots {

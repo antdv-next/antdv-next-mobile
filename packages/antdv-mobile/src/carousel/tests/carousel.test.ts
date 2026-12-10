@@ -329,4 +329,107 @@ describe('Carousel', () => {
     expect(wrapper.find('.am-carousel').classes()).toContain('am-carousel-rtl')
     expect(wrapper.find('.am-carousel-track').attributes('style')).toContain('translate3d(100%, 0, 0)')
   })
+
+  it('rtl prop overrides the direction of ConfigProvider', async () => {
+    const forced = mount(Carousel, { props: { rtl: true, initialSlide: 1 }, slots: { default: slides(3) } })
+    await nextTick()
+    expect(forced.classes()).toContain('am-carousel-rtl')
+    expect(forced.find('.am-carousel-track').attributes('style')).toContain('translate3d(100%, 0, 0)')
+    await forced.setProps({ vertical: true })
+    expect(forced.classes()).not.toContain('am-carousel-rtl')
+
+    const ltr = mount(ConfigProvider, {
+      props: { direction: 'rtl' },
+      slots: { default: () => h(Carousel, { rtl: false, initialSlide: 1 }, slides(3)) },
+    })
+    await nextTick()
+    expect(ltr.find('.am-carousel').classes()).not.toContain('am-carousel-rtl')
+    expect(ltr.find('.am-carousel-track').attributes('style')).toContain('translate3d(-100%, 0, 0)')
+  })
+
+  it('goes to initialSlide when it changes', async () => {
+    const wrapper = mount(Carousel, { props: { initialSlide: 0 }, slots: { default: slides(3) } })
+    await nextTick()
+    await wrapper.setProps({ initialSlide: 2 })
+    expect(wrapper.emitted('beforeChange')![0]).toEqual([0, 2])
+    expect(wrapper.findAll('.am-carousel-dot')[2].classes()).toContain('am-carousel-dot-active')
+    expect(wrapper.find('.am-carousel-track').attributes('style')).toContain('transition-duration: 300ms')
+  })
+
+  it('applies an initialSlide that changes together with the slides (async data)', async () => {
+    const Host = defineComponent({
+      props: { list: { type: Number, default: 0 }, initial: { type: Number, default: 0 } },
+      setup(hostProps) {
+        return () => h(Carousel, { initialSlide: hostProps.initial }, slides(hostProps.list))
+      },
+    })
+    const wrapper = mount(Host)
+    await nextTick()
+    await wrapper.setProps({ list: 3, initial: 2 })
+    await nextTick()
+    expect(wrapper.findAll('.am-carousel-dot')[2].classes()).toContain('am-carousel-dot-active')
+    expect(wrapper.find('.am-carousel-track').attributes('style')).toContain('translate3d(-200%, 0, 0)')
+  })
+
+  it('emits swipe with the direction of the finger', async () => {
+    const wrapper = mount(Carousel, { slots: { default: slides(3) } })
+    await nextTick()
+    await swipe(wrapper, [220, 10], [20, 10])
+    expect(wrapper.emitted('swipe')![0]).toEqual(['left'])
+    await swipe(wrapper, [20, 10], [220, 10])
+    expect(wrapper.emitted('swipe')![1]).toEqual(['right'])
+    // a short slow drag bounces back: not a swipe
+    await swipe(wrapper, [200, 10], [180, 10], 1000)
+    expect(wrapper.emitted('swipe')).toHaveLength(2)
+    // programmatic changes are not swipes
+    ;(wrapper.vm as any).next()
+    expect(wrapper.emitted('swipe')).toHaveLength(2)
+
+    const vertical = mount(Carousel, { props: { vertical: true }, slots: { default: slides(3) } })
+    await nextTick()
+    await swipe(vertical, [10, 140], [10, 20])
+    expect(vertical.emitted('swipe')![0]).toEqual(['up'])
+
+    const rtl = mount(Carousel, { props: { rtl: true }, slots: { default: slides(3) } })
+    await nextTick()
+    await swipe(rtl, [20, 10], [220, 10])
+    expect(rtl.emitted('swipe')![0]).toEqual(['right'])
+    expect(rtl.emitted('beforeChange')![0]).toEqual([0, 1])
+  })
+
+  it('emits edge once per gesture when dragging past the first / last slide', async () => {
+    const wrapper = mount(Carousel, { props: { infinite: false, initialSlide: 1 }, slots: { default: slides(2) } })
+    await nextTick()
+    await swipe(wrapper, [220, 10], [20, 10])
+    expect(wrapper.emitted('edge')).toEqual([['left']])
+    expect(wrapper.emitted('beforeChange')).toBeUndefined()
+    ;(wrapper.vm as any).goTo(0, true)
+    await swipe(wrapper, [20, 10], [220, 10])
+    expect(wrapper.emitted('edge')![1]).toEqual(['right'])
+    // moving away from the edge is a normal swipe
+    await swipe(wrapper, [220, 10], [20, 10])
+    expect(wrapper.emitted('edge')).toHaveLength(2)
+
+    const loop = mount(Carousel, { slots: { default: slides(2) } })
+    await nextTick()
+    await swipe(loop, [20, 10], [220, 10])
+    expect(loop.emitted('edge')).toBeUndefined()
+  })
+
+  it('swipe: false disables the gesture (allowTouchMove kept as a deprecated alias)', async () => {
+    const wrapper = mount(Carousel, { props: { swipe: false }, slots: { default: slides(3) } })
+    await nextTick()
+    await swipe(wrapper, [220, 10], [20, 10])
+    expect(wrapper.emitted('beforeChange')).toBeUndefined()
+    expect(wrapper.emitted('swipe')).toBeUndefined()
+    await wrapper.setProps({ swipe: true })
+    await swipe(wrapper, [220, 10], [20, 10])
+    expect(wrapper.emitted('beforeChange')).toHaveLength(1)
+  })
+
+  it('exposes nativeElement', async () => {
+    const wrapper = mount(Carousel, { slots: { default: slides(2) } })
+    await nextTick()
+    expect((wrapper.vm as any).nativeElement).toBe(wrapper.element)
+  })
 })

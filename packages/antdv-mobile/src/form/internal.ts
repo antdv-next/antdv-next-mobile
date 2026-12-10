@@ -1,9 +1,8 @@
 import type { ComputedRef, InjectionKey } from 'vue'
-import type { ValidateMessages } from '../locale/interface'
-import type { FormInternalNamePath, FormProps, FormRuleObject, FormScrollOptions, FormValidateOptions } from './interface'
+import type { FormInternalNamePath, FormProps, FormRuleObject, FormScrollOptions, FormValidateMessages, FormValidateOptions } from './interface'
 import type { FormRuleError } from './utils'
 
-export interface FormFieldMeta {
+export interface FormFieldState {
   touched: boolean
   validating: boolean
   validated: boolean
@@ -19,20 +18,30 @@ export interface FormFieldEntity {
   validateRules: (options?: FormValidateOptions) => Promise<FormRuleError[]>
   clearValidate: () => void
   resetField: () => void
-  getMeta: () => FormFieldMeta
-  setFieldState: (state: Partial<FormFieldMeta>) => void
+  getMeta: () => FormFieldState
+  setFieldState: (state: Partial<FormFieldState>) => void
   getElement: () => HTMLElement | undefined
   getId: () => string | undefined
+  /**
+   * The change of the value to `value` was already reported through `valuesChange` by the Form
+   * (`setFieldValue`, `setFieldsValue`, `setFields`): the field does not report it a second time.
+   */
+  muteValuesChange: (value: any) => void
+  /** `preserve` of the item, `undefined` falls back to the Form. */
+  isPreserve: () => boolean | undefined
 }
 
 export interface FormInternalContext {
   /** The reactive props of the Form */
   props: FormProps
-  validateMessages: ComputedRef<ValidateMessages>
+  validateMessages: ComputedRef<FormValidateMessages>
   addField: (field: FormFieldEntity) => void
   removeField: (field: FormFieldEntity) => void
   onValidate: (name: FormInternalNamePath, status: boolean, errors: string[] | null) => void
   triggerValuesChange: (namePath: FormInternalNamePath, value: any) => void
+  triggerFieldsChange: (nameList?: FormInternalNamePath[]) => void
+  /** Deletes the value of an unmounted field when it is not preserved. Call after `removeField`. */
+  removeFieldValue: (field: FormFieldEntity) => void
 }
 
 export const formInternalContextKey: InjectionKey<FormInternalContext> = Symbol('AmFormInternalContext')

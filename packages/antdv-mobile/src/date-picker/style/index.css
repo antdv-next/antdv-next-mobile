@@ -91,3 +91,34 @@
 .am-segmented-item-selected .am-range-picker-tab-value-empty {
   color: var(--am-color-text-placeholder);
 }
+
+/* ---------- presets: a scrollable row of shortcuts above the wheels ---------- */
+.am-date-picker-presets {
+  --am-date-picker-presets-padding: var(--am-padding-xs) var(--am-padding);
+  --am-date-picker-presets-gap: var(--am-padding-xs);
+
+  display: flex;
+  flex: none;
+  gap: var(--am-date-picker-presets-gap);
+  align-items: center;
+  box-sizing: border-box;
+  padding: var(--am-date-picker-presets-padding);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.am-date-picker-presets::-webkit-scrollbar {
+  display: none;
+}
+
+.am-date-picker-preset {
+  flex: none;
+}
+
+/* keep a 40px touch target around the compact chip */
+.am-date-picker-preset::after {
+  position: absolute;
+  inset: -5px 0;
+  content: '';
+}

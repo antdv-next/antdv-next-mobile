@@ -1,10 +1,26 @@
-import type { CSSProperties, VNodeChild } from 'vue'
+import type { CSSProperties } from 'vue'
 import type { Key, VueNode } from '../_util/type'
 
 export type TimelineItemPlacement = 'start' | 'end'
 export type TimelineItemPosition = 'left' | 'right' | 'start' | 'end'
 export type TimelineMode = 'left' | 'alternate' | 'right' | 'start' | 'end'
 export type TimelineVariant = 'filled' | 'outlined'
+
+export interface TimelineItemSemanticClassNames {
+  root?: string
+  title?: string
+  rail?: string
+  icon?: string
+  content?: string
+}
+
+export interface TimelineItemSemanticStyles {
+  root?: CSSProperties
+  title?: CSSProperties
+  rail?: CSSProperties
+  icon?: CSSProperties
+  content?: CSSProperties
+}
 
 export interface TimelineItemType {
   // Style
@@ -13,6 +29,10 @@ export interface TimelineItemType {
   className?: string
   class?: string
   style?: CSSProperties
+  /** Semantic class names of this node, merged after the component level `classes` */
+  classes?: TimelineItemSemanticClassNames
+  /** Semantic styles of this node, merged after the component level `styles` */
+  styles?: TimelineItemSemanticStyles
 
   // Design
   placement?: TimelineItemPlacement
@@ -70,9 +90,9 @@ export interface TimelineProps {
   variant?: TimelineVariant
   /** Width of the title column: a number of 24 grid columns, or any css width */
   titleSpan?: string | number
-  dotRender?: (params: TimelineRenderParams) => VNodeChild
-  labelRender?: (params: TimelineRenderParams) => VNodeChild
-  contentRender?: (params: TimelineRenderParams) => VNodeChild
+  dotRender?: (params: TimelineRenderParams) => VueNode
+  labelRender?: (params: TimelineRenderParams) => VueNode
+  contentRender?: (params: TimelineRenderParams) => VueNode
   rootClass?: string
   classes?: TimelineSemanticClassNames
   styles?: TimelineSemanticStyles

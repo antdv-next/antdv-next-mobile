@@ -1,6 +1,6 @@
 import type { CSSProperties, ImgHTMLAttributes } from 'vue'
 import type { GetContainer, Numeric, VueNode } from '../_util/type'
-import type { ImagePreviewImageType } from '../image-preview/interface'
+import type { ImagePreviewImageType, ImagePreviewSemanticClassNames, ImagePreviewSemanticStyles } from '../image-preview/interface'
 
 export type ImageFit = 'contain' | 'cover' | 'fill' | 'none' | 'scale-down'
 
@@ -31,18 +31,43 @@ export interface ImagePreviewGroupConfig extends ImagePreviewConfig {
   loop?: boolean
   /** Show the `2 / 5` indicator */
   showIndex?: boolean
+  /**
+   * Custom page indicator, same signature as PC: `current` starts at 1.
+   * The `countRender` slot of the group wins.
+   */
+  countRender?: (current: number, total: number) => any
+}
+
+export interface ImagePreviewGroupCountInfo {
+  /** number of the displayed image, starts at 1 (like PC) */
+  current: number
+  total: number
 }
 
 export interface ImageSemanticClassNames {
   root?: string
   image?: string
   placeholder?: string
+  /** semantic class names of the preview layer */
+  popup?: ImagePreviewSemanticClassNames
 }
 
 export interface ImageSemanticStyles {
   root?: CSSProperties
   image?: CSSProperties
   placeholder?: CSSProperties
+  /** semantic styles of the preview layer */
+  popup?: ImagePreviewSemanticStyles
+}
+
+export interface ImagePreviewGroupSemanticClassNames {
+  /** semantic class names of the preview layer */
+  popup?: ImagePreviewSemanticClassNames
+}
+
+export interface ImagePreviewGroupSemanticStyles {
+  /** semantic styles of the preview layer */
+  popup?: ImagePreviewSemanticStyles
 }
 
 export interface ImageProps {
@@ -70,6 +95,18 @@ export interface ImageProps {
   round?: boolean
   crossorigin?: 'anonymous' | 'use-credentials' | ''
   referrerpolicy?: ImgHTMLAttributes['referrerpolicy']
+  /** Native `srcset` of the `<img>` */
+  srcset?: string
+  /** Native `sizes` of the `<img>` */
+  sizes?: string
+  /** Native `decoding` of the `<img>` */
+  decoding?: 'async' | 'auto' | 'sync'
+  /** Native `loading` of the `<img>` (`lazy` is the IntersectionObserver based alternative) */
+  loading?: 'eager' | 'lazy'
+  /** Native `fetchpriority` of the `<img>` */
+  fetchpriority?: 'high' | 'low' | 'auto'
+  /** Native `usemap` of the `<img>` */
+  usemap?: string
   rootClass?: string
   classes?: ImageSemanticClassNames
   styles?: ImageSemanticStyles
@@ -81,6 +118,8 @@ export interface ImageEmits {
   click: [event: MouseEvent]
   /** The preview was opened / closed */
   openChange: [open: boolean]
+  /** The open / close animation of the preview finished */
+  afterOpenChange: [open: boolean]
 }
 
 export interface ImageSlots {
@@ -94,15 +133,22 @@ export interface ImagePreviewGroupProps {
   /** Images of the preview. Defaults to the `Image` children of the group. */
   items?: ImagePreviewImageType[]
   preview?: boolean | ImagePreviewGroupConfig
-  /** Default `fallback` of the images inside the group */
+  /** Default `fallback` of the images inside the group, also used by the preview layer */
   fallback?: string
+  /** The group renders no element of its own, so only the preview layer (`popup`) can be styled */
+  classes?: ImagePreviewGroupSemanticClassNames
+  styles?: ImagePreviewGroupSemanticStyles
 }
 
 export interface ImagePreviewGroupEmits {
   openChange: [open: boolean, info: { current: number }]
   change: [current: number, prevCurrent: number]
+  /** The open / close animation of the preview finished */
+  afterOpenChange: [open: boolean]
 }
 
 export interface ImagePreviewGroupSlots {
   default?: () => any
+  /** custom page indicator, wins over `preview.countRender` */
+  countRender?: (info: ImagePreviewGroupCountInfo) => any
 }

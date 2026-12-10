@@ -21,6 +21,7 @@ group:
 <demo src="./demo/gap.vue">字符自动缩放</demo>
 <demo src="./demo/badge.vue">带徽标的头像</demo>
 <demo src="./demo/group.vue">头像组</demo>
+<demo src="./demo/group-popover.vue">折叠头像气泡</demo>
 <demo src="./demo/list.vue" full>列表中使用</demo>
 
 ## API
@@ -53,6 +54,12 @@ group:
 
 原生 `click` 等事件会透传到根节点，可直接使用 `@click`。
 
+### Avatar 方法 {#methods}
+
+| 名称 | 说明 | 类型 |
+| --- | --- | --- |
+| nativeElement | 头像根节点 | `HTMLSpanElement` |
+
 ### Avatar 插槽 {#slots}
 
 | 插槽 | 说明 |
@@ -67,10 +74,20 @@ group:
 
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| max | 最多显示的头像个数与折叠头像的样式 | `{ count?: number, style?: CSSProperties }` | - |
+| max | 最多显示的头像个数（`0` 表示不折叠）、折叠头像的样式，以及点击 `+N` 时展示被折叠头像的气泡配置 | `{ count?: number, style?: CSSProperties, popover?: PopoverProps }` | - |
 | size | 组内所有头像的大小，单个头像的 `size` 优先 | `'small' \| 'middle' \| 'large' \| number` | - |
 | shape | 组内所有头像的形状，单个头像的 `shape` 优先 | `'circle' \| 'square'` | - |
 | rootClass | 根节点类名 | `string` | - |
+| classes | 语义化结构类名 | `Record<'root', string>` | - |
+| styles | 语义化结构样式 | `Record<'root', CSSProperties>` | - |
+
+`max.popover` 接受 [Popover 的属性](/components/popover#props)，默认 `trigger: 'click'`、`placement: 'top'`、`destroyOnHidden: true`，气泡根节点带有 `am-avatar-group-popover` 类名；设置 `content` 可替换默认的头像列表，`trigger: 'manual'` 且不传 `open` 即可关闭气泡。
+
+### AvatarGroup 方法 {#group-methods}
+
+| 名称 | 说明 | 类型 |
+| --- | --- | --- |
+| nativeElement | 头像组根节点 | `HTMLDivElement` |
 
 ### AvatarGroup 插槽 {#group-slots}
 
@@ -94,8 +111,11 @@ group:
 
 ## 与 PC 端的差异 {#diff}
 
-- `error` 是普通事件，无法通过返回 `false` 阻止回退；需要自定义回退内容时请提供 `icon` 或默认插槽。
-- `size` 不支持响应式断点对象（`{ xs, sm, ... }`）。
-- `AvatarGroup` 的 `max` 不支持 `popover`，折叠的头像不会在气泡中展开；可通过 `overflow` 插槽自定义折叠头像并自行处理点击。
-- 新增 `fit` 属性控制图片填充方式。
+- `error` 是普通事件（参数为原生 `Event`），无法通过返回 `false` 阻止回退；需要自定义回退内容时请提供 `icon` 或默认插槽。
+- `click` 未声明为组件事件，原生事件透传到根节点，`@click` 用法一致。
+- `size` 不支持响应式断点对象（`{ xs, sm, ... }`），也不支持 `'medium'` / `'default'`，请使用 `'middle'`。
+- 数字 `size` 会同时按比例缩放字符与图标（PC 只缩放图标）。
+- `AvatarGroup` 的 `max.popover` 默认 `trigger` 为 `'click'`（PC 为 `'hover'`），其属性以移动端 Popover 为准。
+- 不支持 `prefixCls`，类名前缀固定为 `am-`。
+- 新增 `fit` 属性、`classes` / `styles` 语义化属性，以及 `AvatarGroup` 的 `overflow` 插槽。
 - 默认尺寸更大：`middle` 40px、`small` 28px、`large` 56px。

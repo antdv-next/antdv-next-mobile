@@ -3,6 +3,7 @@ import type { CSSProperties } from 'vue'
 import type { AffixEmits, AffixProps, AffixSlots } from './interface'
 import { computed, nextTick, onActivated, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { cancelRaf, raf } from '../_util'
+import { useConfig } from '../config-provider/context'
 import { useUnit } from '../config-provider/unit'
 import '../style'
 import './style/index.css'
@@ -20,7 +21,8 @@ const affixStyle = shallowRef<CSSProperties>()
 const placeholderStyle = shallowRef<CSSProperties>()
 const affixed = computed(() => !!affixStyle.value)
 
-const getTarget = () => (props.target ? props.target() : window)
+const config = useConfig()
+const getTarget = () => (props.target ? props.target() : (config.getTargetContainer.value?.() ?? window))
 
 const { designToPx } = useUnit()
 const px = (value?: number) => (value === undefined ? undefined : designToPx(value))
@@ -58,10 +60,11 @@ function measure() {
   const offsetBottom = px(props.offsetBottom)
 
   let nextStyle: CSSProperties | undefined
-  if (offsetTop !== undefined && targetRect.top > rect.top - offsetTop) {
+  // rounded like PC: fractional rects (high-DPR screens) must not toggle the state at the threshold
+  if (offsetTop !== undefined && Math.round(targetRect.top) > Math.round(rect.top) - offsetTop) {
     nextStyle = { position: 'fixed', top: `${offsetTop + targetRect.top}px` }
   }
-  else if (offsetBottom !== undefined && targetRect.bottom < rect.bottom + offsetBottom) {
+  else if (offsetBottom !== undefined && Math.round(targetRect.bottom) < Math.round(rect.bottom) + offsetBottom) {
     nextStyle = { position: 'fixed', bottom: `${offsetBottom + (window.innerHeight - targetRect.bottom)}px` }
   }
 

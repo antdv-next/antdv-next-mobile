@@ -118,6 +118,37 @@ describe('Badge', () => {
     expect(wrapper.find('sup').classes()).toContain('indicator-cls')
     expect(wrapper.find('sup').attributes('style')).toContain('color: red')
   })
+
+  it('accepts the PC size names', () => {
+    for (const size of ['medium', 'middle', 'default'] as const) {
+      const wrapper = mount(Badge, { props: { count: 5, size }, ...stubs })
+      expect(wrapper.find('sup').classes()).toContain('am-badge-count')
+      expect(wrapper.find('sup').classes()).not.toContain('am-badge-count-sm')
+    }
+  })
+
+  it('keeps the status dot of a standalone badge when the count is a hidden zero', async () => {
+    const wrapper = mount(Badge, { props: { status: 'success', count: 0 }, ...stubs })
+    expect(wrapper.classes()).toContain('am-badge-status')
+    expect(wrapper.find('.am-badge-status-dot').classes()).toContain('am-badge-status-success')
+    expect(wrapper.find('sup').exists()).toBe(false)
+    await wrapper.setProps({ count: '0' })
+    expect(wrapper.find('.am-badge-status-dot').exists()).toBe(true)
+    // a shown zero is a count again
+    await wrapper.setProps({ count: 0, showZero: true })
+    expect(wrapper.find('.am-badge-status-dot').exists()).toBe(false)
+    expect(wrapper.find('sup').text()).toBe('0')
+    // as on PC, `color` alone stays hidden at 0, and so does a wrapped badge
+    const color = mount(Badge, { props: { color: 'blue', count: 0 }, ...stubs })
+    expect(color.find('.am-badge-indicator').exists()).toBe(false)
+    const wrapped = mount(Badge, { props: { status: 'success', count: 0 }, slots: { default: child }, ...stubs })
+    expect(wrapped.find('.am-badge-indicator').exists()).toBe(false)
+  })
+
+  it('exposes nativeElement', () => {
+    const wrapper = mount(Badge, { props: { count: 5 }, slots: { default: child }, ...stubs })
+    expect((wrapper.vm as any).nativeElement).toBe(wrapper.element)
+  })
 })
 
 describe('Badge.Ribbon', () => {
@@ -148,5 +179,10 @@ describe('Badge.Ribbon', () => {
     expect(wrapper.classes()).toEqual(expect.arrayContaining(['custom', 'root-cls']))
     expect(wrapper.find('.am-ribbon').classes()).toContain('i-cls')
     expect(wrapper.find('.am-ribbon-content').classes()).toContain('c-cls')
+  })
+
+  it('exposes nativeElement', () => {
+    const wrapper = mount(BadgeRibbon, { props: { text: 'Hot' }, slots: { default: child } })
+    expect((wrapper.vm as any).nativeElement).toBe(wrapper.element)
   })
 })

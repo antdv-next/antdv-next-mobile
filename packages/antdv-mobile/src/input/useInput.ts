@@ -1,9 +1,10 @@
 import type { Ref } from 'vue'
 import type { SizeType } from '../_util/type'
 import type { Variant } from '../form/context'
-import type { InputFocusOptions, InputStatus } from './interface'
-import { computed, nextTick, ref } from 'vue'
+import type { InputCountConfig, InputCountInfo, InputFocusOptions, InputShowCountConfig, InputStatus, InputValueModifiers } from './interface'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useCompactItemContext } from '../_base/compact'
+import { focusInput } from '../_util/focus'
 import { useControlled } from '../_util/hooks'
 import { useDisabled, useSize } from '../config-provider/context'
 import { useFormItemInputContext, useMergedStatus, useVariant } from '../form/context'
@@ -18,11 +19,24 @@ interface UseInputProps {
   status?: InputStatus
   variant?: Variant
   id?: string
+  maxlength?: number
+  showCount?: boolean | InputShowCountConfig
+  count?: InputCountConfig
+  changeOnComposing?: boolean
+  valueModifiers?: InputValueModifiers
 }
 
 type InputElement = HTMLInputElement | HTMLTextAreaElement
 
 const toText = (value: unknown) => (value === undefined || value === null ? '' : String(value))
+
+/** Same as Vue's `looseToNumber`: the string is kept when it is not a number. */
+function looseToNumber(text: string): string | number {
+  const n = Number.parseFloat(text)
+  return Number.isNaN(n) ? text : n
+}
+
+export type InputSelectionDirection = 'forward' | 'backward' | 'none'
 
 /** A synthetic event whose `target` is the native control, used when the value changes without a native event. */
 export function resolveEvent<E extends Event>(event: E, target: InputElement): E {
@@ -48,11 +62,48 @@ export function useInput(props: UseInputProps, emit: (event: any, ...args: any[]
 
   const [rawValue, setRawValue] = useControlled<UseInputProps, 'value', string | number | null>(props, 'value', {
     defaultValue: () => props.defaultValue ?? '',
-    onChange: value => emit('update:value', toText(value)),
+    // `string`, or a `number` with `v-model:value.number`
+    onChange: value => emit('update:value', value ?? ''),
   })
   const value = computed(() => toText(rawValue.value))
 
   const focused = ref(false)
+  // `lazy`: the control holds text that is not committed yet. A value set from outside drops it
+  // (same as Vue's own `v-model.lazy`), e.g. a chat field that is emptied after sending.
+  let lazyDraft = false
+  watch(value, () => {
+    lazyDraft = false
+  }, { flush: 'sync' })
+
+  /** `v-model:value.trim` / `.number`: what the text of the control stands for. */
+  function applyModifiers(text: string): string | number {
+    const modifiers = props.valueModifiers
+    let next: string | number = text
+    if (modifiers?.trim)
+      next = text.trim()
+    if (modifiers?.number)
+      next = looseToNumber(next as string)
+    return next
+  }
+
+  /**
+   * While the field is focused its text may differ from the value on purpose:
+   * a trailing space (`trim`), `1.` (`number`) or a draft that is not committed yet (`lazy`).
+   */
+  function isDraftOf(text: string) {
+    const modifiers = props.valueModifiers
+    if (!focused.value || !modifiers)
+      return false
+    if (modifiers.lazy && lazyDraft)
+      return true
+    return (!!modifiers.trim || !!modifiers.number) && toText(applyModifiers(text)) === value.value
+  }
+
+  /** The text bound to the native control. */
+  function getNativeValue() {
+    const el = elRef.value
+    return el && isDraftOf(el.value) ? el.value : value.value
+  }
   let composing = false
   // Some browsers fire a trailing `input` right after `compositionend`; it must not be reported twice.
   let justComposed = false
@@ -61,14 +112,32 @@ export function useInput(props: UseInputProps, emit: (event: any, ...args: any[]
   function syncElement() {
     nextTick(() => {
       const el = elRef.value
-      if (el && !composing && el.value !== value.value)
+      if (el && !composing && el.value !== value.value && !isDraftOf(el.value))
         el.value = value.value
     })
   }
 
-  function commit(next: string, event: Event) {
-    if (next !== value.value)
+  /** `count.exceedFormatter` cuts a text that is longer than `count.max`. */
+  function cutExceeded(text: string) {
+    const config = props.count
+    if (!config?.exceedFormatter || !config.max || composing)
+      return text
+    const length = config.strategy ? config.strategy(text) : countText(text)
+    return length > config.max ? config.exceedFormatter(text, { max: config.max }) : text
+  }
+
+  function setValue(text: string) {
+    const el = elRef.value
+    const cut = cutExceeded(text)
+    if (el && cut !== text)
+      el.value = cut
+    const next = applyModifiers(cut)
+    if (toText(next) !== value.value || (typeof next === 'number' && typeof rawValue.value !== 'number'))
       setRawValue(next)
+  }
+
+  function commit(next: string, event: Event) {
+    setValue(next)
     emit('input', event)
     emit('change', event)
     formItem.onFieldChange()
@@ -76,12 +145,35 @@ export function useInput(props: UseInputProps, emit: (event: any, ...args: any[]
   }
 
   function handleInput(event: Event) {
-    // While an IME composes, the text is not final yet; the value is committed on `compositionend`.
-    if (composing || (event as InputEvent).isComposing)
+    const text = (event.target as InputElement).value
+    // While an IME composes, the text is not final yet; the value is committed on `compositionend`
+    // (unless `changeOnComposing` asks for the intermediate values).
+    if ((composing || (event as InputEvent).isComposing) && !props.changeOnComposing)
       return
-    if (justComposed && (event.target as InputElement).value === value.value)
+    if (justComposed && text === value.value)
       return
-    commit((event.target as InputElement).value, event)
+    // `v-model:value.lazy`: the value is committed by the native `change` event (blur; Input also on enter).
+    if (props.valueModifiers?.lazy) {
+      lazyDraft = true
+      emit('input', event)
+      return
+    }
+    commit(text, event)
+  }
+
+  /** Native `change`: commits the draft of a `lazy` field. */
+  function handleNativeChange(event: Event) {
+    const el = elRef.value
+    if (!props.valueModifiers?.lazy || !el)
+      return
+    lazyDraft = false
+    // nothing left to commit (already flushed by the enter key)
+    if (toText(applyModifiers(cutExceeded(el.value))) === value.value)
+      return
+    setValue(el.value)
+    emit('change', event)
+    formItem.onFieldChange()
+    syncElement()
   }
 
   function handleCompositionStart(event: CompositionEvent) {
@@ -92,7 +184,15 @@ export function useInput(props: UseInputProps, emit: (event: any, ...args: any[]
   function handleCompositionEnd(event: CompositionEvent) {
     composing = false
     emit('compositionend', event)
-    commit((event.target as InputElement).value, event)
+    const text = (event.target as InputElement).value
+    if (props.valueModifiers?.lazy) {
+      lazyDraft = true
+      emit('input', event)
+    }
+    // with `changeOnComposing` the last `input` already reported this text
+    else if (!props.changeOnComposing || text !== value.value || cutExceeded(text) !== text) {
+      commit(text, event)
+    }
     justComposed = true
     setTimeout(() => {
       justComposed = false
@@ -109,12 +209,16 @@ export function useInput(props: UseInputProps, emit: (event: any, ...args: any[]
     composing = false
     emit('blur', event)
     formItem.onFieldBlur()
+    // drop what the modifiers ignored (`'a '` -> `'a'`, `'1.'` -> `'1'`)
+    if (props.valueModifiers)
+      syncElement()
   }
 
   function handleClear(event: Event) {
     const el = elRef.value
     if (el)
       el.value = ''
+    lazyDraft = false
     if (value.value !== '')
       setRawValue('')
     emit('clear')
@@ -129,29 +233,31 @@ export function useInput(props: UseInputProps, emit: (event: any, ...args: any[]
   }
 
   function focus(options?: InputFocusOptions) {
-    const el = elRef.value
-    if (!el)
-      return
-    el.focus({ preventScroll: options?.preventScroll })
-    const cursor = options?.cursor
-    if (!cursor)
-      return
-    const length = el.value.length
-    try {
-      if (cursor === 'start')
-        el.setSelectionRange(0, 0)
-      else if (cursor === 'end')
-        el.setSelectionRange(length, length)
-      else
-        el.setSelectionRange(0, length)
-    }
-    catch {
-      // input types such as `number` / `email` do not support selection ranges
-    }
+    focusInput(elRef.value, options)
   }
 
   const blur = () => elRef.value?.blur()
   const select = () => elRef.value?.select()
+  function setSelectionRange(start: number, end: number, direction?: InputSelectionDirection) {
+    elRef.value?.setSelectionRange(start, end, direction)
+  }
+
+  // ---------- count ----------
+  const count = computed(() => (props.count?.strategy ? props.count.strategy(value.value) : countText(value.value)))
+  /** `count.max` is a soft limit (the field turns out of range), `maxlength` the native hard one. */
+  const countMax = computed(() => props.count?.max ?? props.maxlength)
+  // like PC, a value set by code that is longer than `maxlength` is out of range too
+  const outOfRange = computed(() => !!countMax.value && count.value > countMax.value)
+  const countShow = computed(() => props.count?.show ?? props.showCount)
+  const countVisible = computed(() => !!countShow.value)
+  const countFormatter = computed(() => {
+    const show = countShow.value
+    if (typeof show === 'function')
+      return show
+    return typeof show === 'object' ? show?.formatter : undefined
+  })
+  const countInfo = computed<InputCountInfo>(() => ({ value: value.value, count: count.value, maxLength: countMax.value }))
+  const countLabel = computed(() => (countMax.value !== undefined ? `${count.value} / ${countMax.value}` : `${count.value}`))
 
   return {
     value,
@@ -164,7 +270,15 @@ export function useInput(props: UseInputProps, emit: (event: any, ...args: any[]
     variant,
     readOnly,
     fieldId,
+    getNativeValue,
+    count,
+    countVisible,
+    countFormatter,
+    countInfo,
+    countLabel,
+    outOfRange,
     handleInput,
+    handleNativeChange,
     handleCompositionStart,
     handleCompositionEnd,
     handleFocus,
@@ -173,6 +287,7 @@ export function useInput(props: UseInputProps, emit: (event: any, ...args: any[]
     focus,
     blur,
     select,
+    setSelectionRange,
   }
 }
 

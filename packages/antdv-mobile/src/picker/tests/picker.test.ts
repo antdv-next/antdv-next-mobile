@@ -5,6 +5,9 @@ import Picker from '..'
 import ConfigProvider from '../../config-provider'
 import { formItemInputContextKey, variantContextKey } from '../../form/context'
 import enUS from '../../locale/en_US'
+import PickerPopup from '../PickerPopup.vue'
+import PickerTrigger from '../PickerTrigger.vue'
+import { normalizePopupClasses, normalizePopupStyles } from '../usePickerField'
 
 const columns = [
   [
@@ -200,5 +203,189 @@ describe('Picker', () => {
     expect(onFieldChange).toHaveBeenCalledTimes(1)
     await nextTick()
     expect(onFieldBlur).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('Picker field base layer', () => {
+  it('renders prefix (slot over prop) with its semantic part', () => {
+    const wrapper = mount(Picker, {
+      props: { columns, prefix: 'P', classes: { prefix: 'my-prefix' }, styles: { prefix: { color: 'red' } } },
+    })
+    const prefix = wrapper.find('.am-picker-trigger-prefix')
+    expect(prefix.text()).toBe('P')
+    expect(prefix.classes()).toContain('my-prefix')
+    expect(prefix.attributes('style')).toContain('color: red')
+    expect(prefix.element.nextElementSibling!.classList.contains('am-picker-trigger-content')).toBe(true)
+
+    const slotted = mount(Picker, { props: { columns, prefix: 'P' }, slots: { prefix: () => 'S' } })
+    expect(slotted.find('.am-picker-trigger-prefix').text()).toBe('S')
+    expect(mount(Picker, { props: { columns } }).find('.am-picker-trigger-prefix').exists()).toBe(false)
+  })
+
+  it('suffix: slot > prop > suffixIcon slot > suffixIcon prop, null / false hides', async () => {
+    const suffix = vi.fn(({ open }: { open: boolean }) => (open ? 'opened' : 'closed'))
+    const wrapper = mount(Picker, { props: { columns, suffix, suffixIcon: 'old' } })
+    expect(wrapper.find('.am-picker-trigger-suffix').text()).toBe('closed')
+    expect(suffix).toHaveBeenLastCalledWith({ open: false, loading: false })
+    await wrapper.find('.am-picker-trigger').trigger('click')
+    expect(wrapper.find('.am-picker-trigger-suffix').text()).toBe('opened')
+
+    const slotted = mount(Picker, {
+      props: { columns, suffix: 'prop', loading: true },
+      slots: { suffix: (info: any) => `slot-${info.loading}`, suffixIcon: () => 'icon-slot' },
+    })
+    expect(slotted.find('.am-picker-trigger-suffix').text()).toBe('slot-true')
+
+    expect(mount(Picker, { props: { columns, suffix: 'prop' }, slots: { suffixIcon: () => 'icon-slot' } }).find('.am-picker-trigger-suffix').text()).toBe('prop')
+    expect(mount(Picker, { props: { columns, suffixIcon: 'old' }, slots: { suffixIcon: () => 'icon-slot' } }).find('.am-picker-trigger-suffix').text()).toBe('icon-slot')
+    expect(mount(Picker, { props: { columns, suffixIcon: 'old' } }).find('.am-picker-trigger-suffix').text()).toBe('old')
+    expect(mount(Picker, { props: { columns, suffix: null } }).find('.am-picker-trigger-suffix').exists()).toBe(false)
+    expect(mount(Picker, { props: { columns, suffix: false } }).find('.am-picker-trigger-suffix').exists()).toBe(false)
+    expect(mount(Picker, { props: { columns, suffix: null, suffixIcon: 'old' } }).find('.am-picker-trigger-suffix').exists()).toBe(false)
+    expect(mount(Picker, { props: { columns, suffixIcon: null } }).find('.am-picker-trigger-suffix').exists()).toBe(false)
+    expect(mount(Picker, { props: { columns } }).find('.am-picker-trigger-suffix .anticon-down').exists()).toBe(true)
+  })
+
+  it('shows a spinner as the default suffix while loading', () => {
+    const wrapper = mount(Picker, { props: { columns, loading: true } })
+    expect(wrapper.find('.am-picker-trigger').classes()).toContain('am-picker-trigger-loading')
+    expect(wrapper.find('.am-picker-trigger').attributes('aria-busy')).toBe('true')
+    expect(wrapper.find('.am-picker-trigger-suffix .am-spinner').exists()).toBe(true)
+    const custom = mount(Picker, { props: { columns, loading: true, suffix: 'x' } })
+    expect(custom.find('.am-spinner').exists()).toBe(false)
+  })
+
+  it('allowClear accepts { clearIcon, disabled, label }', async () => {
+    const wrapper = mount(Picker, {
+      props: { columns, defaultValue: ['mon', 'am'], allowClear: { clearIcon: h('i', { class: 'my-clear' }), label: 'reset' }, classes: { clear: 'clear-part', suffix: 'suffix-part' } },
+    })
+    const clear = wrapper.find('.am-picker-trigger-clear')
+    expect(clear.find('.my-clear').exists()).toBe(true)
+    expect(clear.find('.anticon').exists()).toBe(false)
+    expect(clear.attributes('aria-label')).toBe('reset')
+    expect(clear.classes()).toEqual(expect.arrayContaining(['clear-part', 'suffix-part']))
+    await clear.trigger('click')
+    expect(wrapper.emitted('clear')).toHaveLength(1)
+    expect(wrapper.emitted('update:value')![0]).toEqual([[]])
+
+    const plain = mount(Picker, { props: { columns, defaultValue: ['mon', 'am'], allowClear: {} } })
+    expect(plain.find('.am-picker-trigger-clear .anticon-close-circle').exists()).toBe(true)
+    const off = mount(Picker, { props: { columns, defaultValue: ['mon', 'am'], allowClear: { disabled: true } } })
+    expect(off.find('.am-picker-trigger-clear').exists()).toBe(false)
+  })
+
+  it('applies the placeholder semantic part only while empty', async () => {
+    const wrapper = mount(Picker, {
+      props: { columns, classes: { content: 'c', placeholder: 'ph' }, styles: { placeholder: { opacity: '0.5' } } },
+    })
+    const content = wrapper.find('.am-picker-trigger-content')
+    expect(content.classes()).toEqual(expect.arrayContaining(['c', 'ph', 'am-picker-trigger-placeholder']))
+    expect(content.attributes('style')).toContain('opacity: 0.5')
+    await wrapper.setProps({ value: ['mon', 'am'] })
+    expect(content.classes()).toContain('c')
+    expect(content.classes()).not.toContain('ph')
+    expect(content.attributes('style') ?? '').not.toContain('opacity')
+  })
+
+  it('exposes focus / blur / nativeElement / toggle', async () => {
+    const wrapper = mount(Picker, { props: { columns }, attachTo: document.body })
+    const vm = wrapper.vm as any
+    const el = wrapper.find('.am-picker-trigger').element
+    expect(vm.nativeElement).toBe(el)
+    vm.focus()
+    expect(document.activeElement).toBe(el)
+    vm.blur()
+    expect(document.activeElement).not.toBe(el)
+    vm.toggle(true)
+    await nextTick()
+    expect(visible()).toBe(true)
+
+    const custom = mount(Picker, { props: { columns, trigger: false } })
+    expect((custom.vm as any).nativeElement).toBeNull()
+    expect(() => (custom.vm as any).focus()).not.toThrow()
+  })
+
+  it('PickerTrigger exposes the handle on its own', () => {
+    const wrapper = mount(PickerTrigger, { props: { label: 'x' }, attachTo: document.body })
+    const vm = wrapper.vm as any
+    expect(vm.nativeElement).toBe(wrapper.element)
+    vm.focus({ preventScroll: true })
+    expect(document.activeElement).toBe(wrapper.element)
+  })
+
+  it('classes.popup / styles.popup accept the string / css form and the semantic object', async () => {
+    mount(Picker, { props: { columns, open: true, classes: { popup: 'my-popup' }, styles: { popup: { color: 'red' } } } })
+    await nextTick()
+    expect(popup()!.classList.contains('my-popup')).toBe(true)
+    expect(popup()!.style.color).toBe('red')
+    document.body.innerHTML = ''
+
+    mount(Picker, {
+      props: {
+        columns,
+        open: true,
+        title: 'T',
+        classes: { popup: { root: 'p-root', header: 'p-header', title: 'p-title' } },
+        styles: { popup: { root: { color: 'blue' }, header: { opacity: '0.9' } } },
+      },
+    })
+    await nextTick()
+    expect(popup()!.classList.contains('p-root')).toBe(true)
+    expect(popup()!.style.color).toBe('blue')
+    const header = document.querySelector<HTMLElement>('.am-picker-popup-header')!
+    expect(header.classList.contains('p-header')).toBe(true)
+    expect(header.style.opacity).toBe('0.9')
+    expect(document.querySelector('.am-picker-popup-title')!.classList.contains('p-title')).toBe(true)
+  })
+
+  it('PickerPopup renders an extra footer (slot over prop)', async () => {
+    mount(PickerPopup, { props: { open: true, footer: 'prop', popupClass: { footer: 'f' } }, slots: { default: () => 'body' } })
+    await nextTick()
+    const footer = document.querySelector('.am-picker-popup-footer')!
+    expect(footer.textContent).toBe('prop')
+    expect(footer.classList.contains('f')).toBe(true)
+    expect(footer.parentElement).toBe(popup())
+    document.body.innerHTML = ''
+
+    mount(PickerPopup, { props: { open: true, footer: 'prop' }, slots: { footer: () => 'slot' } })
+    await nextTick()
+    expect(document.querySelector('.am-picker-popup-footer')!.textContent).toBe('slot')
+    document.body.innerHTML = ''
+
+    mount(PickerPopup, { props: { open: true } })
+    await nextTick()
+    expect(document.querySelector('.am-picker-popup-footer')).toBeNull()
+  })
+
+  it('normalizePopupClasses / normalizePopupStyles', () => {
+    expect(normalizePopupClasses()).toEqual({})
+    expect(normalizePopupClasses('a')).toEqual({ root: 'a' })
+    expect(normalizePopupClasses({ header: 'h' })).toEqual({ header: 'h' })
+    expect(normalizePopupStyles()).toEqual({})
+    expect(normalizePopupStyles({ color: 'red' })).toEqual({ root: { color: 'red' } })
+    expect(normalizePopupStyles({ header: { color: 'red' } })).toEqual({ header: { color: 'red' } })
+  })
+})
+
+describe('Picker in ConfigProvider', () => {
+  const big = [Array.from({ length: 500 }, (_, i) => ({ label: `Item ${i}`, value: i }))]
+  const items = () => document.querySelectorAll('.am-picker-view-item')
+
+  it('virtual: own prop > ConfigProvider > on', async () => {
+    mount(ConfigProvider, {
+      props: { virtual: false },
+      slots: { default: () => h(Picker, { columns: big, defaultOpen: true }) },
+    })
+    await nextTick()
+    expect(items()).toHaveLength(500)
+
+    document.body.innerHTML = ''
+    mount(ConfigProvider, {
+      props: { virtual: false },
+      slots: { default: () => h(Picker, { columns: big, defaultOpen: true, virtual: true }) },
+    })
+    await nextTick()
+    expect(items().length).toBeGreaterThan(0)
+    expect(items().length).toBeLessThan(30)
   })
 })

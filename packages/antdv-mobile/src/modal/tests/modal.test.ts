@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
-import Modal from '..'
+import Modal, { useModal } from '..'
 import ConfigProvider from '../../config-provider'
 import enUS from '../../locale/en_US'
 import zhCN from '../../locale/zh_CN'
@@ -229,6 +229,95 @@ describe('Modal', () => {
     expect(wrapper.emitted('afterOpenChange')!.slice(-1)[0]).toEqual([false])
   })
 
+  it('closable object: custom icon, disabled, onClose and afterClose', async () => {
+    const onClose = vi.fn()
+    const afterClose = vi.fn()
+    const wrapper = mount(Modal, {
+      props: {
+        open: true,
+        getContainer: false,
+        closeIcon: 'prop',
+        closable: { closeIcon: () => h('i', { class: 'custom-close' }), onClose, afterClose },
+      },
+    })
+    expect(wrapper.find('.am-modal-close .custom-close').exists()).toBe(true)
+    await wrapper.find('.am-modal-action-ok').trigger('click')
+    expect(onClose).toHaveBeenCalledTimes(1)
+    await wrapper.find('.am-modal-close').trigger('click')
+    expect(onClose).toHaveBeenCalledTimes(2)
+    expect(wrapper.emitted('cancel')).toHaveLength(1)
+    expect(afterClose).not.toHaveBeenCalled()
+    await wrapper.setProps({ open: false })
+    await wait()
+    expect(afterClose).toHaveBeenCalledTimes(1)
+
+    const disabled = mount(Modal, { props: { open: true, getContainer: false, closable: { disabled: true } } })
+    const button = disabled.find('.am-modal-close')
+    expect(button.classes()).toContain('am-modal-close-disabled')
+    expect(button.attributes('disabled')).toBeDefined()
+    await button.trigger('click')
+    expect(disabled.emitted('cancel')).toBeUndefined()
+
+    const hidden = mount(Modal, { props: { open: true, getContainer: false, closable: {}, closeIcon: null } })
+    expect(hidden.find('.am-modal-close').exists()).toBe(false)
+
+    // the closeIcon slot wins over closable.closeIcon
+    const slotted = mount(Modal, {
+      props: { open: true, getContainer: false, closable: { closeIcon: 'object' } },
+      slots: { closeIcon: () => h('i', { class: 'slot-close' }) },
+    })
+    expect(slotted.find('.am-modal-close .slot-close').exists()).toBe(true)
+    expect(slotted.find('.am-modal-close').text()).toBe('')
+  })
+
+  it('mask object: enabled / blur / closable', async () => {
+    const off = mount(Modal, { props: { open: true, getContainer: false, mask: { enabled: false } } })
+    expect(off.find('.am-popup-mask').exists()).toBe(false)
+
+    const blur = mount(Modal, { props: { open: true, getContainer: false, mask: { blur: true }, classes: { mask: 'my-mask' } } })
+    expect(blur.find('.am-popup-mask').classes()).toEqual(expect.arrayContaining(['am-modal-mask-blur', 'my-mask']))
+    await blur.find('.am-popup-mask').trigger('click')
+    expect(blur.emitted('cancel')).toHaveLength(1)
+
+    // mask.closable wins over maskClosable
+    const locked = mount(Modal, { props: { open: true, getContainer: false, mask: { closable: false }, maskClosable: true } })
+    expect(locked.find('.am-popup-mask').classes()).not.toContain('am-modal-mask-blur')
+    await locked.find('.am-popup-mask').trigger('click')
+    expect(locked.emitted('cancel')).toBeUndefined()
+
+    const closable = mount(Modal, { props: { open: true, getContainer: false, mask: { closable: true }, maskClosable: false } })
+    await closable.find('.am-popup-mask').trigger('click')
+    expect(closable.emitted('cancel')).toHaveLength(1)
+  })
+
+  it('does not cancel while confirmLoading', async () => {
+    const wrapper = mount(Modal, { props: { open: true, getContainer: false, closable: true, confirmLoading: true } })
+    await wrapper.find('.am-modal-action-cancel').trigger('click')
+    await wrapper.find('.am-popup-mask').trigger('click')
+    await wrapper.find('.am-modal-close').trigger('click')
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect(wrapper.emitted('cancel')).toBeUndefined()
+    expect(wrapper.emitted('update:open')).toBeUndefined()
+    await wrapper.setProps({ confirmLoading: false })
+    await wrapper.find('.am-modal-action-cancel').trigger('click')
+    expect(wrapper.emitted('cancel')).toHaveLength(1)
+  })
+
+  it('loading replaces the content with a spinner and hides the footer', async () => {
+    const wrapper = mount(Modal, {
+      props: { open: true, getContainer: false, title: 'T', loading: true },
+      slots: { default: 'content', footer: 'footer' },
+    })
+    expect(wrapper.find('.am-modal-body .am-modal-loading .am-spinner').exists()).toBe(true)
+    expect(wrapper.find('.am-modal-loading').attributes('role')).toBe('status')
+    expect(wrapper.find('.am-modal-body').text()).toBe('')
+    expect(wrapper.find('.am-modal-footer').exists()).toBe(false)
+    await wrapper.setProps({ loading: false })
+    expect(wrapper.find('.am-modal-loading').exists()).toBe(false)
+    expect(wrapper.find('.am-modal-body').text()).toBe('content')
+    expect(wrapper.find('.am-modal-footer').text()).toBe('footer')
+  })
+
   it('uses the locale of ConfigProvider', () => {
     const wrapper = mount(ConfigProvider, {
       props: { locale: enUS },
@@ -357,6 +446,91 @@ describe('Modal', () => {
       expect(onClick).toHaveBeenCalled()
       await wait()
       expect(document.querySelector('.am-modal')).toBeNull()
+    })
+
+    it('accepts the object forms of mask / closable and scrollLock', async () => {
+      const afterClose = vi.fn()
+      const onClose = vi.fn()
+      Modal.confirm({ title: 'a', mask: { closable: true, blur: true }, closable: { afterClose, onClose } })
+      await nextTick()
+      expect(document.body.classList.contains('am-overflow-hidden')).toBe(true)
+      expect(document.querySelector('.am-modal-close')).not.toBeNull()
+      const mask = document.querySelector<HTMLElement>('.am-popup-mask')!
+      expect(mask.classList.contains('am-modal-mask-blur')).toBe(true)
+      mask.click()
+      await wait()
+      expect(document.querySelector('.am-modal')).toBeNull()
+      expect(afterClose).toHaveBeenCalledTimes(1)
+      expect(onClose).toHaveBeenCalledTimes(1)
+
+      // the mask is not closable by default, and maskClosable still works
+      Modal.confirm({ title: 'b', mask: { blur: true }, scrollLock: false })
+      await nextTick()
+      expect(document.body.classList.contains('am-overflow-hidden')).toBe(false)
+      document.querySelector<HTMLElement>('.am-popup-mask')!.click()
+      await wait()
+      expect(document.querySelector('.am-modal')).not.toBeNull()
+      Modal.destroyAll()
+      await wait()
+
+      Modal.confirm({ title: 'c', maskClosable: true })
+      await nextTick()
+      document.querySelector<HTMLElement>('.am-popup-mask')!.click()
+      await wait()
+      expect(document.querySelector('.am-modal')).toBeNull()
+    })
+
+    it('cancel still closes while the ok promise is pending', async () => {
+      Modal.confirm({ title: 'a', onOk: () => new Promise(() => {}) })
+      await nextTick()
+      actions()[1].click()
+      await nextTick()
+      expect(actions()[1].classList.contains('am-button-loading')).toBe(true)
+      actions()[0].click()
+      await wait()
+      expect(document.querySelector('.am-modal')).toBeNull()
+    })
+
+    it('static handles are not thenable, hook handles resolve with the result', async () => {
+      const handle = Modal.confirm({ title: 'static' })
+      expect('then' in handle).toBe(false)
+      handle.destroy()
+      await wait()
+
+      expect(useModal).toBe(Modal.useModal)
+      let api!: ReturnType<typeof useModal>[0]
+      const Comp = defineComponent({
+        setup() {
+          const [modal, ContextHolder] = useModal()
+          api = modal
+          return () => h(ContextHolder)
+        },
+      })
+      mount(Comp)
+
+      const ok = api.confirm({ title: 'a' })
+      expect(typeof ok.update).toBe('function')
+      await nextTick()
+      actions()[1].click()
+      expect(await ok).toBe(true)
+      await wait()
+
+      const cancel = api.confirm({ title: 'b' })
+      await nextTick()
+      actions()[0].click()
+      expect(await cancel).toBe(false)
+      await wait()
+
+      const destroyed = api.info({ title: 'c' })
+      await nextTick()
+      destroyed.destroy()
+      expect(await destroyed).toBe(false)
+      await wait()
+
+      const shown = api.show({ title: 'd', okCancel: false })
+      await nextTick()
+      actions()[0].click()
+      expect(await shown).toBe(true)
     })
 
     it('useModal renders inside the context holder and keeps the provider locale', async () => {

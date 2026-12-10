@@ -357,4 +357,145 @@ describe('DatePicker.RangePicker', () => {
     expect(onFieldChange).toHaveBeenCalledTimes(1)
     expect(onFieldBlur).toHaveBeenCalledTimes(1)
   })
+
+  it('emits ok with confirm (PC name)', async () => {
+    const wrapper = mount(DateRangePicker, { props: { ...base, valueFormat: 'YYYY-MM-DD', defaultValue: ['2024-05-10', '2024-05-20'] } })
+    await wrapper.find('.am-picker-trigger').trigger('click')
+    await clickButton('confirm')
+    expect(wrapper.emitted('ok')![0]).toEqual([['2024-05-10', '2024-05-20']])
+    expect(wrapper.emitted('confirm')![0]).toEqual([['2024-05-10', '2024-05-20'], ['2024-05-10', '2024-05-20']])
+  })
+
+  it('renders prefix, suffix and the object form of allowClear', async () => {
+    const wrapper = mount(DateRangePicker, {
+      props: { ...base, prefix: 'P', suffix: 'S', suffixIcon: 'old', allowClear: { clearIcon: 'x' } },
+      slots: { prefix: () => 'slot prefix' },
+    })
+    expect(wrapper.find('.am-picker-trigger-prefix').text()).toBe('slot prefix')
+    // no value: nothing to clear, the suffix shows
+    expect(wrapper.find('.am-picker-trigger-clear').exists()).toBe(false)
+    expect(wrapper.find('.am-picker-trigger-suffix').text()).toBe('S')
+
+    const valued = mount(DateRangePicker, { props: { ...base, defaultValue: range('2024-05-10', '2024-05-20'), allowClear: { clearIcon: 'x' } } })
+    expect(valued.find('.am-picker-trigger-clear').text()).toBe('x')
+    const off = mount(DateRangePicker, { props: { ...base, defaultValue: range('2024-05-10', '2024-05-20'), allowClear: { disabled: true } } })
+    expect(off.find('.am-picker-trigger-clear').exists()).toBe(false)
+    const slot = mount(DateRangePicker, { props: base, slots: { suffix: ({ open }: any) => `open ${open}` } })
+    expect(slot.find('.am-picker-trigger-suffix').text()).toBe('open false')
+  })
+
+  it('exposes focus, blur and nativeElement', () => {
+    const wrapper = mount(DateRangePicker, { props: base, attachTo: document.body })
+    const vm = wrapper.vm as any
+    const el = wrapper.find('.am-picker-trigger').element
+    expect(vm.nativeElement).toBe(el)
+    vm.focus()
+    expect(document.activeElement).toBe(el)
+    vm.blur()
+    expect(document.activeElement).not.toBe(el)
+  })
+
+  it('disabledDate gets info.from on the end side', async () => {
+    // at most 7 days after the start
+    const disabledDate = vi.fn((current: Dayjs, info: { type: string, from?: Dayjs }) => !!info.from && current.diff(info.from, 'day') > 6)
+    const wrapper = mount(DateRangePicker, { props: { ...base, disabledDate, defaultValue: range('2024-05-10', '2024-05-12') } })
+    await wrapper.find('.am-picker-trigger').trigger('click')
+    // start side: free
+    expect(disabledDate.mock.calls.every(([, info]) => info.type === 'date')).toBe(true)
+    expect(document.querySelectorAll('.am-picker-view-item-disabled')).toHaveLength(0)
+    await clickTab(1)
+    const from = disabledDate.mock.calls.slice(-1)[0][1].from!
+    expect(from.format('YYYY-MM-DD')).toBe('2024-05-10')
+    const disabled = [...columnsOf()[2].querySelectorAll('.am-picker-view-item-disabled')].map(el => el.textContent!.trim())
+    expect(disabled[0]).toBe('17日')
+    // moving the start pulls an end that is now too far back into the allowed window
+    await clickTab(0)
+    await clickOption(2, '1日')
+    await clickOption(2, '20日')
+    await clickOption(2, '1日')
+    await clickButton('confirm')
+    expect((wrapper.emitted('change')![0] as any)[1]).toEqual(['2024-05-01', '2024-05-07'])
+  })
+
+  it('disabledTime gets the side and info.from', async () => {
+    const disabledTime = vi.fn((_date: Dayjs, side: string, _info: { from?: Dayjs }) => ({ disabledHours: () => (side === 'end' ? [0, 1, 2] : []) }))
+    const wrapper = mount(DateRangePicker, {
+      props: { ...base, showTime: { format: 'HH:mm' }, disabledTime, hideDisabledOptions: true, defaultValue: [dayjs('2024-03-15 08:30'), dayjs('2024-03-16 18:00')] },
+    })
+    await wrapper.find('.am-picker-trigger').trigger('click')
+    expect(labelsOf(columnsOf()[3])[0]).toBe('00时')
+    expect(disabledTime.mock.calls.slice(-1)[0][1]).toBe('start')
+    expect(disabledTime.mock.calls.slice(-1)[0][2].from).toBeUndefined()
+    await clickTab(1)
+    expect(labelsOf(columnsOf()[3])[0]).toBe('03时')
+    expect(disabledTime.mock.calls.slice(-1)[0][1]).toBe('end')
+    expect(disabledTime.mock.calls.slice(-1)[0][2].from!.format('YYYY-MM-DD HH:mm')).toBe('2024-03-15 08:30')
+  })
+
+  it('accepts a [start, end] defaultPickerValue and showTime.defaultOpenValue', async () => {
+    const wrapper = mount(DateRangePicker, { props: { ...base, defaultPickerValue: [dayjs('2024-03-01'), dayjs('2024-04-15')] } })
+    await wrapper.find('.am-picker-trigger').trigger('click')
+    expect(tabValues()).toEqual(['2024-03-01', '2024-04-15'])
+    // the end has a default of its own: it does not follow the start
+    await clickOption(2, '5日')
+    expect(tabValues()).toEqual(['2024-03-05', '2024-04-15'])
+    wrapper.unmount()
+    document.body.innerHTML = ''
+
+    const single = mount(DateRangePicker, { props: { ...base, defaultPickerValue: dayjs('2024-03-01') } })
+    await single.find('.am-picker-trigger').trigger('click')
+    expect(tabValues()).toEqual(['2024-03-01', '2024-03-01'])
+    single.unmount()
+    document.body.innerHTML = ''
+
+    const time = mount(DateRangePicker, {
+      props: { ...base, showTime: { defaultOpenValue: ['00:00:00', '23:59:59'] }, defaultPickerValue: dayjs('2024-03-01 10:00:00') },
+    })
+    await time.find('.am-picker-trigger').trigger('click')
+    expect(tabValues()).toEqual(['2024-03-01 00:00:00', '2024-03-01 23:59:59'])
+    // the end keeps following the start, with its own time
+    await clickOption(2, '5日')
+    expect(tabValues()).toEqual(['2024-03-05 00:00:00', '2024-03-05 23:59:59'])
+  })
+
+  it('presets move both wheels and commit on confirm', async () => {
+    const wrapper = mount(DateRangePicker, {
+      props: {
+        ...base,
+        presets: [
+          { label: 'May', value: [dayjs('2024-05-01'), dayjs('2024-05-31')] },
+          { label: 'Fn', value: () => [dayjs('2024-06-10'), dayjs('2024-06-01')] },
+        ],
+      },
+    })
+    await wrapper.find('.am-picker-trigger').trigger('click')
+    const chips = [...document.querySelectorAll<HTMLElement>('.am-date-picker-presets .am-button')]
+    expect(chips.map(chip => chip.textContent!.trim())).toEqual(['May', 'Fn'])
+    chips[0].click()
+    await nextTick()
+    expect(tabValues()).toEqual(['2024-05-01', '2024-05-31'])
+    expect(selectedOf()).toEqual(['2024年', '5月', '1日'])
+    expect(wrapper.emitted('calendarChange')!.slice(-1)[0][1]).toEqual(['2024-05-01', '2024-05-31'])
+    expect(wrapper.emitted('change')).toBeUndefined()
+    // the end can never be before the start
+    chips[1].click()
+    await nextTick()
+    expect(tabValues()).toEqual(['2024-06-10', '2024-06-10'])
+    chips[0].click()
+    await nextTick()
+    await clickButton('confirm')
+    expect((wrapper.emitted('change')![0] as any)[1]).toEqual(['2024-05-01', '2024-05-31'])
+  })
+
+  it('renders renderExtraFooter and the popup semantic parts', async () => {
+    mount(DateRangePicker, {
+      props: { ...base, defaultOpen: true, renderExtraFooter: (mode: string) => `extra ${mode}`, classes: { popup: { root: 'my-popup', content: 'my-content', footer: 'my-footer' } } },
+    })
+    await nextTick()
+    const footer = document.querySelector('.am-picker-popup-footer')!
+    expect(footer.textContent).toBe('extra date')
+    expect(footer.classList.contains('my-footer')).toBe(true)
+    expect(document.querySelector('.am-picker-popup')!.classList.contains('my-popup')).toBe(true)
+    expect(document.querySelector('.am-date-picker-view')!.classList.contains('my-content')).toBe(true)
+  })
 })

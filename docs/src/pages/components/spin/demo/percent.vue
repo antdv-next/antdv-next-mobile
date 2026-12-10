@@ -1,15 +1,17 @@
 <docs lang="zh-CN">
-设置 `percent` 后，默认指示符会展示当前进度。
+设置 `percent` 后，默认指示符会展示当前进度；`percent="auto"` 会显示一个预估的、不会走完的进度。
 </docs>
 
 <docs lang="en-US">
-With `percent` set, the default indicator shows the current progress.
+With `percent` set, the default indicator shows the current progress; `percent="auto"` shows an estimated progress that never finishes.
 </docs>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
+const auto = ref(false)
 const percent = ref(0)
+const mergedPercent = computed(() => auto.value ? 'auto' : percent.value)
 let timer: ReturnType<typeof setInterval> | undefined
 
 onMounted(() => {
@@ -21,9 +23,15 @@ onBeforeUnmount(() => clearInterval(timer))
 </script>
 
 <template>
-  <am-flex gap="large" align="center">
-    <am-spin size="small" :percent="percent" />
-    <am-spin :percent="percent" />
-    <am-spin size="large" :percent="percent" :description="`${percent}%`" />
+  <am-flex vertical gap="large">
+    <am-flex gap="small" align="center">
+      <am-switch v-model:checked="auto" />
+      <span>Auto</span>
+    </am-flex>
+    <am-flex gap="large" align="center">
+      <am-spin size="small" :percent="mergedPercent" />
+      <am-spin :percent="mergedPercent" />
+      <am-spin size="large" :percent="mergedPercent" :description="auto ? 'Auto' : `${percent}%`" />
+    </am-flex>
   </am-flex>
 </template>

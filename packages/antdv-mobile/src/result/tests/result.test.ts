@@ -87,4 +87,41 @@ describe('Result', () => {
     expect(wrapper.find('.am-result-extra').classes()).toContain('extra-cls')
     expect(wrapper.find('.am-result-body').classes()).toContain('body-cls')
   })
+
+  it('exposes nativeElement', () => {
+    const wrapper = mount(Result, { props: { title: 'Title' } })
+    expect((wrapper.vm as any).nativeElement).toBe(wrapper.element)
+  })
+
+  it.each(['403', '404', '500'] as const)('has the PRESENTED_IMAGE_%s static', (code) => {
+    const image = Result[`PRESENTED_IMAGE_${code}`]
+    expect(typeof image).toBe('function')
+    // as a (functional) component
+    const standalone = mount(image)
+    expect(standalone.find('svg.am-result-exception').exists()).toBe(true)
+    expect(standalone.find('.am-result-exception-code').text()).toBe(code)
+    // as a render prop of Result
+    const wrapper = mount(Result, { props: { status: 'info', icon: image } })
+    expect(wrapper.find('.am-result-icon svg.am-result-exception').exists()).toBe(true)
+    expect(wrapper.find('.am-result-icon .anticon').exists()).toBe(false)
+  })
+
+  it('forwards attrs of a PRESENTED_IMAGE static to the svg', () => {
+    const wrapper = mount(Result.PRESENTED_IMAGE_500, { attrs: { 'class': 'my-image', 'data-id': 'img' } })
+    expect(wrapper.element.tagName.toLowerCase()).toBe('svg')
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['am-result-exception', 'my-image']))
+    expect(wrapper.attributes('data-id')).toBe('img')
+  })
+
+  it('hides the exception illustration with icon null / false', () => {
+    const hidden = mount(Result, { props: { status: 500, icon: null } })
+    expect(hidden.find('.am-result-icon').exists()).toBe(false)
+    expect(mount(Result, { props: { status: '403', icon: false } }).find('.am-result-exception').exists()).toBe(false)
+  })
+
+  it('falls back to the info icon for an unknown status', () => {
+    const wrapper = mount(Result, { props: { status: 'unknown' as any } })
+    expect(wrapper.find('.am-result-icon .anticon-exclamation-circle').exists()).toBe(true)
+    expect(wrapper.find('.am-result-image').exists()).toBe(false)
+  })
 })

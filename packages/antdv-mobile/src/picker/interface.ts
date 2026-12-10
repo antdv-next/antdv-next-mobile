@@ -10,21 +10,64 @@ import type {
   PickerValue,
 } from '../picker-view/interface'
 
+/** Object form of `allowClear`, same as PC (`tabIndex` is not supported). */
+export interface PickerAllowClearConfig {
+  /** Custom clear icon */
+  clearIcon?: VueNode
+  /** Hide the clear icon without turning `allowClear` off */
+  disabled?: boolean
+  /** `aria-label` of the clear icon, default is the locale text */
+  label?: string
+}
+
+/** Params of the `suffix` render prop / slot. */
+export interface PickerSuffixRenderInfo {
+  open: boolean
+  loading: boolean
+}
+
+/** Semantic parts of the bottom popup (object form of `classes.popup`). */
+export interface PickerFieldPopupSemanticClassNames {
+  /** body of the bottom popup */
+  root?: string
+  /** `cancel · title · confirm` bar */
+  header?: string
+  title?: string
+  /** extra footer (`footer` of PickerPopup) */
+  footer?: string
+}
+
+export interface PickerFieldPopupSemanticStyles {
+  root?: CSSProperties
+  header?: CSSProperties
+  title?: CSSProperties
+  footer?: CSSProperties
+}
+
 export interface PickerFieldSemanticClassNames {
   /** the trigger */
   root?: string
+  prefix?: string
   /** value / placeholder text of the trigger */
   content?: string
+  /** added to `content` while the placeholder is shown */
+  placeholder?: string
   suffix?: string
-  /** body of the bottom popup */
-  popup?: string
+  /** the clear icon */
+  clear?: string
+  /** the bottom popup: a class for its body, or one per part */
+  popup?: string | PickerFieldPopupSemanticClassNames
 }
 
 export interface PickerFieldSemanticStyles {
   root?: CSSProperties
+  prefix?: CSSProperties
   content?: CSSProperties
+  placeholder?: CSSProperties
   suffix?: CSSProperties
-  popup?: CSSProperties
+  clear?: CSSProperties
+  /** the bottom popup: a style for its body, or one per part */
+  popup?: CSSProperties | PickerFieldPopupSemanticStyles
 }
 
 /** Props shared by every "picker field" (Picker / DatePicker / TimePicker / Cascader / Select / Calendar). */
@@ -34,14 +77,18 @@ export interface PickerFieldProps {
   defaultOpen?: boolean
   placeholder?: string
   disabled?: boolean
-  /** Show a clear icon when there is a value */
-  allowClear?: boolean
+  /** Show a clear icon when there is a value. The object form customises the icon. */
+  allowClear?: boolean | PickerAllowClearConfig
   status?: ValidateStatus
   variant?: Variant
   size?: SizeType
   /** Render the built-in input-like trigger. `false`: control the popup with `v-model:open` only. */
   trigger?: boolean
-  /** Suffix icon of the trigger, the `suffixIcon` slot wins. `null` hides it. */
+  /** Content before the value of the trigger, the `prefix` slot wins */
+  prefix?: VueNode
+  /** Suffix of the trigger, the `suffix` slot wins. `null` / `false` hides it. */
+  suffix?: RenderNodeFn<PickerSuffixRenderInfo>
+  /** @deprecated use `suffix` */
   suffixIcon?: VueNode
   id?: string
   /** Title of the popup header, the `title` slot wins */
@@ -58,6 +105,29 @@ export interface PickerFieldProps {
   rootClass?: string
   classes?: PickerFieldSemanticClassNames
   styles?: PickerFieldSemanticStyles
+}
+
+/** Slots every picker field forwards to the shared trigger / popup. */
+export interface PickerFieldSlots {
+  title?: () => any
+  prefix?: () => any
+  suffix?: (info: PickerSuffixRenderInfo) => any
+  /** @deprecated use `suffix` */
+  suffixIcon?: () => any
+}
+
+/** Imperative handle of the built-in trigger (`PickerTrigger`). */
+export interface PickerTriggerExpose {
+  focus: (options?: FocusOptions) => void
+  blur: () => void
+  /** root element of the trigger */
+  nativeElement: HTMLElement | null
+}
+
+/** Imperative handle shared by every picker field (`usePickerField().expose`). */
+export interface PickerFieldExpose extends PickerTriggerExpose {
+  /** toggle the popup, or set it with a boolean */
+  toggle: (open?: boolean) => void
 }
 
 /** Slot params of the default (custom trigger) slot. */
@@ -100,11 +170,11 @@ export interface PickerEmits {
   'clear': []
 }
 
-export interface PickerSlots {
+export type PickerExpose = PickerFieldExpose
+
+export interface PickerSlots extends PickerFieldSlots {
   /** Custom trigger */
   default?: (props: PickerTriggerSlotProps<PickerValue[]> & { items: (PickerOption | undefined)[] }) => any
-  title?: () => any
-  suffixIcon?: () => any
   option?: (info: PickerOptionRenderInfo) => any
   /** Content between the header and the wheels */
   header?: () => any

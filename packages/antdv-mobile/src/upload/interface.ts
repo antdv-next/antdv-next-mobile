@@ -69,10 +69,31 @@ export type UploadCustomRequest = (
 export type UploadBeforeUploadResult = void | boolean | string | Blob | File
 
 export interface UploadShowUploadList {
-  /** Tap a finished image to preview it */
-  showPreviewIcon?: boolean
-  /** Show the delete badge */
-  showRemoveIcon?: boolean
+  /** Tap a finished image to preview it. A function decides per file. */
+  showPreviewIcon?: boolean | ((file: UploadFile) => boolean)
+  /** Show the delete badge. A function decides per file. */
+  showRemoveIcon?: boolean | ((file: UploadFile) => boolean)
+  /** Icon of the delete badge. The `removeIcon` slot wins. */
+  removeIcon?: VNodeChild | ((file: UploadFile) => VNodeChild)
+  /** Content after the file name of the `text` list (file size, time ...). The `extra` slot wins. */
+  extra?: VNodeChild | ((file: UploadFile) => VNodeChild)
+}
+
+/** Accept rule with a JS-side filter (PC: `AcceptConfig`) */
+export interface UploadAcceptConfig {
+  /** Same as the native `accept` attribute */
+  format: string
+  /** `'native'` only relies on the browser; a function decides per picked file (`false` drops it silently) */
+  filter?: 'native' | ((file: UploadRawFile) => boolean)
+}
+
+/** Texts of one instance, merged over the ConfigProvider locale */
+export interface UploadLocale {
+  upload?: string
+  uploading?: string
+  uploadError?: string
+  removeFile?: string
+  previewFile?: string
 }
 
 export interface UploadItemActions {
@@ -102,7 +123,8 @@ export interface UploadProps {
   /** Controlled file list. Supports `v-model:fileList`. */
   fileList?: UploadFile[]
   defaultFileList?: UploadFile[]
-  accept?: string
+  /** Native `accept`, or `{ format, filter }` to also filter picked files in JS */
+  accept?: string | UploadAcceptConfig
   multiple?: boolean
   /** Max number of files. The trigger is hidden once reached; `1` replaces the current file. */
   maxCount?: number
@@ -129,6 +151,10 @@ export interface UploadProps {
   showUploadList?: boolean | UploadShowUploadList
   /** `capture` of the native input: `'user'`, `'environment'` or `true` */
   capture?: boolean | 'user' | 'environment'
+  /** Tapping the trigger opens the file picker. Set `false` to open it yourself with `chooseFile()`. */
+  openFileDialogOnClick?: boolean
+  /** Texts of this instance, merged over the ConfigProvider locale */
+  locale?: UploadLocale
   /** Custom thumbnail generation, resolves the thumbnail URL */
   previewFile?: (file: File | Blob) => PromiseLike<string>
   /** Whether the file is displayed as an image */
@@ -159,6 +185,10 @@ export interface UploadSlots {
   default?: () => any
   itemRender?: (props: { file: UploadFile, index: number, fileList: UploadFile[], actions: UploadItemActions }) => any
   iconRender?: (props: { file: UploadFile, listType: UploadListType }) => any
+  /** icon of the delete badge */
+  removeIcon?: (props: { file: UploadFile }) => any
+  /** content after the file name of the `text` list */
+  extra?: (props: { file: UploadFile }) => any
 }
 
 export interface UploadRef {
@@ -168,4 +198,6 @@ export interface UploadRef {
   upload: (file: UploadFile) => void
   /** abort the request of one file, or of every uploading file */
   abort: (file?: UploadFile) => void
+  /** root element */
+  nativeElement: HTMLDivElement | null
 }

@@ -58,22 +58,24 @@ const mergedLoading = computed(() => props.loading || pending.value)
 const mergedDisabled = computed(() => disabled.value || mergedLoading.value)
 const isSmall = computed(() => (props.size ?? contextSize.value) === 'small')
 
-function commit(next: SwitchCheckedValue, event: MouseEvent | KeyboardEvent) {
+// `update:*` carry the mapped value, `change` / `click` the boolean state (same as antdv-next)
+function commit(next: SwitchCheckedValue, nextChecked: boolean, event: MouseEvent) {
   innerValue.value = next
   emit('update:checked', next)
   emit('update:value', next)
-  emit('change', next, event)
+  emit('change', nextChecked, event)
   formItem.onFieldChange()
 }
 
-function handleClick(event: MouseEvent | KeyboardEvent) {
+function handleClick(event: MouseEvent) {
   if (mergedDisabled.value)
     return
-  const next = checked.value ? mergedUnCheckedValue.value : mergedCheckedValue.value
-  emit('click', next, event)
+  const nextChecked = !checked.value
+  const next = nextChecked ? mergedCheckedValue.value : mergedUnCheckedValue.value
+  emit('click', nextChecked, event)
 
   if (!props.beforeChange) {
-    commit(next, event)
+    commit(next, nextChecked, event)
     return
   }
   let result: ReturnType<NonNullable<SwitchProps['beforeChange']>>
@@ -88,7 +90,7 @@ function handleClick(event: MouseEvent | KeyboardEvent) {
     result
       .then((ok) => {
         if (!unmounted && ok !== false)
-          commit(next, event)
+          commit(next, nextChecked, event)
       })
       .catch(() => {})
       .finally(() => {
@@ -96,7 +98,7 @@ function handleClick(event: MouseEvent | KeyboardEvent) {
       })
   }
   else if (result !== false) {
-    commit(next, event)
+    commit(next, nextChecked, event)
   }
 }
 

@@ -204,6 +204,10 @@
   stroke: var(--am-progress-track-color);
 }
 
+.am-progress-circle .am-progress-circle-step {
+  transition: stroke var(--am-motion-duration-slow);
+}
+
 .am-progress-circle .am-progress-track-success {
   stroke: var(--am-progress-success-color);
 }

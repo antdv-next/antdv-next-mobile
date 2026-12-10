@@ -7,6 +7,7 @@ export type DividerVariant = 'solid' | 'dashed' | 'dotted'
 
 export interface DividerSemanticClassNames {
   root?: string
+  /** The line: both rails of a titled divider, the root element otherwise */
   rail?: string
   content?: string
 }
@@ -18,20 +19,20 @@ export interface DividerSemanticStyles {
 }
 
 export interface DividerProps {
-  /** Direction of the line */
+  /** Direction of the line. Wins over `vertical` and `type` when set */
   orientation?: DividerOrientation
-  /** Alias of `orientation` (kept for antdv-next compatibility) */
+  /** @deprecated Use `orientation` instead (legacy alias, lowest priority) */
   type?: DividerOrientation
-  /** Shortcut of `orientation="vertical"` */
+  /** Shortcut of `orientation="vertical"`; `orientation` wins when both are set */
   vertical?: boolean
-  /** Position of the title inside a horizontal divider */
+  /** Position of the title inside a horizontal divider. `left` / `right` are legacy physical values (mirrored in RTL), prefer `start` / `end` */
   titlePlacement?: DividerTitlePlacement
   /** Shortcut of `variant="dashed"` */
   dashed?: boolean
   variant?: DividerVariant
   /** Vertical spacing of a horizontal divider */
   size?: SizeType
-  /** Show the title as plain (secondary, normal weight) text */
+  /** Show the title as plain (secondary, normal weight) text. Defaults to `true` on mobile (PC: `false`) */
   plain?: boolean
   rootClass?: string
   classes?: DividerSemanticClassNames

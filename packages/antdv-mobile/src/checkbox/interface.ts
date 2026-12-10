@@ -30,6 +30,7 @@ export interface CheckboxProps {
   checkedValue?: CheckboxCheckedValue
   /** Value of `checked` when unchecked, default `false` */
   unCheckedValue?: CheckboxCheckedValue
+  /** Pure style control: shows the dash whenever it is true, also when checked */
   indeterminate?: boolean
   disabled?: boolean
   /** Value used by `Checkbox.Group` */
@@ -93,6 +94,8 @@ export interface CheckboxOptionType {
   required?: boolean
   class?: string
   style?: CSSProperties
+  /** Called when this option is toggled (a field of the option object, like antdv-next) */
+  onChange?: (e: CheckboxChangeEvent) => void
 }
 
 export interface CheckboxGroupSemanticClassNames {

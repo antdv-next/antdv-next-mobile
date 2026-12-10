@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T = any">
 import type { CSSProperties } from 'vue'
 import type { Key } from '../_util/type'
 import type { MasonryEmits, MasonryItemRenderInfo, MasonryItemType, MasonryLayoutInfo, MasonryProps, MasonrySlots } from './interface'
@@ -14,26 +14,26 @@ import '../style'
 import './style/index.css'
 
 interface MasonryEntry {
-  item: MasonryItemType
+  item: MasonryItemType<T>
   index: number
   key: Key
 }
 
 interface MasonryRenderEntry extends MasonryEntry {
   position: MasonryPosition | undefined
-  info: MasonryItemRenderInfo
+  info: MasonryItemRenderInfo<T>
   class: unknown[]
   style: CSSProperties
 }
 
 defineOptions({ name: 'AmMasonry', inheritAttrs: false })
 
-const props = withDefaults(defineProps<MasonryProps>(), {
+const props = withDefaults(defineProps<MasonryProps<T>>(), {
   columns: 2,
   fresh: false,
 })
-const emit = defineEmits<MasonryEmits>()
-defineSlots<MasonrySlots>()
+const emit = defineEmits<MasonryEmits<T>>()
+defineSlots<MasonrySlots<T>>()
 
 const rootRef = ref<HTMLDivElement>()
 
@@ -239,7 +239,7 @@ watch(
   ({ positions, complete }) => {
     if (!entries.value.length || !complete)
       return
-    const sortInfo: MasonryLayoutInfo[] = entries.value.map(({ item, key }) => ({ ...item, key, column: positions.get(key)!.column }))
+    const sortInfo: MasonryLayoutInfo<T>[] = entries.value.map(({ item, key }) => ({ ...item, key, column: positions.get(key)!.column }))
     const signature = sortInfo.map(({ key, column }) => `${typeof key}:${key}:${column}`).join('|')
     if (signature !== lastColumns) {
       lastColumns = signature

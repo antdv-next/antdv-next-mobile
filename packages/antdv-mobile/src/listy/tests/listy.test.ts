@@ -539,3 +539,19 @@ describe('listy util', () => {
     expect(grouped.rowGroups).toEqual([0, 0, 0, 1, 1])
   })
 })
+
+describe('Listy in ConfigProvider', () => {
+  it('virtual: own prop > ConfigProvider > on', () => {
+    const props = { items, rowKey: 'id', height: 200, itemHeight: 40, itemRender }
+    const off = mount(ConfigProvider, {
+      props: { virtual: false },
+      slots: { default: () => h(Listy, props) },
+    })
+    expect(off.findAll('.am-listy-item')).toHaveLength(100)
+    const on = mount(ConfigProvider, {
+      props: { virtual: false },
+      slots: { default: () => h(Listy, { ...props, virtual: true }) },
+    })
+    expect(on.findAll('.am-listy-item')).toHaveLength(10)
+  })
+})

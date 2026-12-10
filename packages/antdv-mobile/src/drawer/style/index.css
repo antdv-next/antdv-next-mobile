@@ -181,3 +181,8 @@
   content: '';
   pointer-events: none;
 }
+
+.am-drawer-mask-blur {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}

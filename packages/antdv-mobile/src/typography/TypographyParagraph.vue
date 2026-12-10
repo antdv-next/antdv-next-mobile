@@ -14,6 +14,7 @@ defineSlots<TypographyBaseSlots>()
     v-bind="props"
     kind="paragraph"
     component="div"
+    @ellipsis="value => emit('ellipsis', value)"
     @expand="(expanded, event) => emit('expand', expanded, event)"
     @update:expanded="expanded => emit('update:expanded', expanded)"
     @copy="event => emit('copy', event)"

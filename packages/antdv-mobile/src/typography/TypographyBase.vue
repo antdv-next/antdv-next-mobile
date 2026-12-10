@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { TypographyBaseEmits, TypographyBaseProps, TypographyBaseSlots, TypographyCopyConfig, TypographyEllipsisConfig, TypographyTitleLevel } from './interface'
 import { CheckOutlined, CopyOutlined } from '@antdv-next/icons'
-import { computed, onBeforeUnmount, onMounted, onUpdated, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, onUpdated, ref, watch } from 'vue'
+import Spinner from '../_base/Spinner.vue'
 import { isRenderable } from '../_util'
 import { useControlled } from '../_util/hooks'
 import RenderNode from '../_util/RenderNode'
@@ -11,7 +12,7 @@ import Decorate from './Decorate'
 import '../style'
 import './style/index.css'
 
-/** Internal: shared implementation of Text / Title / Paragraph. */
+/** Internal: shared implementation of Text / Title / Paragraph / Link. */
 defineOptions({ name: 'AmTypographyBase', inheritAttrs: false })
 
 const props = withDefaults(defineProps<TypographyInternalProps>(), {
@@ -25,7 +26,7 @@ defineSlots<TypographyBaseSlots>()
 
 interface TypographyInternalProps extends TypographyBaseProps {
   component: string
-  kind: 'text' | 'title' | 'paragraph'
+  kind: 'text' | 'title' | 'paragraph' | 'link'
   level?: TypographyTitleLevel
 }
 
@@ -79,7 +80,7 @@ const overflowed = ref(false)
 
 function measure() {
   const el = contentRef.value
-  if (!el || !collapsed.value || !expandable.value) {
+  if (!el || !collapsed.value) {
     overflowed.value = false
     return
   }
@@ -96,12 +97,23 @@ onMounted(() => {
   }
 })
 onUpdated(measure)
+// keep the last config: turning `ellipsis` off still has to report `false` to its `onEllipsis`
+let ellipsisCallback: TypographyEllipsisConfig['onEllipsis']
+watch(() => ellipsisConfig.value?.onEllipsis, (fn) => {
+  if (ellipsisConfig.value)
+    ellipsisCallback = fn
+}, { immediate: true })
+watch(overflowed, (value) => {
+  emit('ellipsis', value)
+  ellipsisCallback?.(value)
+})
 onBeforeUnmount(() => observer?.disconnect())
 
 function toggleExpand(event: MouseEvent) {
   const next = !expanded.value
   setExpanded(next)
   emit('expand', next, event)
+  ellipsisConfig.value?.onExpand?.(event, { expanded: next })
 }
 
 const showCollapse = computed(() => !!ellipsisConfig.value && expandable.value === 'collapsible' && expanded.value)
@@ -113,6 +125,7 @@ const copyConfig = computed<TypographyCopyConfig | undefined>(() => {
   return typeof props.copyable === 'object' ? props.copyable : {}
 })
 const copied = ref(false)
+const copyLoading = ref(false)
 let copyTimer: ReturnType<typeof setTimeout> | undefined
 
 const copyIcon = computed(() => {
@@ -133,13 +146,34 @@ function getRenderedText() {
 async function handleCopy(event: MouseEvent) {
   event.preventDefault()
   event.stopPropagation()
-  if (props.disabled)
+  if (props.disabled || copyLoading.value)
     return
-  const { text } = copyConfig.value ?? {}
-  const value = typeof text === 'function' ? await text() : text
-  await copyText(value ?? getRenderedText().trim())
+  const { text, onCopy } = copyConfig.value ?? {}
+  let success = false
+  try {
+    let value: string | undefined
+    if (typeof text === 'function') {
+      // only an async source is worth a loading state
+      copyLoading.value = true
+      value = await text()
+    }
+    else {
+      value = text
+    }
+    success = await copyText(value ?? getRenderedText().trim())
+  }
+  catch {
+    success = false
+  }
+  finally {
+    copyLoading.value = false
+  }
+  // a failed clipboard write (http page, WebView, lost user activation) is not a copy
+  if (!success)
+    return
   copied.value = true
   emit('copy', event)
+  onCopy?.(event)
   clearTimeout(copyTimer)
   copyTimer = setTimeout(() => {
     copied.value = false
@@ -158,7 +192,7 @@ const classNames = computed(() => [
     'am-typography-ellipsis': collapsed.value,
     'am-typography-ellipsis-single-line': collapsed.value && singleLine.value,
     'am-typography-ellipsis-multiple-line': collapsed.value && !singleLine.value,
-    'am-typography-ellipsis-overflowed': collapsed.value && overflowed.value,
+    'am-typography-ellipsis-overflowed': collapsed.value && overflowed.value && !!expandable.value,
   },
   props.rootClass,
   props.classes?.root,
@@ -243,15 +277,16 @@ const classNames = computed(() => [
       v-if="copyConfig"
       type="button"
       class="am-typography-action am-typography-copy"
-      :class="[{ 'am-typography-copy-success': copied }, classes?.action]"
+      :class="[{ 'am-typography-copy-success': copied, 'am-typography-copy-loading': copyLoading }, classes?.action]"
       :style="styles?.action"
       :disabled="disabled || undefined"
       :aria-label="copied ? locale.copied : locale.copy"
       @click="handleCopy"
     >
-      <slot name="copyIcon" :copied="copied">
+      <slot name="copyIcon" :copied="copied" :loading="copyLoading">
         <RenderNode v-if="isRenderable(copyIcon)" :node="copyIcon" />
         <CheckOutlined v-else-if="copied" />
+        <Spinner v-else-if="copyLoading" />
         <CopyOutlined v-else />
       </slot>
     </button>

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type { WatermarkEmits, WatermarkProps, WatermarkSlots } from './interface'
-import type { ResolvedFont } from './utils'
+import type { ResolvedFont, WatermarkContentLine } from './utils'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { cancelRaf, raf } from '../_util'
 import { useConfig } from '../config-provider/context'
-import { getCanvasContext, getClips, getLayerStyle, getMarkSize } from './utils'
+import { getCanvasContext, getClips, getContentLines, getLayerStyle, getMarkSize } from './utils'
 import '../style'
 import './style/index.css'
 
@@ -21,7 +21,7 @@ defineSlots<WatermarkSlots>()
 const FALLBACK_COLOR = 'rgba(0, 0, 0, 0.15)'
 
 const config = useConfig()
-const rootRef = ref<HTMLElement>()
+const rootRef = ref<HTMLDivElement>()
 
 let layer: HTMLElement | undefined
 let observer: MutationObserver | undefined
@@ -31,7 +31,7 @@ let renderId = 0
 function resolveFont(): ResolvedFont {
   const font = props.font ?? {}
   // The default color is a css variable so that it follows the theme (dark mode): read its resolved value.
-  let color = font.color
+  let color: ResolvedFont['color'] | undefined = font.color
   if (!color && layer)
     color = getComputedStyle(layer).color
   return {
@@ -48,7 +48,7 @@ function withoutObserver(fn: () => void) {
   observer?.disconnect()
   fn()
   if (observer && rootRef.value) {
-    observer.observe(rootRef.value, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] })
+    observer.observe(rootRef.value, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] })
   }
 }
 
@@ -86,6 +86,7 @@ function applyLayer(base64Url: string, markWidth: number) {
     'opacity': '1',
   }
   el.className = 'am-watermark-layer'
+  el.removeAttribute('hidden')
   el.setAttribute('style', Object.keys(style).map(key => `${key}: ${style[key]} !important;`).join(' '))
 }
 
@@ -110,21 +111,21 @@ function render() {
       layer.className = 'am-watermark-layer'
   })
 
-  const font = resolveFont()
+  const lines = getContentLines(props.content, resolveFont())
+  const hasText = lines.some(line => line.text !== '')
   const ratio = window.devicePixelRatio || 1
   const [gapX, gapY] = props.gap
   const [markWidth, markHeight] = getMarkSize(ctx, {
     width: props.width,
     height: props.height,
     image: props.image,
-    content: props.content,
-    font,
+    lines,
   })
 
-  const draw = (content: string | string[] | HTMLImageElement) => {
+  const draw = (content: WatermarkContentLine[] | HTMLImageElement) => {
     if (id !== renderId)
       return
-    const clips = getClips(content, props.rotate, ratio, markWidth, markHeight, font, gapX, gapY)
+    const clips = getClips(content, props.rotate, ratio, markWidth, markHeight, gapX, gapY)
     if (!clips)
       return
     withoutObserver(() => applyLayer(clips[0], clips[1]))
@@ -134,13 +135,13 @@ function render() {
     const img = new Image()
     img.onload = () => draw(img)
     // fall back to the text when the image fails to load
-    img.onerror = () => draw(props.content ?? '')
+    img.onerror = () => draw(lines)
     img.crossOrigin = 'anonymous'
     img.referrerPolicy = 'no-referrer'
     img.src = props.image
   }
-  else if (props.content !== undefined && props.content !== '') {
-    draw(props.content)
+  else if (hasText) {
+    draw(lines)
   }
   else {
     removeLayer()
@@ -199,6 +200,8 @@ watch(
 )
 
 defineExpose({
+  /** The root element. */
+  nativeElement: rootRef,
   /** Re-draws the watermark, e.g. after switching the theme with a class on `<html>`. */
   render,
 })

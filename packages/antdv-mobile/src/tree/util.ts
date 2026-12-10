@@ -1,5 +1,5 @@
 import type { Key } from '../_util/type'
-import type { TreeCheckedKeys, TreeDataNode, TreeFieldNames } from './interface'
+import type { TreeCheckedKeys, TreeDataEntity, TreeDataNode, TreeFieldNames } from './interface'
 
 export interface TreeResolvedFieldNames {
   title: string
@@ -7,19 +7,8 @@ export interface TreeResolvedFieldNames {
   children: string
 }
 
-export interface TreeEntity {
-  key: Key
-  /** the node of `treeData` */
-  node: TreeDataNode
-  parent?: TreeEntity
-  children: TreeEntity[]
-  /** depth, `0` for root nodes */
-  level: number
-  /** index among its siblings */
-  index: number
-  /** `0-1-2` */
-  pos: string
-}
+/** internal name of the public `TreeDataEntity` (one shape, also returned by `useTree().getPath()`) */
+export type TreeEntity = TreeDataEntity
 
 export interface TreeEntities {
   keyEntities: Map<Key, TreeEntity>

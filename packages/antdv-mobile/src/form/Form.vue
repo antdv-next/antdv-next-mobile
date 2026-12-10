@@ -3,6 +3,8 @@ import type {
   FormEmits,
   FormFieldData,
   FormFieldError,
+  FormFilterFunc,
+  FormGetFieldsValueConfig,
   FormInstance,
   FormInternalNamePath,
   FormNamePath,
@@ -13,14 +15,16 @@ import type {
   FormValidateOptions,
 } from './interface'
 import type { FormFieldEntity } from './internal'
-import { computed, inject, provide, ref } from 'vue'
+import type { FormHookEntry } from './useForm'
+import { computed, getCurrentInstance, inject, onBeforeUnmount, onMounted, provide, ref, toRaw, watch } from 'vue'
 import { inBrowser } from '../_util'
 import RenderNode from '../_util/RenderNode'
 import { configContextKey, disabledContextKey, useConfig } from '../config-provider/context'
 import { useLocale } from '../locale'
 import { variantContextKey } from './context'
 import { defaultScrollOptions, formInternalContextKey } from './internal'
-import { allPromiseFinish, cloneValue, getNamePath, getValue, isEqualValue, isSameNamePath, mergeMessages, setValue } from './utils'
+import { formHookRegistryKey, formInstanceContextKey } from './useForm'
+import { allPromiseFinish, clonePayloadValue, cloneValue, deleteValue, getNamePath, getValue, isEqualValue, isUnsafeNamePath, matchNamePath, mergeMessages, mergeModelValue, setValue } from './utils'
 import '../style'
 import './style/index.css'
 
@@ -33,6 +37,7 @@ const props = withDefaults(defineProps<FormProps>(), {
   requiredMark: true,
   validateTrigger: undefined,
   scrollToFirstError: false,
+  preserve: true,
   mode: 'default',
   header: undefined,
   footer: undefined,
@@ -72,11 +77,11 @@ function removeField(field: FormFieldEntity) {
     fields.splice(index, 1)
 }
 
-function getFieldEntities(nameList?: FormInternalNamePath[]) {
+function getFieldEntities(nameList?: FormInternalNamePath[], partialMatch = false) {
   const named = fields.filter(field => field.namePath().length)
   if (!nameList)
     return named
-  return named.filter(field => nameList.some(name => isSameNamePath(name, field.namePath())))
+  return named.filter(field => nameList.some(name => matchNamePath(field.namePath(), name, partialMatch)))
 }
 
 function toNameList(nameList?: FormNamePath[]) {
@@ -95,12 +100,47 @@ function pickValues(nameList: FormInternalNamePath[]) {
   return values
 }
 
-function getFieldsValue(nameList?: FormNamePath[] | true) {
-  if (nameList === true)
+function getFieldsValue(nameList?: FormNamePath[] | true | FormGetFieldsValueConfig, filterFunc?: FormFilterFunc) {
+  const hasNameList = nameList === true || Array.isArray(nameList)
+  const filter = hasNameList ? filterFunc : nameList?.filter
+  if (nameList === true && !filter)
     return cloneValue(props.model ?? {})
-  if (Array.isArray(nameList))
-    return pickValues(nameList.map(getNamePath))
-  return pickValues(getFieldEntities().map(field => field.namePath()))
+
+  const entities = getFieldEntities()
+  const isMatched = (field: FormFieldEntity) => !filter || filter({ ...field.getMeta(), name: field.namePath() })
+  const filtered: FormInternalNamePath[] = []
+
+  if (Array.isArray(nameList)) {
+    nameList.forEach((name) => {
+      const namePath = getNamePath(name)
+      // A parent path is narrowed to the registered fields below it.
+      const matched = entities.filter(field => matchNamePath(field.namePath(), namePath, true))
+      matched.forEach((field) => {
+        if (isMatched(field))
+          filtered.push(field.namePath())
+      })
+      if (!matched.length && (!filter || filter(null)))
+        filtered.push(namePath)
+    })
+  }
+  else {
+    entities.forEach((field) => {
+      if (isMatched(field))
+        filtered.push(field.namePath())
+    })
+  }
+  return pickValues(filtered)
+}
+
+function getFields(nameList?: FormInternalNamePath[]): FormFieldData[] {
+  return getFieldEntities(nameList).map((field) => {
+    const name = field.namePath()
+    return { ...field.getMeta(), name, value: getValue(props.model, name) }
+  })
+}
+
+function triggerFieldsChange(nameList?: FormInternalNamePath[]) {
+  emit('fieldsChange', getFields(nameList), getFields())
 }
 
 function getFieldsError(nameList?: FormNamePath[]): FormFieldError[] {
@@ -133,30 +173,66 @@ function clearValidate(nameList?: FormNamePath[]) {
 }
 
 function triggerValuesChange(namePath: FormInternalNamePath, value: any) {
-  if (!props.model)
-    return
-  const changedValues: Record<string, any> = {}
-  setValue(changedValues, namePath, value)
-  emit('valuesChange', changedValues, props.model)
+  if (props.model) {
+    const changedValues: Record<string, any> = {}
+    setValue(changedValues, namePath, value)
+    emit('valuesChange', changedValues, props.model)
+  }
+  triggerFieldsChange([namePath])
+}
+
+/**
+ * A write through the instance is reported once, synchronously. Every field whose value it really
+ * changed (the written path, the fields below it and the ones above it) also watches its value, so it
+ * is told not to report the change again. Returns the paths of those fields.
+ */
+function writeModel(write: () => void, changedValues: Record<string, any>) {
+  const model = props.model!
+  const snapshots = getFieldEntities().map(field => [field, cloneValue(getValue(model, field.namePath()))] as const)
+  write()
+  const changed: FormInternalNamePath[] = []
+  snapshots.forEach(([field, prev]) => {
+    const next = getValue(model, field.namePath())
+    if (isEqualValue(prev, next))
+      return
+    field.muteValuesChange(next)
+    changed.push(field.namePath())
+  })
+  emit('valuesChange', changedValues, model)
+  return changed
 }
 
 function setFieldValue(name: FormNamePath, value: any) {
-  if (!props.model)
-    return
   const namePath = getNamePath(name)
-  setValue(props.model, namePath, value)
-  triggerValuesChange(namePath, value)
+  if (!props.model || !namePath.length || isUnsafeNamePath(namePath))
+    return
+  const changedValues: Record<string, any> = {}
+  setValue(changedValues, namePath, value)
+  const changed = writeModel(() => setValue(props.model, namePath, value), changedValues)
+  triggerFieldsChange([namePath, ...changed])
 }
 
 function setFieldsValue(values: Record<string, any>) {
   if (!props.model)
     return
-  Object.keys(values || {}).forEach((key) => {
-    setValue(props.model, [key], values[key])
-  })
+  const changed = writeModel(() => mergeModelValue(props.model!, values), clonePayloadValue(values ?? {}))
+  if (changed.length)
+    triggerFieldsChange(changed)
+}
+
+/** Drops the value of an unmounted field once no other field owns the same path. */
+function removeFieldValue(field: FormFieldEntity) {
+  if (field.isPreserve() ?? props.preserve ?? true)
+    return
+  const namePath = field.namePath()
+  if (!namePath.length || !props.model || getFieldEntities([namePath]).length)
+    return
+  deleteValue(props.model, namePath)
 }
 
 function setFields(data: FormFieldData[]) {
+  const changedValues: Record<string, any> = {}
+  const writes: (() => void)[] = []
   data.forEach((item) => {
     const namePath = getNamePath(item.name)
     const target = getFieldEntities([namePath])[0]
@@ -169,9 +245,14 @@ function setFields(data: FormFieldData[]) {
         validating: item.validating ?? meta.validating,
       })
     }
-    if (Object.prototype.hasOwnProperty.call(item, 'value') && props.model)
-      setValue(props.model, namePath, item.value)
+    if (Object.prototype.hasOwnProperty.call(item, 'value') && props.model && namePath.length && !isUnsafeNamePath(namePath)) {
+      setValue(changedValues, namePath, item.value)
+      writes.push(() => setValue(props.model, namePath, item.value))
+    }
   })
+  if (writes.length)
+    writeModel(() => writes.forEach(write => write()), changedValues)
+  triggerFieldsChange()
 }
 
 function validateFields(arg1?: FormNamePath[] | FormValidateOptions, arg2?: FormValidateOptions): Promise<Record<string, any>> {
@@ -179,7 +260,7 @@ function validateFields(arg1?: FormNamePath[] | FormValidateOptions, arg2?: Form
   const options = (Array.isArray(arg1) ? arg2 : arg1) ?? {}
   const provideNameList = !!nameList?.length
   const requested = provideNameList ? nameList!.map(getNamePath) : undefined
-  const entities = getFieldEntities(requested)
+  const entities = getFieldEntities(requested, options.recursive)
   const namePathList = requested ?? entities.map(field => field.namePath())
   const snapshot = pickValues(namePathList)
   const promiseList: Promise<FormFieldError>[] = []
@@ -302,6 +383,8 @@ provide(formInternalContextKey, {
   removeField,
   onValidate: (name, status, errors) => emit('validate', name, status, errors),
   triggerValuesChange,
+  triggerFieldsChange,
+  removeFieldValue,
 })
 
 const classNames = computed(() => [
@@ -342,6 +425,51 @@ const instance: FormInstance = {
 }
 
 defineExpose(instance)
+provide(formInstanceContextKey, instance)
+
+// ---------- `useForm()` instances of the ancestors ----------
+const hookRegistry = inject(formHookRegistryKey, null)
+const vm = getCurrentInstance()
+let boundEntry: FormHookEntry | undefined
+
+onMounted(() => {
+  if (!hookRegistry || !vm)
+    return
+  const entries = hookRegistry.entries
+  // Template refs are set before `mounted`: an explicitly bound form does not consume another entry.
+  if (entries.some(entry => !!entry.instanceRef.value && (entry.instanceRef.value === instance || (entry.instanceRef.value as any).$ === vm)))
+    return
+  const entry = (props.name ? entries.find(item => item.boundBy === undefined && item.name === props.name) : undefined)
+    ?? entries.find(item => item.boundBy === undefined && item.name === undefined)
+  if (entry) {
+    entry.boundBy = vm.uid
+    entry.instanceRef.value = instance
+    boundEntry = entry
+  }
+})
+
+onBeforeUnmount(() => {
+  const model = props.model
+  if (props.clearOnDestroy && model) {
+    Object.keys(toRaw(model)).forEach((key) => {
+      delete model[key]
+    })
+  }
+  if (boundEntry && vm && boundEntry.boundBy === vm.uid) {
+    boundEntry.boundBy = undefined
+    boundEntry.instanceRef.value = undefined
+    boundEntry = undefined
+  }
+})
+
+watch(
+  () => props.rules,
+  () => {
+    if (props.validateOnRuleChange)
+      validateFields().catch(e => e)
+  },
+  { deep: true },
+)
 </script>
 
 <template>

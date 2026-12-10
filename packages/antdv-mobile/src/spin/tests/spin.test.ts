@@ -142,4 +142,62 @@ describe('Spin', () => {
     expect(wrapper.find('.am-spin-description').classes()).toContain('desc')
     expect(wrapper.find('.am-spin-description').attributes('style')).toContain('color: red')
   })
+
+  it('simulates a never finishing progress with percent="auto"', async () => {
+    vi.useFakeTimers()
+    const wrapper = mount(Spin, { props: { percent: 'auto' } })
+    const offset = () => Number(wrapper.find('.am-spin-icon-track').attributes('stroke-dashoffset'))
+    const full = Math.PI * 40
+    expect(wrapper.find('.am-spin-icon-progress').exists()).toBe(true)
+    expect(offset()).toBeCloseTo(full, 3)
+
+    vi.advanceTimersByTime(200)
+    await nextTick()
+    // 0 -> 5%
+    expect(offset()).toBeCloseTo(full * 0.95, 3)
+
+    vi.advanceTimersByTime(200 * 2000)
+    await nextTick()
+    expect(offset()).toBeGreaterThan(0)
+    expect(offset()).toBeLessThan(full * 0.04)
+
+    // restarts from 0 when spinning again
+    await wrapper.setProps({ spinning: false })
+    // the simulation stops with the spinner
+    expect(vi.getTimerCount()).toBe(0)
+    await wrapper.setProps({ spinning: true })
+    expect(vi.getTimerCount()).toBe(1)
+    expect(offset()).toBeCloseTo(full, 3)
+
+    // a number takes over and stops the simulation
+    await wrapper.setProps({ percent: 50 })
+    expect(vi.getTimerCount()).toBe(0)
+    expect(offset()).toBeCloseTo(full / 2, 3)
+    vi.useRealTimers()
+  })
+
+  it('percent="auto" waits for the delay and stops on unmount', async () => {
+    vi.useFakeTimers()
+    const wrapper = mount(Spin, { props: { percent: 'auto', delay: 300 } })
+    const offset = () => Number(wrapper.find('.am-spin-icon-track').attributes('stroke-dashoffset'))
+    vi.advanceTimersByTime(299)
+    await nextTick()
+    expect(offset()).toBeCloseTo(Math.PI * 40, 3)
+    vi.advanceTimersByTime(1)
+    await nextTick()
+    vi.advanceTimersByTime(200)
+    await nextTick()
+    expect(offset()).toBeCloseTo(Math.PI * 40 * 0.95, 3)
+    wrapper.unmount()
+    expect(vi.getTimerCount()).toBe(0)
+    vi.useRealTimers()
+  })
+
+  it('exposes nativeElement', () => {
+    const standalone = mount(Spin)
+    expect(standalone.vm.nativeElement).toBe(standalone.element)
+    const nested = mount(Spin, { slots: { default: () => h('p', 'content') } })
+    expect(nested.vm.nativeElement).toBe(nested.element)
+    expect(nested.classes()).toContain('am-spin-wrapper')
+  })
 })

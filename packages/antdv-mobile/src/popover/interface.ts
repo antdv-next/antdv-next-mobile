@@ -75,6 +75,8 @@ export interface PopoverProps {
 export interface PopoverEmits {
   'update:open': [open: boolean]
   'openChange': [open: boolean]
+  /** Fired once the show / hide animation has finished */
+  'afterOpenChange': [open: boolean]
   'action': [action: PopoverAction, index: number]
 }
 
@@ -88,6 +90,12 @@ export interface PopoverSlots {
 export interface PopoverExpose {
   show: () => void
   hide: () => void
-  /** Re-compute the position (e.g. after the trigger moved) */
+  /** Re-compute the position (e.g. after the trigger moved or the content resized). Same name as PC. */
+  forceAlign: () => void
+  /** Mobile alias of `forceAlign` */
   updatePosition: () => void
+  /** The `.am-popover-trigger` node wrapping the trigger element */
+  nativeElement: HTMLElement | undefined
+  /** The `.am-popover` popup root, `undefined` until the popover was opened once */
+  popupElement: HTMLElement | undefined
 }

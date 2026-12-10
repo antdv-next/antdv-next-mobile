@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { MessageHolderProps } from './interface'
+import type { MessageHolderProps, MessageNotice } from './interface'
 import { CheckCircleFilled, CloseCircleFilled, ExclamationCircleFilled, InfoCircleFilled } from '@antdv-next/icons'
 import { computed, onMounted, ref } from 'vue'
 import { Portal, Spinner } from '../_base'
@@ -37,6 +37,26 @@ const rootStyle = computed(() => {
   ]
 })
 
+// A tap also fires emulated mouse events after `touchend`; without a `mouseleave` they would
+// keep the message paused forever, so mouse events right after a touch are ignored.
+const TOUCH_MOUSE_GAP = 1000
+let lastTouch = 0
+
+function onTouchStart(notice: MessageNotice) {
+  lastTouch = Date.now()
+  notice.onHold?.()
+}
+
+function onTouchEnd(notice: MessageNotice) {
+  lastTouch = Date.now()
+  notice.onRelease?.()
+}
+
+function onMouseEnter(notice: MessageNotice) {
+  if (Date.now() - lastTouch > TOUCH_MOUSE_GAP)
+    notice.onHold?.()
+}
+
 defineExpose({
   nativeElement: rootRef,
 })
@@ -48,8 +68,8 @@ defineExpose({
       ref="rootRef"
       v-bind="$attrs"
       class="am-message"
-      :class="theme.class"
-      :style="[theme.style, rootStyle]"
+      :class="[theme.class, classes?.list]"
+      :style="[theme.style, styles?.list, rootStyle]"
       :dir="theme.dir"
     >
       <!-- `appear`: the static holder is mounted by the first call, with its notice already in the list -->
@@ -58,19 +78,33 @@ defineExpose({
           v-for="notice in notices"
           :key="notice.id"
           class="am-message-notice"
-          :class="[notice.type ? `am-message-notice-${notice.type}` : undefined, notice.class]"
-          :style="notice.style"
+          :class="[notice.type ? `am-message-notice-${notice.type}` : undefined, notice.classes?.root, notice.class]"
+          :style="[notice.styles?.root, notice.style]"
         >
           <div
             class="am-message-notice-content"
+            :class="notice.classes?.wrapper"
+            :style="notice.styles?.wrapper"
             :role="notice.type === 'error' ? 'alert' : 'status'"
             @click="notice.onClick?.($event)"
+            @touchstart.passive="onTouchStart(notice)"
+            @touchend="onTouchEnd(notice)"
+            @touchcancel="onTouchEnd(notice)"
+            @mouseenter="onMouseEnter(notice)"
+            @mouseleave="notice.onRelease?.()"
           >
-            <span v-if="isRenderable(notice.icon) || notice.type" class="am-message-icon">
+            <span
+              v-if="isRenderable(notice.icon) || notice.type"
+              class="am-message-icon"
+              :class="notice.classes?.icon"
+              :style="notice.styles?.icon"
+            >
               <RenderNode v-if="isRenderable(notice.icon)" :node="notice.icon" />
               <component :is="icons[notice.type]" v-else-if="notice.type" />
             </span>
-            <span class="am-message-text"><RenderNode :node="notice.content" /></span>
+            <span class="am-message-text" :class="notice.classes?.title" :style="notice.styles?.title">
+              <RenderNode :node="notice.content" />
+            </span>
           </div>
         </div>
       </TransitionGroup>

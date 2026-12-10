@@ -48,6 +48,22 @@ describe('Space', () => {
     expect(vertical.classes()).not.toContain('am-space-align-center')
   })
 
+  it('orientation wins over vertical, which wins over direction (PC precedence)', () => {
+    const mountWith = (props: Record<string, unknown>) => mount(Space, { props, slots: { default: items } })
+    expect(mountWith({ orientation: 'horizontal', vertical: true }).classes()).toContain('am-space-horizontal')
+    expect(mountWith({ orientation: 'vertical', vertical: false }).classes()).toContain('am-space-vertical')
+    expect(mountWith({ vertical: false, direction: 'vertical' }).classes()).toContain('am-space-horizontal')
+    expect(mountWith({ vertical: true, direction: 'horizontal' }).classes()).toContain('am-space-vertical')
+  })
+
+  it('accepts the PC preset name medium as middle', () => {
+    const wrapper = mount(Space, { props: { size: 'medium' }, slots: { default: items } })
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['am-space-gap-col-middle', 'am-space-gap-row-middle']))
+    expect(wrapper.attributes('style') ?? '').not.toContain('gap')
+    const tuple = mount(Space, { props: { size: ['medium', 'large'] }, slots: { default: items } })
+    expect(tuple.classes()).toEqual(expect.arrayContaining(['am-space-gap-col-middle', 'am-space-gap-row-large']))
+  })
+
   it('supports preset / number / string / tuple size', () => {
     const preset = mount(Space, { props: { size: 'large' }, slots: { default: items } })
     expect(preset.classes()).toEqual(expect.arrayContaining(['am-space-gap-col-large', 'am-space-gap-row-large']))

@@ -391,6 +391,35 @@ describe('Tour', () => {
     expect(q('.am-tour-close')).toBeNull()
   })
 
+  it('closable forwards aria-* / data-* / role to the close button', async () => {
+    const wrapper = mountTour({
+      open: true,
+      closable: { 'aria-label': 'Skip tour', 'data-testid': 'tour-close', 'role': 'link', 'closeIcon': 'x', 'title': 'no' } as any,
+      steps: [
+        { title: 'a' },
+        { title: 'b', closable: { 'aria-label': 'Skip step', 'aria-describedby': 'hint' } },
+        { title: 'c', closable: true },
+      ],
+    })
+    await flush()
+    const close = () => q('.am-tour-close')!
+    expect(close().getAttribute('aria-label')).toBe('Skip tour')
+    expect(close().getAttribute('data-testid')).toBe('tour-close')
+    expect(close().getAttribute('role')).toBe('link')
+    expect(close().hasAttribute('title')).toBe(false)
+    expect(close().hasAttribute('closeicon')).toBe(false)
+    expect(close().getAttribute('type')).toBe('button')
+    // the step config replaces the one of the tour
+    await click('.am-tour-next-btn')
+    expect(close().getAttribute('aria-label')).toBe('Skip step')
+    expect(close().getAttribute('aria-describedby')).toBe('hint')
+    expect(close().hasAttribute('data-testid')).toBe(false)
+    await click('.am-tour-next-btn')
+    expect(close().getAttribute('aria-label')).toBe('关闭')
+    await click('.am-tour-close')
+    expect(wrapper.emitted('close')).toEqual([[2]])
+  })
+
   it('renders cover, and hides empty parts', async () => {
     mountTour({
       open: true,
@@ -426,6 +455,35 @@ describe('Tour', () => {
     await click('.am-tour-prev-btn')
     expect(onPrev).toHaveBeenCalledTimes(1)
     expect(wrapper.emitted('change')).toEqual([[1], [0]])
+  })
+
+  it('nextButtonProps / prevButtonProps forward the other Button props', async () => {
+    const onNext = vi.fn()
+    const steps: TourStepItem[] = [
+      { title: 'a', nextButtonProps: { disabled: true, onClick: onNext, children: 'Wait' } },
+      { title: 'b', prevButtonProps: { danger: true }, nextButtonProps: { loading: true, size: 'middle' } },
+    ]
+    const wrapper = mount(Tour, { props: { open: true, steps }, attachTo: document.body })
+    await flush()
+    const next = () => q<HTMLButtonElement>('.am-tour-next-btn')!
+    expect(next().disabled).toBe(true)
+    expect(next().classList.contains('am-button-sm')).toBe(true)
+    // `children` / `onClick` never reach the DOM
+    expect(next().hasAttribute('children')).toBe(false)
+    await click('.am-tour-next-btn')
+    expect(onNext).not.toHaveBeenCalled()
+    expect(wrapper.emitted('change')).toBeUndefined()
+
+    await wrapper.setProps({ steps: [{ title: 'a', nextButtonProps: { onClick: onNext } }, steps[1]] })
+    await flush()
+    expect(next().disabled).toBe(false)
+    await click('.am-tour-next-btn')
+    expect(onNext).toHaveBeenCalledTimes(1)
+    // rest props win over the tour defaults (size / type), like PC
+    expect(next().classList.contains('am-button-loading')).toBe(true)
+    expect(next().classList.contains('am-button-sm')).toBe(false)
+    const prev = q('.am-tour-prev-btn')!
+    expect(prev.classList.contains('am-button-color-danger')).toBe(true)
   })
 
   it('indicatorsRender / actionsRender props', async () => {
@@ -581,6 +639,18 @@ describe('Tour', () => {
     const wrapper = mount({ render: () => h('div', { class: 'host' }, [h(Tour, { open: true, steps: createSteps(), getPopupContainer: false })]) }, { attachTo: document.body })
     await flush()
     expect(wrapper.find('.host .am-tour').exists()).toBe(true)
+  })
+
+  it('without getPopupContainer it mounts into the popup container of ConfigProvider', async () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    mount(ConfigProvider, {
+      props: { getPopupContainer: () => container },
+      slots: { default: () => h(Tour, { open: true, steps: createSteps() }) },
+      attachTo: document.body,
+    })
+    await flush()
+    expect(container.querySelector('.am-tour')).not.toBeNull()
   })
 })
 

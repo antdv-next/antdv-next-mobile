@@ -46,6 +46,22 @@ group:
 | subTitle | 副标题 |
 | extra | 操作区 |
 
+### 方法 {#methods}
+
+| 名称 | 说明 | 类型 |
+| --- | --- | --- |
+| nativeElement | 根节点 DOM 元素 | `HTMLDivElement \| undefined` |
+
+### 静态属性 {#statics}
+
+| 名称 | 说明 |
+| --- | --- |
+| `Result.PRESENTED_IMAGE_403` | 内置 403 插图 |
+| `Result.PRESENTED_IMAGE_404` | 内置 404 插图 |
+| `Result.PRESENTED_IMAGE_500` | 内置 500 插图 |
+
+可作为组件单独渲染，或传给任意渲染属性，例如 `<am-empty :image="Result.PRESENTED_IMAGE_404" />`。
+
 ## 主题变量 {#design-token}
 
 | 变量 | 说明 | 默认值 |
@@ -61,6 +77,8 @@ group:
 ## 与 PC 端的差异 {#diff}
 
 - 操作区 `extra` 位于补充内容之后（PC 端在补充内容之前），符合移动端主操作置于页面下方的习惯。
-- 403 / 404 / 500 使用移动端重新绘制的轻量插图，颜色来自设计变量，暗色模式下自动适配。
-- `icon` 额外支持 `false` / `null`，用于隐藏图标。
+- 403 / 404 / 500 使用移动端重新绘制的轻量插图，颜色来自设计变量，暗色模式下自动适配；`Result.PRESENTED_IMAGE_403 / 404 / 500` 对应这套插图，是渲染函数，用法与 PC 一致。
+- 自定义 `icon`（含 `false` / `null`）对 403 / 404 / 500 同样生效，可替换或隐藏内置插图；PC 端异常状态始终显示内置插图。
+- 未知的 `status` 回退为 `info` 图标。
+- `classes` / `styles` 仅支持对象形式，不支持函数形式；不支持 `prefixCls`，也不支持通过 ConfigProvider 的 `result` 统一配置类名与样式，请使用主题变量。
 - 尺寸更紧凑：图标 64px、标题 20px。

@@ -21,6 +21,8 @@ export interface DropdownContext {
   zIndex: Ref<number | undefined>
   getContainer: ComputedRef<GetContainer | undefined>
   closeOnMaskClick: ComputedRef<boolean>
+  /** merged `disabled` of the bar (prop > form > ConfigProvider), the default of every item */
+  disabled: ComputedRef<boolean>
   register: (item: DropdownItemRegistration) => () => void
   /** re-order the bar after an item was mounted */
   sort: () => void

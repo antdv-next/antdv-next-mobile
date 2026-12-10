@@ -1,5 +1,6 @@
-import type { CSSProperties, Ref, StyleValue, VNode, VNodeChild } from 'vue'
+import type { AriaAttributes, CSSProperties, Ref, StyleValue, VNode, VNodeChild } from 'vue'
 import type { VueNode } from '../_util/type'
+import type { ButtonProps } from '../button/interface'
 
 export type TourPlacement
   = | 'center'
@@ -41,15 +42,25 @@ export interface TourScrollIntoViewOptions {
   inline?: 'start' | 'center' | 'end' | 'nearest'
 }
 
-export interface TourClosableConfig {
+/**
+ * Every `aria-*` / `data-*` key (and `role`) is forwarded to the close button,
+ * `aria-label` falls back to the locale text.
+ */
+export interface TourClosableConfig extends AriaAttributes {
   closeIcon?: VueNode
+  role?: string
+  [key: `data-${string}`]: unknown
 }
 
 /** An element, or a component instance (its root element is used) */
 export type TourTargetElement = HTMLElement | { $el: any } | null | undefined
 export type TourTarget = TourTargetElement | Ref<TourTargetElement> | (() => TourTargetElement)
 
-export interface TourButtonProps {
+/**
+ * Besides the fields below, every `Button` prop (`disabled`, `loading`, `danger`, `icon` ...)
+ * is forwarded to the button, like PC does at runtime.
+ */
+export interface TourButtonProps extends ButtonProps {
   /** Button text */
   children?: VueNode
   onClick?: (event: MouseEvent) => void

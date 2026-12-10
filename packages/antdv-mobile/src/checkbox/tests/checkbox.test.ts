@@ -75,14 +75,22 @@ describe('Checkbox', () => {
     expect(wrapper.emitted('change')).toBeUndefined()
   })
 
-  it('renders indeterminate only while unchecked', async () => {
+  it('indeterminate is pure style control and also wins when checked (PC parity)', async () => {
     const wrapper = mount(Checkbox, { props: { indeterminate: true } })
     await nextTick()
     expect(wrapper.classes()).toContain('am-checkbox-indeterminate')
     expect(wrapper.find('input').attributes('aria-checked')).toBe('mixed')
     expect((wrapper.find('input').element as HTMLInputElement).indeterminate).toBe(true)
     await wrapper.setProps({ checked: true })
+    await nextTick()
+    expect(wrapper.classes()).toContain('am-checkbox-checked')
+    expect(wrapper.classes()).toContain('am-checkbox-indeterminate')
+    expect(wrapper.find('input').attributes('aria-checked')).toBe('mixed')
+    expect((wrapper.find('input').element as HTMLInputElement).indeterminate).toBe(true)
+    await wrapper.setProps({ indeterminate: false })
+    await nextTick()
     expect(wrapper.classes()).not.toContain('am-checkbox-indeterminate')
+    expect(wrapper.find('input').attributes('aria-checked')).toBe('true')
   })
 
   it('supports block and shape', () => {
@@ -301,6 +309,91 @@ describe('CheckboxGroup', () => {
     expect(wrapper.find('input').attributes('id')).toBeUndefined()
     await wrapper.find('input').trigger('change')
     expect(onFieldChange).toHaveBeenCalledTimes(1)
+  })
+
+  it('a grouped checkbox still emits update:checked with the boolean', async () => {
+    const onUpdate = vi.fn()
+    const wrapper = mountGroup({ defaultValue: ['b'] }, () => [
+      h(Checkbox, { 'value': 'a', 'onUpdate:checked': onUpdate }),
+      h(Checkbox, { 'value': 'b', 'onUpdate:checked': onUpdate }),
+    ])
+    await wrapper.findAll('input')[0].trigger('change')
+    await wrapper.findAll('input')[1].trigger('change')
+    expect(onUpdate.mock.calls).toEqual([[true], [false]])
+    expect(wrapper.emitted('change')![1]).toEqual([['a']])
+  })
+
+  it('drops values without a mounted checkbox from the payload', async () => {
+    const wrapper = mountGroup({ options: ['a', 'b'], defaultValue: ['x', 'a'] })
+    await wrapper.findAll('input')[1].trigger('change')
+    expect(wrapper.emitted('change')![0]).toEqual([['a', 'b']])
+    expect(wrapper.emitted('update:value')![0]).toEqual([['a', 'b']])
+  })
+
+  it('cleans the value of a removed option on the next change', async () => {
+    const wrapper = mountGroup({ options: ['a', 'b', 'c'], defaultValue: ['c'] })
+    await wrapper.setProps({ options: ['a', 'b'] })
+    await wrapper.findAll('input')[0].trigger('change')
+    expect(wrapper.emitted('change')![0]).toEqual([['a']])
+  })
+
+  it('max ignores values without a mounted checkbox', async () => {
+    const wrapper = mountGroup({ options: ['a', 'b'], defaultValue: ['x'], max: 1 })
+    await nextTick()
+    expect(wrapper.findAll('.am-checkbox-disabled')).toHaveLength(0)
+    await wrapper.findAll('input')[0].trigger('change')
+    expect(wrapper.emitted('change')![0]).toEqual([['a']])
+    expect(wrapper.findAll('.am-checkbox')[1].classes()).toContain('am-checkbox-disabled')
+  })
+
+  it('keeps the mount order in slot mode and survives duplicated values', async () => {
+    const show = ref(true)
+    const wrapper = mountGroup({ defaultValue: [] }, () => [
+      h(Checkbox, { value: 'a' }),
+      h(Checkbox, { value: 'b' }),
+      show.value ? h(Checkbox, { value: 'b' }) : null,
+    ])
+    await wrapper.findAll('input')[1].trigger('change')
+    await wrapper.findAll('input')[0].trigger('change')
+    expect(wrapper.emitted('change')![1]).toEqual([['a', 'b']])
+    show.value = false
+    await nextTick()
+    await wrapper.findAll('input')[0].trigger('change')
+    expect(wrapper.emitted('change')![2]).toEqual([['b']])
+  })
+
+  it('registers / unregisters with the group when skipGroup changes', async () => {
+    const skip = ref(true)
+    const wrapper = mountGroup({ defaultValue: [] }, () => [
+      h(Checkbox, { value: 'a' }),
+      h(Checkbox, { value: 'b', skipGroup: skip.value }),
+    ])
+    skip.value = false
+    await nextTick()
+    await wrapper.findAll('input')[1].trigger('change')
+    expect(wrapper.emitted('change')![0]).toEqual([['b']])
+    expect(wrapper.findAll('.am-checkbox')[1].classes()).toContain('am-checkbox-checked')
+    skip.value = true
+    await nextTick()
+    await wrapper.findAll('input')[0].trigger('change')
+    // `b` left the group, its value is cleaned
+    expect(wrapper.emitted('change')![1]).toEqual([['a']])
+  })
+
+  it('filters options without a value', () => {
+    const wrapper = mountGroup({
+      options: ['a', null, { label: 'N', value: null }, { label: 'U', value: undefined }, 0] as any,
+    })
+    expect(wrapper.findAll('.am-checkbox')).toHaveLength(2)
+  })
+
+  it('calls option.onChange with the change event', async () => {
+    const onChange = vi.fn()
+    const wrapper = mountGroup({ options: [{ label: 'A', value: 'a', onChange }, 'b'] })
+    await wrapper.findAll('input')[0].trigger('change')
+    await wrapper.findAll('input')[1].trigger('change')
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange.mock.calls[0][0].target).toMatchObject({ value: 'a', checked: true })
   })
 
   it('skipGroup makes a checkbox ignore the group', async () => {

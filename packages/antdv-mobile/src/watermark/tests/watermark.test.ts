@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import Watermark from '..'
-import { getLayerStyle, getMarkSize } from '../utils'
+import { getContentLines, getLayerStyle, getMarkSize } from '../utils'
 
 function createContext() {
   return {
@@ -89,6 +89,52 @@ describe('Watermark', () => {
     expect(ctx.font).toContain('bold 20px')
   })
 
+  it('accepts WatermarkText lines with their own font', () => {
+    const ctx = mockCanvas()
+    const drawn: any[] = []
+    ctx.fillText.mockImplementation((text: string, x: number, y: number) => {
+      drawn.push({ text, x, y, font: ctx.font, fillStyle: ctx.fillStyle, textAlign: ctx.textAlign })
+    })
+    vi.stubGlobal('devicePixelRatio', 1)
+    mount(Watermark, {
+      props: {
+        content: [{ text: 'Name', font: { fontWeight: 'bold', fontSize: 20 } }, { text: 'id-1', font: { color: 'blue', textAlign: 'left' } }, 'plain'],
+        font: { color: 'red', fontSize: 12, fontStyle: 'none' },
+      },
+    })
+    vi.unstubAllGlobals()
+    expect(drawn.map(item => item.text)).toEqual(['Name', 'id-1', 'plain'])
+    expect(drawn[0]).toMatchObject({ y: 0, fillStyle: 'red', textAlign: 'center' })
+    expect(drawn[0].font).toContain('normal normal bold 20px')
+    // each line advances by its own font size + the 3px gap
+    expect(drawn[1]).toMatchObject({ x: 0, y: 23, fillStyle: 'blue', textAlign: 'left' })
+    expect(drawn[1].font).toContain('normal normal normal 12px')
+    expect(drawn[2]).toMatchObject({ y: 38, fillStyle: 'red', textAlign: 'center' })
+  })
+
+  it('accepts a single WatermarkText and a canvas gradient as color', () => {
+    const ctx = mockCanvas()
+    const gradient = { addColorStop: vi.fn() } as unknown as CanvasGradient
+    const wrapper = mount(Watermark, { props: { content: { text: 'solo' }, font: { color: gradient } } })
+    expect(ctx.fillText).toHaveBeenCalledWith('solo', expect.any(Number), 0)
+    expect(ctx.fillStyle).toBe(gradient)
+    expect(wrapper.find('.am-watermark-layer').exists()).toBe(true)
+  })
+
+  it('renders no layer when every line is empty', () => {
+    mockCanvas()
+    expect(mount(Watermark, { props: { content: [] } }).find('.am-watermark-layer').exists()).toBe(false)
+    expect(mount(Watermark, { props: { content: [{ text: '' }, ''] } }).find('.am-watermark-layer').exists()).toBe(false)
+  })
+
+  it('does not draw a zero sized watermark', () => {
+    const ctx = mockCanvas()
+    const wrapper = mount(Watermark, { props: { content: 'a', width: 0, height: 0 } })
+    expect(ctx.fillText).toHaveBeenCalledWith('a', 0, 0)
+    expect(ctx.drawImage).not.toHaveBeenCalled()
+    expect(wrapper.find('.am-watermark-layer').exists()).toBe(true)
+  })
+
   it('renders nothing without content, and removes the layer when content is cleared', async () => {
     mockCanvas()
     const wrapper = mount(Watermark, { props: { content: 'a' } })
@@ -148,11 +194,17 @@ describe('Watermark', () => {
     expect(onRemove).toHaveBeenCalledTimes(2)
     expect((wrapper.find('.am-watermark-layer').element as HTMLElement).style.display).toBe('')
     expect((wrapper.find('.am-watermark-layer').element as HTMLElement).style.backgroundImage).toContain('MOCK')
+
+    wrapper.find('.am-watermark-layer').element.setAttribute('hidden', '')
+    await flushObserver()
+    expect(onRemove).toHaveBeenCalledTimes(3)
+    expect(wrapper.find('.am-watermark-layer').attributes('hidden')).toBeUndefined()
   })
 
-  it('removes the layer on unmount and exposes render', () => {
+  it('removes the layer on unmount and exposes render / nativeElement', () => {
     mockCanvas()
     const wrapper = mount(Watermark, { props: { content: 'a' }, attachTo: document.body })
+    expect((wrapper.vm as any).nativeElement).toBe(wrapper.element)
     expect(typeof (wrapper.vm as any).render).toBe('function')
     wrapper.unmount()
     expect(document.querySelector('.am-watermark-layer')).toBeNull()
@@ -172,8 +224,43 @@ describe('Watermark utils', () => {
   it('getMarkSize measures text and respects explicit size', () => {
     const ctx = createContext() as any
     const font = { color: '', fontSize: 16, fontWeight: 'normal', fontStyle: 'normal', fontFamily: 'sans-serif', textAlign: 'center' } as const
-    expect(getMarkSize(ctx, { content: ['ab', 'abcd'], font })).toEqual([40, 35])
-    expect(getMarkSize(ctx, { content: 'ab', width: 200, height: 50, font })).toEqual([200, 50])
-    expect(getMarkSize(ctx, { image: 'x.png', font })).toEqual([120, 64])
+    expect(getMarkSize(ctx, { lines: getContentLines(['ab', 'abcd'], font) })).toEqual([40, 35])
+    expect(getMarkSize(ctx, { lines: getContentLines('ab', font), width: 200, height: 50 })).toEqual([200, 50])
+    expect(getMarkSize(ctx, { image: 'x.png', lines: [] })).toEqual([120, 64])
+    expect(getMarkSize(ctx, { lines: [] })).toEqual([120, 64])
+  })
+
+  it('getMarkSize rounds every line up, so lines of one font keep their 0.2.0 height', () => {
+    const ctx = createContext() as any
+    ctx.measureText = (text: string) => ({ width: text.length * 10, fontBoundingBoxAscent: 14, fontBoundingBoxDescent: 4.4 })
+    const font = { color: '', fontSize: 16, fontWeight: 'normal', fontStyle: 'normal', fontFamily: 'sans-serif', textAlign: 'center' } as const
+    // ceil(18.4) * 2 + gap, not ceil(36.8) + gap
+    expect(getMarkSize(ctx, { lines: getContentLines(['ab', 'abcd'], font) })).toEqual([40, 19 * 2 + 3])
+  })
+
+  it('getMarkSize measures every line with its full font', () => {
+    const fonts: string[] = []
+    const ctx = createContext() as any
+    ctx.measureText = (text: string) => {
+      fonts.push(ctx.font)
+      // no font metrics: falls back to fontSize * 1.2
+      return { width: text.length * (ctx.font.includes('bold') ? 12 : 10) }
+    }
+    const font = { color: '', fontSize: 10, fontWeight: 'normal', fontStyle: 'none', fontFamily: 'sans-serif', textAlign: 'center' } as const
+    const lines = getContentLines(['abcd', { text: 'abcd', font: { fontWeight: 'bold', fontSize: 20 } }], font)
+    expect(getMarkSize(ctx, { lines })).toEqual([48, 12 + 24 + 3])
+    // `none` is normalised, otherwise the canvas ignores the whole font
+    expect(fonts).toEqual(['normal normal normal 10px sans-serif', 'normal normal bold 20px sans-serif'])
+  })
+
+  it('getContentLines merges the font of a line over the base font', () => {
+    const font = { color: 'red', fontSize: 16, fontWeight: 'normal', fontStyle: 'normal', fontFamily: 'sans-serif', textAlign: 'center' } as const
+    expect(getContentLines(undefined, font)).toEqual([])
+    expect(getContentLines('a', font)).toEqual([{ text: 'a', font }])
+    expect(getContentLines({ text: 'a' }, font)).toEqual([{ text: 'a', font }])
+    expect(getContentLines(['a', { text: 'b', font: { color: undefined, fontSize: 12, textAlign: 'left' } }], font)).toEqual([
+      { text: 'a', font },
+      { text: 'b', font: { ...font, fontSize: 12, textAlign: 'left' } },
+    ])
   })
 })

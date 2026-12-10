@@ -7,6 +7,7 @@ import RenderNode from '../_util/RenderNode'
 import { useSize } from '../config-provider/context'
 import { useLocale } from '../locale'
 import SpinIndicator from './SpinIndicator.vue'
+import { usePercent } from './usePercent'
 import '../style'
 import './style/index.css'
 
@@ -47,6 +48,8 @@ watch(
 )
 onBeforeUnmount(() => clearTimeout(timer))
 
+const mergedPercent = usePercent(innerSpinning, () => props.percent)
+
 useLockScroll(rootRef, () => props.fullscreen && innerSpinning.value)
 
 const nested = computed(() => !!slots.default && !props.fullscreen)
@@ -63,6 +66,11 @@ const spinClass = computed(() => [
     'am-spin-section': nested.value,
   },
 ])
+
+defineExpose({
+  /** the root element */
+  nativeElement: rootRef,
+})
 </script>
 
 <template>
@@ -83,7 +91,7 @@ const spinClass = computed(() => [
       <span class="am-spin-indicator" :class="classes?.indicator" :style="styles?.indicator">
         <slot name="indicator">
           <RenderNode v-if="isRenderable(indicator)" :node="indicator" />
-          <SpinIndicator v-else :percent="percent" :label="locale.tip" />
+          <SpinIndicator v-else :percent="mergedPercent" :label="locale.tip" />
         </slot>
       </span>
       <div v-if="hasDescription" class="am-spin-description" :class="classes?.description" :style="styles?.description">
@@ -114,7 +122,7 @@ const spinClass = computed(() => [
     <span class="am-spin-indicator" :class="classes?.indicator" :style="styles?.indicator">
       <slot name="indicator">
         <RenderNode v-if="isRenderable(indicator)" :node="indicator" />
-        <SpinIndicator v-else :percent="percent" :label="locale.tip" />
+        <SpinIndicator v-else :percent="mergedPercent" :label="locale.tip" />
       </slot>
     </span>
     <div v-if="hasDescription" class="am-spin-description" :class="classes?.description" :style="styles?.description">

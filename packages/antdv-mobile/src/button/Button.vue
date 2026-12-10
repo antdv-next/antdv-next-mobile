@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ButtonColorType, ButtonEmits, ButtonProps, ButtonSlots, ButtonType, ButtonVariantType } from './interface'
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Spinner } from '../_base'
 import { useCompactItemContext } from '../_base/compact'
 import RenderNode from '../_util/RenderNode'
@@ -34,7 +34,9 @@ const disabled = useDisabled(() => props.disabled)
 
 const colorVariant = computed<[ButtonColorType, ButtonVariantType]>(() => {
   const [typeColor, typeVariant] = typeMap[props.type ?? 'default'] ?? typeMap.default
-  const color = props.color ?? (props.danger ? 'danger' : typeColor)
+  // Same as antdv-next: a lone `variant="solid"` is a primary button
+  const fallbackColor = !props.type && props.variant === 'solid' ? 'primary' : typeColor
+  const color = props.color ?? (props.danger ? 'danger' : fallbackColor)
   return [color, props.variant ?? typeVariant]
 })
 
@@ -94,6 +96,12 @@ const classNames = computed(() => {
   ]
 })
 
+const rootRef = ref<HTMLElement>()
+onMounted(() => {
+  if (props.autoFocus)
+    rootRef.value?.focus?.()
+})
+
 function handleClick(event: MouseEvent) {
   if (innerLoading.value || disabled.value) {
     event.preventDefault()
@@ -106,6 +114,7 @@ function handleClick(event: MouseEvent) {
 <template>
   <component
     :is="href !== undefined ? 'a' : 'button'"
+    ref="rootRef"
     v-bind="$attrs"
     :class="classNames"
     :style="styles?.root"
@@ -118,10 +127,10 @@ function handleClick(event: MouseEvent) {
     @click="handleClick"
   >
     <span v-if="hasIcon" class="am-button-icon" :class="classes?.icon" :style="styles?.icon">
-      <template v-if="innerLoading">
+      <slot v-if="innerLoading" name="loadingIcon">
         <RenderNode v-if="loadingIcon" :node="loadingIcon" />
         <Spinner v-else />
-      </template>
+      </slot>
       <slot v-else name="icon">
         <RenderNode :node="icon" />
       </slot>

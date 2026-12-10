@@ -1,4 +1,5 @@
 import type { BorderBeamColor, BorderBeamGradient } from './interface'
+import { isNumeric } from '../_util'
 import { toDesignUnit } from '../_util/unit'
 
 /** top, right, bottom, left */
@@ -35,12 +36,13 @@ export function isSameBorderWidth(left: BorderWidth, right: BorderWidth): boolea
 }
 
 /**
- * Negative inset of a beam. A number is the `outset` prop (a length on the design of the user):
- * `2` -> `calc(-2 * var(--am-design-unit))`, `'0.5rem'` -> `calc(-1 * 0.5rem)`.
+ * Negative inset of a beam. A number (or a numeric string, like `addUnit()` does for `lineWidth` / `size`)
+ * is the `outset` prop, a length on the design of the user: `2` / `'2'` -> `calc(-2 * var(--am-design-unit))`.
+ * Any other string is kept: `'0.5rem'` -> `calc(-1 * 0.5rem)`.
  * `measured` numbers are border widths read from the DOM, i.e. real pixels: `2` -> `-2px`.
  */
 export function getInset(width: number | string, measured = false): string {
-  if (typeof width === 'string')
+  if (typeof width === 'string' && !isNumeric(width))
     return `calc(-1 * ${width})`
-  return measured ? `-${width}px` : toDesignUnit(-width)
+  return measured ? `-${width}px` : toDesignUnit(-Number(width))
 }

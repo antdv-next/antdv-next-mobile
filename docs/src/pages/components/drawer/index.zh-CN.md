@@ -36,10 +36,10 @@ API 与 Antdv Next 的 `Drawer` 对齐，基于 [Popup](/components/popup) 实�
 | extra | 头部右侧的额外操作区，同名插槽优先 | `VueNode` | - |
 | footer | 页脚，同名插槽优先 | `VueNode` | - |
 | placement | 抽屉方向 | `'top' \| 'right' \| 'bottom' \| 'left'` | `'bottom'` |
-| closable | 是否显示关闭按钮，可配置图标、禁用与位置 | `boolean \| { closeIcon?: VueNode, disabled?: boolean, placement?: 'start' \| 'end' }` | `true` |
+| closable | 是否显示关闭按钮，可配置图标、禁用与位置（`placement` 默认 `'end'`） | `boolean \| { closeIcon?: VueNode, disabled?: boolean, placement?: 'start' \| 'end' }` | `true` |
 | closeIcon | 自定义关闭图标，设为 `null` 或 `false` 时隐藏关闭按钮 | `VueNode` | `<CloseOutlined />` |
-| mask | 是否显示遮罩 | `boolean` | `true` |
-| maskClosable | 点击遮罩是否关闭 | `boolean` | `true` |
+| mask | 是否显示遮罩，或传入对象配置显示、模糊与点击关闭 | `boolean \| { enabled?: boolean, blur?: boolean, closable?: boolean }` | `true` |
+| maskClosable | 点击遮罩是否关闭，`mask.closable` 优先 | `boolean` | `true` |
 | keyboard | 是否支持按 ESC 关闭 | `boolean` | `true` |
 | aria-label | 自定义无障碍名称，覆盖默认的标题关联 | `string` | - |
 | aria-labelledby | 指定用于命名抽屉的元素 ID，优先于 aria-label 和默认标题 | `string` | 标题元素的 ID |
@@ -109,8 +109,14 @@ API 与 Antdv Next 的 `Drawer` 对齐，基于 [Popup](/components/popup) 实�
 ## 与 PC 端的差异 {#diff}
 
 - `placement` 默认值为 `'bottom'`（PC 端为 `'right'`）。
-- `size` 的预设值按屏幕比例计算（PC 端为固定的 `378px` / `736px`），并额外支持字符串尺寸（如 `'60%'`）。
+- `size` 的预设值按屏幕比例计算（PC 端为固定的 `378px` / `736px`）。
+- `width` / `height` 仍可使用且优先于 `size`（PC 端已废弃，且 `size` 优先）。
+- 关闭按钮默认位于头部末尾（PC 端默认在起始位置），可通过 `closable.placement` 调整；`closable` 对象不透传 `aria-*` 属性。
+- `afterOpenChange` 为事件（PC 端为属性），请使用 `@after-open-change`。
+- `close` 事件在下滑关闭时携带 `TouchEvent`，且先于 `update:open` 触发。
+- `maskClosable` 未废弃（PC 端已废弃，推荐 `mask.closable`），两者均可使用。
 - `loading` 显示加载图标而非骨架屏。
-- 新增 `round`、`safeArea`、`lockScroll`、`swipeToClose`。
-- 不支持 `push`（多层抽屉推开）、`resizable`（拖拽调整尺寸）、`mask` 的模糊配置，以及 `keydown`、`mouseenter` 等 PC 交互事件。
+- `zIndex` 无默认值，层级自动递增（PC 端默认 `1000`）。
+- 新增 `round`、`safeArea`、`lockScroll`、`swipeToClose`，并暴露 `nativeElement`。
+- 不支持 `push`（多层抽屉推开）、`resizable`（拖拽调整尺寸）、`focusable`（焦点管理）、ConfigProvider 的 `drawer` 全局配置、已废弃的 `destroyOnClose` 与各 `*Style` 属性，以及 `keydown`、`mouseenter` 等 PC 交互事件。
 - `classes` / `styles` 仅支持对象形式，不支持函数形式；不包含 `wrapper`、`dragger`，新增 `handle`。

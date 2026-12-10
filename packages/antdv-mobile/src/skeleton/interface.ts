@@ -54,6 +54,11 @@ export interface SkeletonSlots {
   default?: () => any
 }
 
+export interface SkeletonRef {
+  /** Root element of the placeholder, `null` while `loading` is `false` */
+  nativeElement: HTMLDivElement | null
+}
+
 export interface SkeletonElementSemanticClassNames {
   root?: string
   content?: string
@@ -100,4 +105,16 @@ export interface SkeletonImageProps {
   rootClass?: string
   classes?: SkeletonElementSemanticClassNames
   styles?: SkeletonElementSemanticStyles
+}
+
+export interface SkeletonNodeProps {
+  active?: boolean
+  rootClass?: string
+  classes?: SkeletonElementSemanticClassNames
+  styles?: SkeletonElementSemanticStyles
+}
+
+export interface SkeletonNodeSlots {
+  /** Custom content rendered inside the placeholder block */
+  default?: () => any
 }

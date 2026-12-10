@@ -43,6 +43,18 @@ const mergedClosable = computed(() => {
     return !!props.closable
   return !!slots.closeIcon || (isNode(props.closeIcon) && props.closeIcon !== '')
 })
+// `aria-*` / `data-*` keys of the closable config land on the close button
+const closeAttrs = computed(() => {
+  const config = closableConfig.value as Record<string, unknown> | undefined
+  const attrs: Record<string, unknown> = { 'aria-label': config?.ariaLabel ?? commonLocale.value.close }
+  if (config) {
+    for (const key of Object.keys(config)) {
+      if ((key.startsWith('aria-') || key.startsWith('data-')) && config[key] !== undefined)
+        attrs[key] = config[key]
+    }
+  }
+  return attrs
+})
 const hasCustomCloseIcon = computed(() => isNode(mergedCloseIcon.value) && mergedCloseIcon.value !== true && mergedCloseIcon.value !== '')
 
 const classNames = computed(() => [
@@ -69,12 +81,24 @@ const mergedStyle = computed<CSSProperties>(() => {
 })
 
 function handleClose(event: MouseEvent) {
-  event.stopPropagation()
   if (disabled.value)
     return
+  event.stopPropagation()
   emit('close', event)
-  if (!event.defaultPrevented)
-    visible.value = false
+  if (event.defaultPrevented)
+    return
+  // the close button sits inside the link: closing must not navigate
+  if (props.href !== undefined)
+    event.preventDefault()
+  visible.value = false
+}
+
+function handleCloseKeydown(event: KeyboardEvent) {
+  if (event.key !== 'Enter' && event.key !== ' ')
+    return
+  event.preventDefault()
+  if (!event.repeat)
+    (event.currentTarget as HTMLElement).click()
 }
 
 function handleClick(event: MouseEvent) {
@@ -110,8 +134,10 @@ function handleClick(event: MouseEvent) {
       :style="styles?.close"
       role="button"
       :tabindex="disabled ? -1 : 0"
-      :aria-label="closableConfig?.ariaLabel ?? commonLocale.close"
+      :aria-disabled="disabled || undefined"
+      v-bind="closeAttrs"
       @click="handleClose"
+      @keydown="handleCloseKeydown"
     >
       <slot name="closeIcon">
         <RenderNode v-if="hasCustomCloseIcon" :node="mergedCloseIcon" />

@@ -103,6 +103,17 @@
   outline-offset: -2px;
 }
 
+.am-collapse-title,
+.am-collapse-expand-icon {
+  outline: none;
+}
+
+.am-collapse-title:focus-visible,
+.am-collapse-expand-icon:focus-visible {
+  border-radius: var(--am-border-radius-sm);
+  outline: 2px solid var(--am-color-primary-border);
+}
+
 .am-collapse-title {
   flex: 1 1 auto;
   min-width: 0;

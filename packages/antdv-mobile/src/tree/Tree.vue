@@ -15,7 +15,7 @@ import type {
 import { computed, nextTick, onBeforeUpdate, onMounted, provide, reactive, ref, useSlots, watch } from 'vue'
 import { addUnit, noop } from '../_util'
 import { useControlled } from '../_util/hooks'
-import { useDisabled } from '../config-provider/context'
+import { useDisabled, useVirtual } from '../config-provider/context'
 import { useUnit } from '../config-provider/unit'
 import { formItemInputContextKey, useFormItemInputContext } from '../form/context'
 import VirtualList from '../virtual-list/VirtualList.vue'
@@ -53,7 +53,7 @@ const props = withDefaults(defineProps<TreeProps>(), {
   switcherIcon: undefined,
   switcherLoadingIcon: undefined,
   expandAction: false,
-  virtual: true,
+  virtual: undefined,
 })
 const emit = defineEmits<TreeEmits>()
 defineSlots<TreeSlots>()
@@ -347,7 +347,9 @@ const listRef = ref<VirtualListExpose>()
 const mergedHeight = computed(() => props.height ?? props.listHeight)
 const mergedItemHeight = computed(() => props.itemHeight ?? props.listItemHeight)
 /** windowing needs a scroll container of its own; without `height` the tree grows with its content */
-const mergedVirtual = computed(() => props.virtual && mergedHeight.value !== undefined && mergedHeight.value !== '')
+// own prop > ConfigProvider `virtual` > on
+const contextVirtual = useVirtual(() => props.virtual)
+const mergedVirtual = computed(() => contextVirtual.value && mergedHeight.value !== undefined && mergedHeight.value !== '')
 
 const classNames = computed(() => [
   'am-tree',
@@ -364,20 +366,23 @@ const classNames = computed(() => [
 
 const ALIGN = { top: 'start', bottom: 'end', center: 'center', auto: 'auto' } as const
 
-function scrollTo(target: number | TreeScrollToConfig) {
+function scrollTo(target?: number | TreeScrollToConfig | null) {
+  if (target === null || target === undefined)
+    return
   if (typeof target === 'number') {
     listRef.value?.scrollTo(target)
     return
   }
-  if (!target || target.key === undefined)
+  const { key, index } = target
+  if (key === undefined && index === undefined)
     return
-  const run = () => listRef.value?.scrollTo({
-    key: target.key,
-    align: ALIGN[target.align ?? 'top'] ?? 'start',
-    offset: target.offset,
-  })
-  if (target.autoExpand && props.expandedKeys === undefined && !expandedSet.value.has(target.key)) {
-    setExpandedKeys(arrAdd(expandedKeys.value, target.key))
+  // same default as PC: `auto` only scrolls as far as needed
+  const align = ALIGN[target.align ?? 'auto'] ?? 'auto'
+  const run = () => listRef.value?.scrollTo(
+    key !== undefined ? { key, align, offset: target.offset } : { index, align, offset: target.offset },
+  )
+  if (key !== undefined && target.autoExpand && props.expandedKeys === undefined && !expandedSet.value.has(key)) {
+    setExpandedKeys(arrAdd(expandedKeys.value, key))
     nextTick(run)
     return
   }

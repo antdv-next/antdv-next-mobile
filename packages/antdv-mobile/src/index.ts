@@ -4,7 +4,7 @@ import version from './version'
 
 export type { GetContainer, RenderNodeFn, SizeType, ValidateStatus, VueNode } from './_util/type'
 export * from './components'
-export { useConfig, useDisabled, useSize } from './config-provider'
+export { useConfig, useDisabled, useSize, useVirtual } from './config-provider'
 export type { FormItemInputContext, Variant } from './form/context'
 export { useFormItemInputContext, useMergedStatus, useVariant } from './form/context'
 export * from './hooks'

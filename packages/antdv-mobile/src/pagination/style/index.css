@@ -86,6 +86,23 @@
   transform: scaleX(-1);
 }
 
+/* ---------- align ---------- */
+.am-pagination-start .am-pagination-total {
+  text-align: start;
+}
+
+.am-pagination-end .am-pagination-total {
+  text-align: end;
+}
+
+.am-pagination-start .am-pagination-list {
+  justify-content: flex-start;
+}
+
+.am-pagination-end .am-pagination-list {
+  justify-content: flex-end;
+}
+
 /* ---------- simple ---------- */
 .am-pagination-simple .am-pagination-list {
   justify-content: space-between;

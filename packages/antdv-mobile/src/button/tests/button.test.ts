@@ -23,6 +23,50 @@ describe('Button', () => {
     expect(custom.classes()).toEqual(expect.arrayContaining(['am-button-color-success', 'am-button-variant-filled']))
   })
 
+  it('resolves a lone variant / color like the type sugar', () => {
+    const solid = mount(Button, { props: { variant: 'solid' } })
+    expect(solid.classes()).toEqual(expect.arrayContaining(['am-button-color-primary', 'am-button-variant-solid']))
+    const solidDanger = mount(Button, { props: { variant: 'solid', danger: true } })
+    expect(solidDanger.classes()).toEqual(expect.arrayContaining(['am-button-color-danger', 'am-button-variant-solid']))
+    const typedSolid = mount(Button, { props: { type: 'text', variant: 'solid' } })
+    expect(typedSolid.classes()).toEqual(expect.arrayContaining(['am-button-color-default', 'am-button-variant-solid']))
+    const filled = mount(Button, { props: { variant: 'filled' } })
+    expect(filled.classes()).toEqual(expect.arrayContaining(['am-button-color-default', 'am-button-variant-filled']))
+    const typeVariant = mount(Button, { props: { type: 'primary', variant: 'outlined' } })
+    expect(typeVariant.classes()).toEqual(expect.arrayContaining(['am-button-color-primary', 'am-button-variant-outlined']))
+    const typeColor = mount(Button, { props: { type: 'primary', color: 'success' } })
+    expect(typeColor.classes()).toEqual(expect.arrayContaining(['am-button-color-success', 'am-button-variant-solid']))
+    const dangerColor = mount(Button, { props: { danger: true, color: 'warning' } })
+    expect(dangerColor.classes()).toEqual(expect.arrayContaining(['am-button-color-warning', 'am-button-variant-outlined']))
+  })
+
+  it('loadingIcon slot wins over loading.icon, which wins over the spinner', () => {
+    const spinner = mount(Button, { props: { loading: true } })
+    expect(spinner.find('.am-button-icon').element.childElementCount).toBe(1)
+    const byProp = mount(Button, { props: { loading: { icon: () => h('i', { class: 'prop-loading' }) } } })
+    expect(byProp.find('.prop-loading').exists()).toBe(true)
+    const bySlot = mount(Button, {
+      props: { loading: { icon: () => h('i', { class: 'prop-loading' }) }, icon: () => h('i', { class: 'prop-icon' }) },
+      slots: { loadingIcon: () => h('i', { class: 'slot-loading' }) },
+    })
+    expect(bySlot.find('.slot-loading').exists()).toBe(true)
+    expect(bySlot.find('.prop-loading').exists()).toBe(false)
+    expect(bySlot.find('.prop-icon').exists()).toBe(false)
+    const idle = mount(Button, {
+      props: { icon: () => h('i', { class: 'prop-icon' }) },
+      slots: { loadingIcon: () => h('i', { class: 'slot-loading' }) },
+    })
+    expect(idle.find('.slot-loading').exists()).toBe(false)
+    expect(idle.find('.prop-icon').exists()).toBe(true)
+  })
+
+  it('focuses the root when autoFocus is set', () => {
+    const wrapper = mount(Button, { props: { autoFocus: true }, attachTo: document.body })
+    expect(document.activeElement).toBe(wrapper.element)
+    const plain = mount(Button, { attachTo: document.body })
+    expect(document.activeElement).not.toBe(plain.element)
+  })
+
   it('emits click, but not when disabled or loading', async () => {
     const onClick = vi.fn()
     const wrapper = mount(Button, { attrs: { onClick } })

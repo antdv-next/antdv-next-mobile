@@ -42,16 +42,18 @@ Picker 是一个**表单域**：默认渲染一个类输入框的触发器，点
 | okText | 确认按钮文字 | `string` | `'确定'` |
 | cancelText | 取消按钮文字 | `string` | `'取消'` |
 | disabled | 是否禁用 | `boolean` | `false` |
-| allowClear | 有值时显示清除图标 | `boolean` | `false` |
+| allowClear | 有值时显示清除图标，对象形式可自定义图标 | `boolean \| { clearIcon?: VueNode, disabled?: boolean, label?: string }` | `false` |
 | status | 校验状态 | `'error' \| 'warning'` | - |
 | variant | 形态变体，表单内默认为 `borderless` | `'outlined' \| 'filled' \| 'borderless' \| 'underlined'` | `'outlined'` |
 | size | 触发器尺寸 | `'small' \| 'middle' \| 'large'` | `'middle'` |
 | trigger | 是否渲染内置触发器，设为 `false` 时仅通过 `v-model:open` 控制弹层 | `boolean` | `true` |
-| suffixIcon | 触发器后缀图标，同名插槽优先，`null` 表示隐藏 | `VueNode` | 箭头图标 |
-| loading | 加载状态，加载中无法确认 | `boolean` | `false` |
+| prefix | 触发器前缀，同名插槽优先 | `VueNode` | - |
+| suffix | 触发器后缀，同名插槽优先，`null` / `false` 表示隐藏 | `VueNode \| ((info: { open: boolean, loading: boolean }) => VueNode)` | 箭头图标 |
+| ~~suffixIcon~~ | 已废弃，请使用 `suffix` | `VueNode` | - |
+| loading | 加载状态，加载中无法确认，触发器后缀显示加载图标 | `boolean` | `false` |
 | itemHeight | 选项高度（px） | `number` | `40` |
 | visibleItemCount | 可见选项个数 | `number` | `5` |
-| virtual | 虚拟滚动：每列只渲染可视区域附近的选项，上万个选项也只挂载几十个节点；`false` 时渲染全部选项 | `boolean` | `true` |
+| virtual | 虚拟滚动：每列只渲染可视区域附近的选项，上万个选项也只挂载几十个节点；`false` 时渲染全部选项。未设置时跟随 `ConfigProvider` 的 `virtual` | `boolean` | `true` |
 | optionRender | 自定义选项内容，同名插槽 `option` 优先 | `VueNode \| ((info: PickerOptionRenderInfo) => VueNode)` | - |
 | getContainer | 弹层挂载节点，`false` 表示原地渲染 | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
 | zIndex | 弹层层级 | `number` | - |
@@ -59,8 +61,8 @@ Picker 是一个**表单域**：默认渲染一个类输入框的触发器，点
 | destroyOnHidden | 关闭时销毁弹层内容 | `boolean` | `false` |
 | id | 触发器的 id，表单内默认取字段 id | `string` | - |
 | rootClass | 触发器与弹层根节点的类名 | `string` | - |
-| classes | 语义化结构类名 | `Record<'root' \| 'content' \| 'suffix' \| 'popup', string>` | - |
-| styles | 语义化结构样式 | `Record<'root' \| 'content' \| 'suffix' \| 'popup', CSSProperties>` | - |
+| classes | 语义化结构类名，`popup` 也可以传入 `{ root, header, title }` 分别设置弹层各部分 | `Record<'root' \| 'prefix' \| 'content' \| 'placeholder' \| 'suffix' \| 'clear' \| 'popup', string>` | - |
+| styles | 语义化结构样式，`popup` 也可以传入 `{ root, header, title }` 分别设置弹层各部分 | `Record<'root' \| 'prefix' \| 'content' \| 'placeholder' \| 'suffix' \| 'clear' \| 'popup', CSSProperties>` | - |
 
 ### 事件 {#events}
 
@@ -79,7 +81,9 @@ Picker 是一个**表单域**：默认渲染一个类输入框的触发器，点
 | --- | --- | --- |
 | default | 自定义触发器，替换内置的输入框 | `{ open, value, label, items, disabled, toggle }` |
 | title | 弹层标题 | - |
-| suffixIcon | 触发器后缀图标 | - |
+| prefix | 触发器前缀 | - |
+| suffix | 触发器后缀 | `{ open, loading }` |
+| ~~suffixIcon~~ | 已废弃，请使用 `suffix` | - |
 | option | 自定义选项内容 | `{ option, index, columnIndex, selected }` |
 | header | 标题栏与滚轮之间的内容 | - |
 | footer | 滚轮下方的内容 | - |
@@ -89,6 +93,9 @@ Picker 是一个**表单域**：默认渲染一个类输入框的触发器，点
 | 方法 | 说明 | 类型 |
 | --- | --- | --- |
 | toggle | 切换弹层，可传入目标状态 | `(open?: boolean) => void` |
+| focus | 让触发器获取焦点 | `(options?: FocusOptions) => void` |
+| blur | 让触发器失去焦点 | `() => void` |
+| nativeElement | 触发器的根节点，使用自定义触发器时为 `null` | `HTMLElement \| null` |
 
 ## 主题变量 {#design-token}
 

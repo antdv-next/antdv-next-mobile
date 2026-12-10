@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import type { DatePickerColumnType, DatePickerShowTime } from '../date-picker/interface'
+import type { RenderNodeFn } from '../_util/type'
+import type { DatePickerMode, DatePickerShowTime } from '../date-picker/interface'
 import type { PickerOption } from '../picker-view/interface'
-import type { TimePickerColumnType, TimePickerEmits, TimePickerProps, TimePickerSlots } from './interface'
-import { computed, ref } from 'vue'
+import type { TimePickerColumnType, TimePickerEmits, TimePickerExpose, TimePickerProps, TimePickerSlots, TimePickerValue } from './interface'
+import { computed, shallowRef } from 'vue'
 import { cls } from '../_util'
 import DatePicker from '../date-picker/DatePicker.vue'
+import { getDefaultTimeFormat } from './util'
 import '../style'
 import './style/index.css'
 
@@ -15,30 +17,28 @@ const props = withDefaults(defineProps<TimePickerProps>(), {
   showHour: undefined,
   showMinute: undefined,
   showSecond: undefined,
+  hideDisabledOptions: false,
   open: undefined,
   defaultOpen: false,
   disabled: undefined,
   allowClear: false,
   trigger: true,
+  prefix: undefined,
+  suffix: undefined,
   suffixIcon: undefined,
   getContainer: undefined,
   maskClosable: true,
   destroyOnHidden: false,
-  virtual: true,
+  virtual: undefined,
+  renderExtraFooter: undefined,
 })
 const emit = defineEmits<TimePickerEmits>()
 defineSlots<TimePickerSlots>()
 
-const pickerRef = ref<{ toggle: (open?: boolean) => void }>()
+/** the DatePicker instance: `toggle`, `focus`, `blur`, `nativeElement` */
+const pickerRef = shallowRef<Partial<TimePickerExpose> | null>()
 
-const defaultFormat = computed(() => {
-  const parts = [
-    props.showHour !== false && (props.use12Hours ? 'h' : 'HH'),
-    props.showMinute !== false && 'mm',
-    props.showSecond !== false && 'ss',
-  ].filter(Boolean).join(':')
-  return props.use12Hours ? `${parts} a` : parts
-})
+const defaultFormat = computed(() => getDefaultTimeFormat(props))
 
 /** DatePicker in `time` mode does the work; `showTime` carries the column switches. */
 const showTime = computed<DatePickerShowTime>(() => ({
@@ -49,14 +49,36 @@ const showTime = computed<DatePickerShowTime>(() => ({
 
 const filter = computed(() => {
   const fn = props.filter
-  return fn ? (type: DatePickerColumnType, options: PickerOption[]) => fn(type as TimePickerColumnType, options) : undefined
+  return fn ? (type: string, options: PickerOption[]) => fn(type as TimePickerColumnType, options) : undefined
 })
+/** the mode the date picker passes is always `'time'` here */
+const extraFooter = computed(() => props.renderExtraFooter as RenderNodeFn<DatePickerMode>)
 const renderLabel = computed(() => {
   const fn = props.renderLabel
-  return fn ? (type: DatePickerColumnType, value: number) => fn(type as TimePickerColumnType, value) : undefined
+  return fn ? (type: string, value: number) => fn(type as TimePickerColumnType, value) : undefined
 })
 
-defineExpose({ toggle: (open?: boolean) => pickerRef.value?.toggle(open) })
+/** `select` is the mobile picker event, `calendarChange` the PC name of the same moment */
+function onSelect(time: TimePickerValue, timeString: string) {
+  emit('select', time, timeString)
+  emit('calendarChange', time, timeString, {})
+}
+
+/** `confirm` is the mobile picker event, `ok` the PC name of the same moment */
+function onConfirm(time: TimePickerValue, timeString: string) {
+  emit('ok', time)
+  emit('confirm', time, timeString)
+}
+
+const expose: TimePickerExpose = {
+  toggle: (open?: boolean) => pickerRef.value?.toggle?.(open),
+  focus: (options?: FocusOptions) => pickerRef.value?.focus?.(options),
+  blur: () => pickerRef.value?.blur?.(),
+  get nativeElement() {
+    return pickerRef.value?.nativeElement ?? null
+  },
+}
+defineExpose(expose)
 </script>
 
 <template>
@@ -76,12 +98,14 @@ defineExpose({ toggle: (open?: boolean) => pickerRef.value?.toggle(open) })
     :minute-step="minuteStep"
     :second-step="secondStep"
     :disabled-time="disabledTime"
+    :hide-disabled-options="hideDisabledOptions"
     :default-picker-value="defaultOpenValue"
     :filter="filter"
     :render-label="renderLabel"
     :item-height="itemHeight"
     :visible-item-count="visibleItemCount"
     :virtual="virtual"
+    :render-extra-footer="extraFooter"
     :open="open"
     :default-open="defaultOpen"
     :placeholder="placeholder"
@@ -91,6 +115,8 @@ defineExpose({ toggle: (open?: boolean) => pickerRef.value?.toggle(open) })
     :variant="variant"
     :size="size"
     :trigger="trigger"
+    :prefix="prefix"
+    :suffix="suffix"
     :suffix-icon="suffixIcon"
     :title="title"
     :ok-text="okText"
@@ -106,8 +132,8 @@ defineExpose({ toggle: (open?: boolean) => pickerRef.value?.toggle(open) })
     @update:open="emit('update:open', $event)"
     @open-change="emit('openChange', $event)"
     @change="(time, timeString) => emit('change', time, timeString)"
-    @select="(time, timeString) => emit('select', time, timeString)"
-    @confirm="(time, timeString) => emit('confirm', time, timeString)"
+    @select="onSelect"
+    @confirm="onConfirm"
     @cancel="emit('cancel')"
     @clear="emit('clear')"
   >
@@ -117,6 +143,12 @@ defineExpose({ toggle: (open?: boolean) => pickerRef.value?.toggle(open) })
     <template v-if="$slots.title" #title>
       <slot name="title" />
     </template>
+    <template v-if="$slots.prefix" #prefix>
+      <slot name="prefix" />
+    </template>
+    <template v-if="$slots.suffix" #suffix="info">
+      <slot name="suffix" v-bind="info" />
+    </template>
     <template v-if="$slots.suffixIcon" #suffixIcon>
       <slot name="suffixIcon" />
     </template>
@@ -125,6 +157,9 @@ defineExpose({ toggle: (open?: boolean) => pickerRef.value?.toggle(open) })
     </template>
     <template v-if="$slots.footer" #footer>
       <slot name="footer" />
+    </template>
+    <template v-if="$slots.renderExtraFooter" #renderExtraFooter>
+      <slot name="renderExtraFooter" mode="time" />
     </template>
   </DatePicker>
 </template>

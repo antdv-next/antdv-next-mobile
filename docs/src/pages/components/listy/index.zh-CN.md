@@ -48,7 +48,7 @@ group:
 | group | 分组配置，见 [Group](#group) | `ListyGroup` | - |
 | sticky | 分组标题是否吸顶 | `boolean` | `false` |
 | height | 滚动容器的最大高度，内容超出后滚动；数字单位为 px，也可以是 CSS 长度（如 `'60vh'`） | `number \| string` | - |
-| virtual | 是否开启虚拟滚动，只渲染可视区域附近的行；`false` 时渲染全部行，DOM 结构与行为不变 | `boolean` | `true` |
+| virtual | 是否开启虚拟滚动，只渲染可视区域附近的行；`false` 时渲染全部行，DOM 结构与行为不变。未设置时跟随 `ConfigProvider` 的 `virtual` | `boolean` | `true` |
 | scrollWidth | 内容的横向滚动宽度（px），超出容器宽度时可横向滚动 | `number` | - |
 | rowHoverable | 列表行是否有按压反馈（支持悬浮的设备上同时有悬浮反馈） | `boolean` | `true` |
 | itemHeight | 行高的预估值（px），用于行被测量之前的占位与滚动条计算 | `number` | `46` |
@@ -126,7 +126,7 @@ group:
 ## 与 PC 端的差异 {#diff}
 
 - **基于本库的 [VirtualList](/components/virtual-list) 实现**，不依赖 `@v-c/listy`。使用原生滚动（惯性、回弹），没有自绘滚动条，因此没有 `--vc-virtual-list-scrollbar-bg` 与 `*-scrollbar` 样式。
-- `virtual` 默认为 `true`（PC 为 `false`），也不读取 `ConfigProvider` 的 `virtual`。`virtual: false` 时 DOM 结构与虚拟模式完全相同（PC 的非虚拟模式是另一套结构，含 `*-group-section`，且 `scrollWidth` 不生效）；吸顶、`scrollTo`、`scrollWidth` 在两种模式下表现一致。
+- `virtual` 默认为 `true`（PC 为 `false`），未设置时跟随 `ConfigProvider` 的 `virtual`。`virtual: false` 时 DOM 结构与虚拟模式完全相同（PC 的非虚拟模式是另一套结构，含 `*-group-section`，且 `scrollWidth` 不生效）；吸顶、`scrollTo`、`scrollWidth` 在两种模式下表现一致。
 - 根元素就是滚动容器（PC 虚拟模式下滚动容器是内部的 `*-holder`），`scroll` 事件的 `currentTarget` 始终是根元素。
 - 吸顶标题位于滚动容器内部的零高度 `sticky` 层中，在标题上滑动同样可以滚动列表；位置根据实际渲染的 DOM 计算。横向滚动时它随内容自然滚动（PC 通过 `translateX` 同步）。
 - `rowHoverable` 在移动端表现为按压（`:active`）反馈，仅在支持悬浮的设备上保留 hover 效果。

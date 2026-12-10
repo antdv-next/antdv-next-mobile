@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
-import Typography, { TypographyParagraph, TypographyText, TypographyTitle } from '..'
+import Typography, { TypographyLink, TypographyParagraph, TypographyText, TypographyTitle } from '..'
 import ConfigProvider from '../../config-provider'
 import enUS from '../../locale/en_US'
 
@@ -316,5 +316,205 @@ describe('Typography', () => {
       expect(bySlot.find('.slot-false').exists()).toBe(true)
       expect(bySlot.find('.icon-copy').exists()).toBe(false)
     })
+  })
+
+  describe('copy result', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals()
+    })
+
+    it('does not report a failed clipboard write as a copy', async () => {
+      vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn(() => Promise.reject(new Error('denied'))) } })
+      const onCopy = vi.fn()
+      const wrapper = mount(TypographyText, { props: { copyable: true }, attrs: { onCopy }, slots: { default: 'x' } })
+      await wrapper.find('.am-typography-copy').trigger('click')
+      await new Promise(resolve => setTimeout(resolve))
+      expect(onCopy).not.toHaveBeenCalled()
+      expect(wrapper.find('.am-typography-copy').classes()).not.toContain('am-typography-copy-success')
+      expect(wrapper.find('.anticon-copy').exists()).toBe(true)
+    })
+
+    it('swallows a rejected text() and stays copyable', async () => {
+      const writeText = vi.fn(() => Promise.resolve())
+      vi.stubGlobal('navigator', { clipboard: { writeText } })
+      const onCopy = vi.fn()
+      const text = vi.fn(() => Promise.reject(new Error('network')))
+      const wrapper = mount(TypographyText, { props: { copyable: { text } }, attrs: { onCopy } })
+      await wrapper.find('.am-typography-copy').trigger('click')
+      await new Promise(resolve => setTimeout(resolve))
+      expect(writeText).not.toHaveBeenCalled()
+      expect(onCopy).not.toHaveBeenCalled()
+      expect(wrapper.find('.am-typography-copy-loading').exists()).toBe(false)
+    })
+
+    it('shows a spinner while an async text() resolves and ignores taps meanwhile', async () => {
+      const writeText = vi.fn(() => Promise.resolve())
+      vi.stubGlobal('navigator', { clipboard: { writeText } })
+      let resolveText!: (value: string) => void
+      const text = vi.fn(() => new Promise<string>((resolve) => {
+        resolveText = resolve
+      }))
+      const onCopy = vi.fn()
+      const wrapper = mount(TypographyText, { props: { copyable: { text } }, attrs: { onCopy } })
+      const button = wrapper.find('.am-typography-copy')
+      await button.trigger('click')
+      expect(button.classes()).toContain('am-typography-copy-loading')
+      expect(button.find('.am-spinner').exists()).toBe(true)
+      await button.trigger('click')
+      expect(text).toHaveBeenCalledTimes(1)
+      resolveText('later')
+      await new Promise(resolve => setTimeout(resolve))
+      expect(writeText).toHaveBeenCalledWith('later')
+      expect(onCopy).toHaveBeenCalledTimes(1)
+      expect(button.find('.am-spinner').exists()).toBe(false)
+      expect(button.classes()).toContain('am-typography-copy-success')
+    })
+
+    it('passes loading to the copyIcon slot', async () => {
+      vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn(() => Promise.resolve()) } })
+      const wrapper = mount(TypographyText, {
+        props: { copyable: { text: () => new Promise<string>(() => {}) } },
+        slots: { copyIcon: ({ loading }: { loading: boolean }) => h('i', { class: `loading-${loading}` }) },
+      })
+      expect(wrapper.find('.loading-false').exists()).toBe(true)
+      await wrapper.find('.am-typography-copy').trigger('click')
+      expect(wrapper.find('.loading-true').exists()).toBe(true)
+    })
+  })
+
+  describe('ellipsis event', () => {
+    it('emits when the truncated state changes, without expandable', async () => {
+      mockOverflow(true)
+      const wrapper = mount(TypographyParagraph, { props: { ellipsis: { rows: 2 } }, slots: { default: 'long text' } })
+      await nextTick()
+      expect(wrapper.emitted('ellipsis')).toEqual([[true]])
+      // no expand button and no float layout without `expandable`
+      expect(wrapper.find('.am-typography-expand').exists()).toBe(false)
+      expect(wrapper.classes()).not.toContain('am-typography-ellipsis-overflowed')
+      await wrapper.setProps({ ellipsis: false })
+      await nextTick()
+      expect(wrapper.emitted('ellipsis')).toEqual([[true], [false]])
+    })
+
+    it('does not emit when the text fits', async () => {
+      mockOverflow(false)
+      const wrapper = mount(TypographyText, { props: { ellipsis: true }, slots: { default: 'short' } })
+      await nextTick()
+      expect(wrapper.emitted('ellipsis')).toBeUndefined()
+    })
+
+    it('emits false after expanding', async () => {
+      mockOverflow(true)
+      const wrapper = mount(TypographyTitle, { props: { ellipsis: { expandable: true } }, slots: { default: 'long' } })
+      await nextTick()
+      expect(wrapper.classes()).toContain('am-typography-ellipsis-overflowed')
+      await wrapper.find('.am-typography-expand').trigger('click')
+      await nextTick()
+      expect(wrapper.emitted('ellipsis')).toEqual([[true], [false]])
+    })
+  })
+
+  describe('config callbacks (PC parity)', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals()
+    })
+
+    it('calls ellipsis.onEllipsis and ellipsis.onExpand next to the events', async () => {
+      mockOverflow(true)
+      const onEllipsis = vi.fn()
+      const onExpand = vi.fn()
+      const wrapper = mount(TypographyParagraph, {
+        props: { ellipsis: { rows: 2, expandable: 'collapsible', onEllipsis, onExpand } },
+        slots: { default: 'long text' },
+      })
+      await nextTick()
+      expect(onEllipsis).toHaveBeenLastCalledWith(true)
+      await wrapper.find('.am-typography-expand').trigger('click')
+      await nextTick()
+      expect(onExpand).toHaveBeenLastCalledWith(expect.any(MouseEvent), { expanded: true })
+      expect(wrapper.emitted('expand')![0][0]).toBe(true)
+      expect(onEllipsis).toHaveBeenLastCalledWith(false)
+      await wrapper.find('.am-typography-collapse').trigger('click')
+      expect(onExpand).toHaveBeenLastCalledWith(expect.any(MouseEvent), { expanded: false })
+    })
+
+    it('reports false to onEllipsis when ellipsis is turned off', async () => {
+      mockOverflow(true)
+      const onEllipsis = vi.fn()
+      const wrapper = mount(TypographyText, { props: { ellipsis: { onEllipsis } }, slots: { default: 'long' } })
+      await nextTick()
+      expect(onEllipsis).toHaveBeenCalledTimes(1)
+      await wrapper.setProps({ ellipsis: false })
+      await nextTick()
+      expect(onEllipsis.mock.calls).toEqual([[true], [false]])
+    })
+
+    it('calls copyable.onCopy only after a successful write', async () => {
+      const writeText = vi.fn((): Promise<void> => Promise.reject(new Error('denied')))
+      vi.stubGlobal('navigator', { clipboard: { writeText } })
+      const onCopy = vi.fn()
+      const wrapper = mount(TypographyText, { props: { copyable: { text: 'abc', onCopy } } })
+      await wrapper.find('.am-typography-copy').trigger('click')
+      await new Promise(resolve => setTimeout(resolve))
+      expect(onCopy).not.toHaveBeenCalled()
+      writeText.mockImplementation(() => Promise.resolve())
+      await wrapper.find('.am-typography-copy').trigger('click')
+      await new Promise(resolve => setTimeout(resolve))
+      expect(onCopy).toHaveBeenCalledWith(expect.any(MouseEvent))
+      expect(wrapper.emitted('copy')).toHaveLength(1)
+    })
+  })
+
+  describe('Link', () => {
+    it('renders an anchor with href / target and a safe rel', () => {
+      expect(Typography.Link).toBe(TypographyLink)
+      const wrapper = mount(TypographyLink, {
+        props: { href: 'https://example.com', target: '_blank', rootClass: 'root-cls' },
+        attrs: { 'class': 'custom', 'data-id': 'x' },
+        slots: { default: 'Terms' },
+      })
+      expect(wrapper.element.tagName).toBe('A')
+      expect(wrapper.classes()).toEqual(expect.arrayContaining(['am-typography', 'am-typography-link', 'root-cls', 'custom']))
+      expect(wrapper.attributes()).toMatchObject({ 'href': 'https://example.com', 'target': '_blank', 'rel': 'noopener noreferrer', 'data-id': 'x' })
+      expect(wrapper.text()).toBe('Terms')
+    })
+
+    it('keeps an explicit rel and adds none without target=_blank', () => {
+      const explicit = mount(TypographyLink, { props: { href: '/a', target: '_blank', rel: 'nofollow' } })
+      expect(explicit.attributes('rel')).toBe('nofollow')
+      const plain = mount(TypographyLink, { props: { href: '/a' } })
+      expect(plain.attributes('rel')).toBeUndefined()
+      expect(plain.attributes('target')).toBeUndefined()
+    })
+
+    it('forwards click and drops href when disabled', async () => {
+      const onClick = vi.fn()
+      const wrapper = mount(TypographyLink, { props: { href: '#a' }, attrs: { onClick }, slots: { default: 'go' } })
+      await wrapper.trigger('click')
+      expect(onClick).toHaveBeenCalledTimes(1)
+      await wrapper.setProps({ disabled: true })
+      expect(wrapper.attributes('href')).toBeUndefined()
+      expect(wrapper.attributes('aria-disabled')).toBe('true')
+      expect(wrapper.classes()).toContain('am-typography-disabled')
+    })
+
+    it('supports type, decorations, single-line ellipsis and copyable', async () => {
+      const wrapper = mount(TypographyLink, {
+        props: { type: 'danger', underline: true, ellipsis: { rows: 3, expandable: true } as any, copyable: true },
+        slots: { default: 'link' },
+      })
+      expect(wrapper.classes()).toEqual(expect.arrayContaining(['am-typography-danger', 'am-typography-ellipsis-single-line']))
+      expect(wrapper.find('u').text()).toBe('link')
+      expect(wrapper.find('.am-typography-copy').exists()).toBe(true)
+    })
+  })
+
+  it('click falls through to the root of Text / Title / Paragraph', async () => {
+    for (const Comp of [TypographyText, TypographyTitle, TypographyParagraph]) {
+      const onClick = vi.fn()
+      const wrapper = mount(Comp as any, { attrs: { onClick }, slots: { default: 'tap' } })
+      await wrapper.trigger('click')
+      expect(onClick).toHaveBeenCalledWith(expect.any(MouseEvent))
+    }
   })
 })

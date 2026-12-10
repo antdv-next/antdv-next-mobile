@@ -17,6 +17,7 @@ const props = withDefaults(defineProps<CollapsePanelProps>(), {
   extra: undefined,
   showArrow: undefined,
   forceRender: false,
+  destroyOnHidden: undefined,
 })
 const slots = defineSlots<CollapsePanelSlots>()
 
@@ -55,9 +56,28 @@ function toggle() {
     selfActive.value = !selfActive.value
 }
 
-function handleClick(area: 'header' | 'title' | 'icon') {
-  const trigger = collapsible.value === 'header' ? 'title' : collapsible.value === 'icon' ? 'icon' : 'header'
-  if (area === trigger)
+type TriggerArea = 'header' | 'title' | 'icon'
+
+/** the part of the header that toggles the panel (like antdv-next: the title for `header`, the icon for `icon`) */
+const triggerArea = computed<TriggerArea>(() =>
+  collapsible.value === 'header' ? 'title' : collapsible.value === 'icon' ? 'icon' : 'header',
+)
+
+/** button semantics live on the real trigger, so it stays reachable by keyboard / assistive tech */
+function triggerAttrs(area: TriggerArea) {
+  if (area !== triggerArea.value)
+    return undefined
+  return {
+    'role': 'button',
+    'tabindex': disabled.value ? -1 : 0,
+    'aria-expanded': active.value,
+    'aria-controls': contentId,
+    'aria-disabled': disabled.value || undefined,
+  }
+}
+
+function handleClick(area: TriggerArea) {
+  if (area === triggerArea.value)
     toggle()
 }
 </script>
@@ -76,11 +96,7 @@ function handleClick(area: 'header' | 'title' | 'icon') {
       class="am-collapse-header"
       :class="[context?.classes.value?.header, classes?.header]"
       :style="[context?.styles.value?.header, styles?.header]"
-      :role="collapsible ? undefined : 'button'"
-      :tabindex="collapsible ? undefined : 0"
-      :aria-expanded="active"
-      :aria-controls="contentId"
-      :aria-disabled="disabled || undefined"
+      v-bind="triggerAttrs('header')"
       @click="handleClick('header')"
       @keydown.enter="handleClick('header')"
     >
@@ -89,7 +105,9 @@ function handleClick(area: 'header' | 'title' | 'icon') {
         class="am-collapse-expand-icon"
         :class="[context?.classes.value?.icon, classes?.icon]"
         :style="[context?.styles.value?.icon, styles?.icon]"
+        v-bind="triggerAttrs('icon')"
         @click="handleClick('icon')"
+        @keydown.enter="handleClick('icon')"
       >
         <RenderNode v-if="context?.expandIcon.value" :node="context.expandIcon.value" :params="panelInfo" />
         <RightOutlined v-else class="am-collapse-arrow" />
@@ -98,7 +116,9 @@ function handleClick(area: 'header' | 'title' | 'icon') {
         class="am-collapse-title"
         :class="[context?.classes.value?.title, classes?.title]"
         :style="[context?.styles.value?.title, styles?.title]"
+        v-bind="triggerAttrs('title')"
         @click="handleClick('title')"
+        @keydown.enter="handleClick('title')"
       >
         <slot name="header">
           <RenderNode :node="header" />
@@ -114,7 +134,7 @@ function handleClick(area: 'header' | 'title' | 'icon') {
       :id="contentId"
       :open="active"
       :force-render="forceRender"
-      :destroy-on-hidden="!!context?.destroyOnHidden.value"
+      :destroy-on-hidden="destroyOnHidden ?? !!context?.destroyOnHidden.value"
       class="am-collapse-panel"
       role="region"
     >

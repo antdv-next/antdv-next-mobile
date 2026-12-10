@@ -20,6 +20,7 @@ API 与 Antdv Next 的 `Input` 对齐，移动端字号不小于 16px（避免 i
 <demo src="./demo/variant.vue">形态变体</demo>
 <demo src="./demo/size.vue">三种尺寸</demo>
 <demo src="./demo/affix.vue">前缀、后缀与字数</demo>
+<demo src="./demo/count.vue">定制计数与修饰符</demo>
 <demo src="./demo/status.vue">状态</demo>
 <demo src="./demo/textarea.vue">多行文本</demo>
 <demo src="./demo/search.vue">搜索栏</demo>
@@ -32,13 +33,17 @@ API 与 Antdv Next 的 `Input` 对齐，移动端字号不小于 16px（避免 i
 
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| value | 输入框内容，支持 `v-model:value` | `string` | - |
-| defaultValue | 输入框默认内容 | `string` | - |
+| value | 输入框内容，支持 `v-model:value` 及 `.trim` / `.number` / `.lazy` 修饰符 | `string \| number \| null` | - |
+| defaultValue | 输入框默认内容 | `string \| number` | - |
+| valueModifiers | `v-model:value` 的修饰符，由 `v-model:value.trim` 等自动传入 | `{ trim?: boolean, number?: boolean, lazy?: boolean }` | - |
 | placeholder | 占位文本 | `string` | - |
 | disabled | 是否禁用 | `boolean` | `false` |
 | readOnly | 是否只读（也可写作 `readonly`） | `boolean` | `false` |
-| maxlength | 最大长度 | `number` | - |
+| maxlength | 最大长度（原生硬限制）；通过代码设置的值超出时会标记为超限 | `number` | - |
+| minlength | 原生 `minlength` | `number` | - |
 | showCount | 是否展示字数，可自定义格式 | `boolean \| { formatter: (info: { value: string, count: number, maxLength?: number }) => VueNode }` | `false` |
+| count | 字符计数配置 | [CountConfig](#countconfig) | - |
+| changeOnComposing | 输入法组合输入期间是否也触发 `change` / `update:value` | `boolean` | `false` |
 | allowClear | 是否显示清除按钮，可自定义图标 | `boolean \| { clearIcon?: VueNode }` | `false` |
 | clearTrigger | 清除按钮的显示时机 | `'focus' \| 'always'` | `'focus'` |
 | prefix | 前缀，同名插槽优先 | `VueNode` | - |
@@ -47,11 +52,16 @@ API 与 Antdv Next 的 `Input` 对齐，移动端字号不小于 16px（避免 i
 | status | 校验状态 | `'error' \| 'warning'` | - |
 | variant | 形态变体 | `'outlined' \| 'filled' \| 'borderless' \| 'underlined'` | `'outlined'`（表单内为 `'borderless'`） |
 | type | 原生 `input` 的 `type` | `string` | `'text'` |
-| inputmode | 虚拟键盘类型：`text` / `numeric` / `decimal` / `tel` / `email` / `url` / `search` | `string` | - |
+| inputMode | 虚拟键盘类型：`text` / `numeric` / `decimal` / `tel` / `email` / `url` / `search`（也可写作 `inputmode`） | `string` | - |
 | enterkeyhint | 虚拟键盘回车键的文案：`done` / `go` / `next` / `search` / `send` | `string` | - |
 | align | 文字对齐方式 | `'start' \| 'center' \| 'end'` | `'start'` |
-| autofocus | 自动聚焦 | `boolean` | `false` |
-| autocomplete | 原生 `autocomplete` | `string` | - |
+| autoFocus | 自动聚焦（也可写作 `autofocus`） | `boolean` | `false` |
+| autoComplete | 原生 `autocomplete`（也可写作 `autocomplete`） | `string` | - |
+| pattern | 原生 `pattern` | `string` | - |
+| autocapitalize | 原生 `autocapitalize`：`off` / `none` / `sentences` / `words` / `characters` | `string` | - |
+| autocorrect | 原生 `autocorrect`：`on` / `off` | `string` | - |
+| spellcheck | 原生 `spellcheck` | `boolean` | - |
+| tabindex | 原生输入框的 `tabindex` | `number` | - |
 | name | 原生 `name` | `string` | - |
 | id | 原生输入框的 `id`，在 `FormItem` 中默认使用字段 id | `string` | - |
 | rootClass | 根节点类名 | `string` | - |
@@ -62,9 +72,9 @@ API 与 Antdv Next 的 `Input` 对齐，移动端字号不小于 16px（避免 i
 
 | 事件 | 说明 | 类型 |
 | --- | --- | --- |
-| update:value | 值变化时触发 | `(value: string) => void` |
+| update:value | 值变化时触发；使用 `.number` 修饰符且内容可解析为数字时为 `number`，否则为 `string` | `(value: string \| number) => void` |
 | change | 输入框内容变化时触发（与 PC 一致，每次输入都会触发） | `(event: Event) => void` |
-| input | 同 `change` | `(event: Event) => void` |
+| input | 同 `change`；使用 `.lazy` 修饰符时仍在每次输入时触发 | `(event: Event) => void` |
 | pressEnter | 按下回车时触发 | `(event: KeyboardEvent) => void` |
 | focus | 获得焦点时触发 | `(event: FocusEvent) => void` |
 | blur | 失去焦点时触发 | `(event: FocusEvent) => void` |
@@ -87,12 +97,30 @@ API 与 Antdv Next 的 `Input` 对齐，移动端字号不小于 16px（避免 i
 | focus | 获取焦点 | `(options?: { preventScroll?: boolean, cursor?: 'start' \| 'end' \| 'all' }) => void` |
 | blur | 取消焦点 | `() => void` |
 | select | 选中全部内容 | `() => void` |
+| setSelectionRange | 设置选区 / 光标位置 | `(start: number, end: number, direction?: 'forward' \| 'backward' \| 'none') => void` |
 | input | 原生 `input` 元素 | `HTMLInputElement` |
 | nativeElement | 根元素 | `HTMLElement` |
 
+其余属性（`class`、`style`、`data-*` 等）会落在根节点上；需要传给原生输入框的属性请使用上表中的同名属性。
+
+### CountConfig
+
+```ts
+interface CountConfig {
+  // 最大字符数，不同于原生 `maxlength`，超出后标记为超限（计数变红）但不会截断
+  max?: number
+  // 自定义字符计数，默认按用户感知的字符计数（一个 emoji 计 1）
+  strategy?: (value: string) => number
+  // 同 `showCount`，也可传入格式化函数
+  show?: boolean | ((args: { value: string, count: number, maxLength?: number }) => VueNode)
+  // 当字符数超出 `count.max` 时的自定义裁剪逻辑，不配置时不进行裁剪
+  exceedFormatter?: (value: string, config: { max: number }) => string
+}
+```
+
 ### TextArea {#textarea}
 
-标签为 `<am-textarea>`。除 `prefix`、`suffix`、`type` 外支持 Input 的全部属性、事件与方法（原生元素通过 `textArea` 获取），另有：
+标签为 `<am-textarea>`。除 `prefix`、`suffix`、`type`、`pattern` 外支持 Input 的全部属性、事件与方法（原生元素通过 `textArea` 或与 PC 一致的 `resizableTextArea.textArea` 获取），另有：
 
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
@@ -101,24 +129,29 @@ API 与 Antdv Next 的 `Input` 对齐，移动端字号不小于 16px（避免 i
 
 | 事件 | 说明 | 类型 |
 | --- | --- | --- |
-| resize | `autoSize` 导致高度变化时触发 | `({ height: number }) => void` |
+| resize | `autoSize` 导致高度变化时触发 | `({ width: number, height: number }) => void` |
+
+回车在 TextArea 中是换行：`pressEnter` 照常触发，但使用 `.lazy` 修饰符时只在失焦（原生 `change`）时提交值，而 Input 在回车时也会提交。
 
 ### InputSearch {#input-search}
 
-标签为 `<am-input-search>`。支持 Input 的 `value`、`placeholder`、`disabled`、`maxlength`、`allowClear`、`prefix`、`suffix`、`size`、`status`、`variant` 等属性与 `change`、`focus`、`blur`、`clear`、`pressEnter` 事件，另有：
+标签为 `<am-input-search>`。除 `type`（固定为 `search`）外支持 Input 的全部属性、事件与方法，以下属性的默认值不同或为新增：
 
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | placeholder | 占位文本 | `string` | 语言包 `InputSearch.placeholder` |
 | allowClear | 是否显示清除按钮 | `boolean \| { clearIcon?: VueNode }` | `true` |
+| clearTrigger | 清除按钮的显示时机 | `'focus' \| 'always'` | `'always'` |
+| inputMode | 虚拟键盘类型 | `string` | `'search'` |
+| enterkeyhint | 虚拟键盘回车键的文案 | `string` | `'search'` |
 | variant | 形态变体 | `Variant` | `'filled'` |
 | round | 是否为胶囊形 | `boolean` | `true` |
 | loading | 搜索 loading，期间不会触发 `search` | `boolean` | `false` |
-| searchIcon | 自定义搜索图标，同名插槽优先 | `VueNode` | - |
+| searchIcon | 自定义搜索图标：输入框内的前置图标，以及 `enterButton` 为 `true` 时按钮内的图标；同名插槽优先 | `VueNode` | - |
 | enterButton | 输入框后的搜索按钮，`true` 为图标按钮，也可传入文字或节点 | `boolean \| VueNode` | - |
 | showCancel | 聚焦或有内容时显示取消按钮 | `boolean` | `false` |
 | cancelText | 取消按钮文案，同名插槽优先 | `VueNode` | 语言包 `InputSearch.cancelText` |
-| classes / styles | 语义化结构 | `Record<'root' \| 'input' \| 'button' \| 'cancel', ...>` | - |
+| classes / styles | 语义化结构。`input` 为原生输入框；`button` 可为搜索按钮自身的类名 / 样式，或与 PC 一致的 `{ root, icon, content }`；`cancel` 为移动端特有 | `Record<'root' \| 'input' \| 'prefix' \| 'suffix' \| 'clear' \| 'count' \| 'button' \| 'cancel', ...>` | - |
 
 | 事件 | 说明 | 类型 |
 | --- | --- | --- |
@@ -127,20 +160,24 @@ API 与 Antdv Next 的 `Input` 对齐，移动端字号不小于 16px（避免 i
 
 | 插槽 | 说明 |
 | --- | --- |
-| searchIcon | 自定义搜索图标 |
+| searchIcon | 自定义搜索图标（前置图标与图标按钮） |
 | enterButton | 自定义搜索按钮内容 |
 | cancelText | 自定义取消按钮内容 |
 | prefix / suffix / clearIcon | 同 Input |
 
 ### InputPassword {#input-password}
 
-标签为 `<am-input-password>`。除 `type` 外支持 Input 的全部属性、事件与方法，另有：
+标签为 `<am-input-password>`。除 `type` 外支持 Input 的全部属性、事件、插槽与方法，另有：
 
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | visibilityToggle | 是否显示切换按钮 | `boolean` | `true` |
 | iconVisible | 密码是否可见，支持 `v-model:icon-visible` | `boolean` | `false` |
 | iconRender | 自定义切换按钮图标，同名插槽优先 | `({ visible }) => VueNode` | - |
+
+| 事件 | 说明 | 类型 |
+| --- | --- | --- |
+| update:iconVisible | 密码可见状态变化时触发 | `(visible: boolean) => void` |
 
 ### InputOTP {#input-otp}
 
@@ -160,7 +197,10 @@ API 与 Antdv Next 的 `Input` 对齐，移动端字号不小于 16px（避免 i
 | variant | 形态变体 | `'outlined' \| 'filled' \| 'borderless' \| 'underlined'` | `'outlined'` |
 | inputMode | 虚拟键盘类型 | `string` | `'numeric'` |
 | autoFocus | 自动聚焦 | `boolean` | `false` |
-| classes / styles | 语义化结构 | `Record<'root' \| 'cell' \| 'separator', ...>` | - |
+| name | 原生 `name` | `string` | - |
+| id | 原生输入框的 `id`，在 `FormItem` 中默认使用字段 id | `string` | - |
+| rootClass | 根节点类名 | `string` | - |
+| classes / styles | 语义化结构，`input` 为每个字符的格子（旧名 `cell` 仍可用，已废弃） | `Record<'root' \| 'input' \| 'separator', ...>` | - |
 
 | 事件 | 说明 | 类型 |
 | --- | --- | --- |
@@ -202,10 +242,12 @@ API 与 Antdv Next 的 `Input` 对齐，移动端字号不小于 16px（避免 i
 
 ## 与 PC 端的差异 {#diff}
 
-- 不支持 `addonBefore` / `addonAfter`、`count` 配置、`Input.Group` 与 `bordered`。
-- 新增 `align`、`clearTrigger`、`enterkeyhint`、`select()` 方法；清除按钮默认只在聚焦且有内容时显示。
-- 输入法组合输入期间不会触发 `update:value` / `change`，组合结束后一次性提交。
-- `InputSearch` 是移动端搜索栏：默认 `filled` 胶囊形、`allowClear` 开启并带有搜索图标；新增 `showCancel`、`cancelText`、`round` 与 `cancel` 事件；回车搜索后自动失焦以收起键盘。
-- `InputPassword` 的 `visibilityToggle` 只支持 `boolean`，不支持 `action="hover"`。
-- `InputOTP` 由单个原生输入框驱动（`autocomplete="one-time-code"`，支持短信验证码自动填充与粘贴），`inputMode` 默认为 `'numeric'`；`update:value` 在每次输入时触发，`change` 仍只在填满时触发；不支持 `type`。
-- `classes` / `styles` 仅支持对象形式。
+- 不支持已废弃的 `addonBefore` / `addonAfter`、`bordered` 与 `Input.Group`（请使用 `Space.Compact` 与 `variant`），也不支持 `htmlSize`、`prefixCls`。
+- 未声明的属性（`class`、`style`、`data-*`）落在根节点而不是原生输入框上；原生属性通过具名属性传入：`minlength`、`pattern`、`autocapitalize`、`autocorrect`、`spellcheck`、`tabindex`、`name`、`id` 等。
+- `allowClear` 的对象形式只支持 `clearIcon`（没有 `disabled` / `tabIndex`）；没有 ConfigProvider 的 `input` / `textArea` / `inputSearch` 全局配置。
+- `classes` / `styles` 仅支持对象形式，并多出 `clear`。
+- 新增 `align`、`clearTrigger`、`enterkeyhint`、`name` 与 `input` 事件；清除按钮默认只在聚焦且有内容时显示（`clearTrigger="always"` 与 PC 一致）；字数默认按用户感知的字符计数。
+- `TextArea` 不支持拖拽调整大小与 `mousedown` 事件，`resize` 只在 `autoSize` 改变高度时触发；另外暴露 `select()`、`setSelectionRange()` 与 `textArea`。
+- `InputSearch` 是移动端搜索栏：默认 `filled` 胶囊形、`allowClear` 开启、输入框内带搜索图标（`searchIcon` 同时作用于它），`enterButton` 为文字样式的按钮而不是主按钮；`type` 固定为 `search`；新增 `showCancel`、`cancelText`、`round`、`cancel` 事件与 `cancel` 语义节点；回车搜索后自动失焦以收起键盘。
+- `InputPassword` 的 `visibilityToggle` 只支持 `boolean`（受控显隐使用 `v-model:icon-visible`），不支持 `action="hover"`。
+- `InputOTP` 由单个原生输入框驱动（`autocomplete="one-time-code"`，支持短信验证码自动填充与粘贴），因此不支持 `type`，`inputMode` 默认为 `'numeric'`；新增 `name`、`id`、`blur` 事件与 `blur()` 方法。

@@ -88,7 +88,29 @@
   margin-inline-start: var(--am-avatar-group-overlap);
 }
 
+/*
+ * The `+N` avatar sits inside the popover trigger. The overlap token is declared on `.am-avatar`,
+ * so it is not visible on the trigger itself: the avatar inside carries the margin instead.
+ */
+.am-avatar-group > .am-popover-trigger {
+  display: inline-flex;
+  flex: none;
+  margin-inline-start: 0;
+}
+
+.am-avatar-group > .am-popover-trigger:not(:first-child) > .am-avatar {
+  margin-inline-start: var(--am-avatar-group-overlap);
+}
+
 .am-avatar-group-overflow {
   --am-avatar-bg: color-mix(in srgb, var(--am-color-text-base) 15%, var(--am-color-bg-container));
   --am-avatar-color: var(--am-color-text-secondary);
+}
+
+/* folded avatars inside the popover: spaced instead of overlapped */
+.am-avatar-group-popover-content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
 }

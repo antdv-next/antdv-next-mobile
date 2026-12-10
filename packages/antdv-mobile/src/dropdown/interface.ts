@@ -29,6 +29,8 @@ export interface DropdownProps {
   /** Key of the expanded item, `null` when collapsed. Supports `v-model:activeKey`. */
   activeKey?: Key | null
   defaultActiveKey?: Key | null
+  /** Disable the whole bar. A `disabled` set on a `DropdownItem` wins. Falls back to the ConfigProvider / form value. */
+  disabled?: boolean
   /** Close when the mask is clicked */
   closeOnMaskClick?: boolean
   /** Close when touching outside of the bar and the panel */
@@ -87,6 +89,7 @@ export interface DropdownItemProps {
   defaultValue?: DropdownItemValue
   /** Highlight the title in the bar (e.g. a filter is applied) */
   highlight?: boolean
+  /** Disable this item. Falls back to the `disabled` of `Dropdown`. */
   disabled?: boolean
   /** Close the panel after an option was selected */
   closeOnSelect?: boolean
@@ -108,6 +111,8 @@ export interface DropdownItemEmits {
   'change': [value: DropdownItemValue, option: DropdownOption]
   'confirm': []
   'reset': []
+  /** The panel starts to expand / collapse */
+  'openChange': [open: boolean]
   /** After the panel was expanded / collapsed (animation finished) */
   'afterOpenChange': [open: boolean]
 }
@@ -117,4 +122,8 @@ export interface DropdownItemSlots {
   default?: (params: { close: () => void }) => any
   title?: () => any
   arrowIcon?: () => any
+  /** Content of the confirm button of the footer */
+  confirmText?: () => any
+  /** Content of the reset button of the footer */
+  resetText?: () => any
 }

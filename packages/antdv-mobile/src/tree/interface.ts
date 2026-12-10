@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'vue'
+import type { CSSProperties, MaybeRefOrGetter } from 'vue'
 import type { Key, RenderNodeFn, VueNode } from '../_util/type'
 
 export type TreeKey = Key
@@ -115,12 +115,43 @@ export interface TreeShowLineConfig {
 export type TreeExpandAction = false | 'click'
 
 export interface TreeScrollToConfig {
-  key: Key
-  /** `top` / `bottom` as on PC, `center` and `auto` (only when out of view) in addition. Default `top`. */
+  /** key of the node to scroll to */
+  key?: Key
+  /** index of the visible row to scroll to (the virtual list form of PC), used when `key` is not given */
+  index?: number
+  /**
+   * `top` / `bottom` / `auto` as on PC, `center` in addition.
+   * Default `auto`, as on PC: scroll only as far as needed, nothing when the node is already in view.
+   */
   align?: 'top' | 'bottom' | 'center' | 'auto'
   offset?: number
   /** expand the target node first (uncontrolled `expandedKeys` only), same as PC */
   autoExpand?: boolean
+}
+
+/** A node of `treeData` with its links in the tree, returned by `useTree().getPath()`. */
+export interface TreeDataEntity {
+  key: Key
+  /** the node of `treeData` */
+  node: TreeDataNode
+  parent?: TreeDataEntity
+  children: TreeDataEntity[]
+  /** depth, `0` for root nodes */
+  level: number
+  /** index among its siblings */
+  index: number
+  /** position in the tree, e.g. `0-1-2` */
+  pos: string
+}
+
+export interface TreeUseTreeConfig {
+  fieldNames?: MaybeRefOrGetter<TreeFieldNames | undefined>
+}
+
+/** Returned by `useTree()` / `Tree.useTree()`. */
+export interface TreeInstance {
+  /** the entities from the root down to the node with this key, `[]` when the key is unknown */
+  getPath: (key: Key) => TreeDataEntity[]
 }
 
 export interface TreeSemanticClassNames {
@@ -229,7 +260,7 @@ export interface TreeSlots {
 
 export interface TreeExpose {
   /** scroll to a node (or to a scroll offset). Needs `height`. */
-  scrollTo: (target: number | TreeScrollToConfig) => void
+  scrollTo: (target?: number | TreeScrollToConfig | null) => void
   /** the scroll container */
   nativeElement: HTMLElement | undefined
 }

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { Dayjs } from 'dayjs'
+import type { VNodeChild } from 'vue'
 import type {
+  CalendarCellRenderInfo,
   CalendarDate,
   CalendarDay,
   CalendarDayType,
@@ -10,12 +12,12 @@ import type {
   CalendarValue,
 } from './interface'
 import dayjs from 'dayjs'
-import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useAttrs, watch } from 'vue'
+import { computed, h, markRaw, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useAttrs, watch } from 'vue'
 import { addUnit, cls, toArray } from '../_util'
 import { useControlled, useVirtualRange } from '../_util/hooks'
 import RenderNode from '../_util/RenderNode'
 import Button from '../button/Button.vue'
-import { useConfig } from '../config-provider/context'
+import { useConfig, useVirtual } from '../config-provider/context'
 import { useUnit } from '../config-provider/unit'
 import { toDayjs } from '../date-picker/util'
 import { useLocale } from '../locale'
@@ -49,7 +51,7 @@ const props = withDefaults(defineProps<CalendarProps>(), {
   maskClosable: true,
   closable: true,
   destroyOnHidden: false,
-  virtual: true,
+  virtual: undefined,
 })
 const emit = defineEmits<CalendarEmits>()
 const slots = defineSlots<CalendarSlots>()
@@ -61,9 +63,21 @@ const MONTH_TITLE_HEIGHT = 44
 const FALLBACK_VIEW_HEIGHT = 480
 
 const attrs = useAttrs()
-const locale = useLocale('Calendar')
+const contextLocale = useLocale('Calendar')
+const locale = computed(() => {
+  const merged = { ...contextLocale.value }
+  // `undefined` fields of the prop do not erase the texts of the context
+  Object.entries(props.locale ?? {}).forEach(([key, text]) => {
+    if (text !== undefined)
+      (merged as Record<string, unknown>)[key] = text
+  })
+  return merged
+})
 const config = useConfig()
-const today = dayjs().startOf('day')
+// own prop > ConfigProvider `virtual` > on
+const mergedVirtual = useVirtual(() => props.virtual)
+const today = markRaw(dayjs().startOf('day'))
+const rootRef = ref<HTMLElement | null>(null)
 
 const { open, setOpen, toggle, disabled, commit } = usePickerField(props, (value) => {
   emit('update:open', value)
@@ -153,7 +167,7 @@ const range = useVirtualRange({
   scrollOffset: () => windowStart.value,
   viewportSize: () => scrollTop.value + viewHeight.value * 1.5 - windowStart.value,
   overscan: () => 0,
-  enabled: () => props.virtual,
+  enabled: () => mergedVirtual.value,
 })
 
 // ---------- days ----------
@@ -197,6 +211,37 @@ const visibleMonths = computed(() => {
     days: Array.from({ length: month.date.daysInMonth() }, (_, index) => createDay(month.date.date(index + 1))),
   }))
 })
+// ---------- cell content ----------
+function renderOrigin(day: CalendarDay): VNodeChild {
+  return [
+    day.topInfo ? h('span', { class: 'am-calendar-day-top' }, day.topInfo) : null,
+    h('span', { class: 'am-calendar-day-text' }, day.text),
+    day.bottomInfo ? h('span', { class: 'am-calendar-day-bottom' }, day.bottomInfo) : null,
+  ]
+}
+
+function cellInfo(day: CalendarDay): CalendarCellRenderInfo {
+  return {
+    // lazy: the default content is only built when a renderer asks for it
+    get originNode() {
+      return renderOrigin(day)
+    },
+    today,
+    type: 'date',
+    range: day.type === 'start' || day.type === 'end' ? day.type : undefined,
+    day,
+    date: day.date,
+  }
+}
+
+function renderCell(day: CalendarDay): VNodeChild {
+  const render = props.cellRender
+  if (typeof render !== 'function')
+    return render
+  // always the PC call `(date, info)`: the arity of the function says nothing about the form it expects
+  return render(day.date, cellInfo(day))
+}
+
 const weekdays = computed(() => {
   const names = locale.value.weekdays
   return names.map((_, index) => names[(index + props.weekStartsOn) % 7])
@@ -309,9 +354,9 @@ function onConfirm() {
     setOpen(false)
 }
 
-function select(dates: Dayjs[]) {
+function select(dates: Dayjs[], date: Dayjs) {
   pending.value = dates
-  emit('select', toOutput(dates))
+  emit('select', toOutput(dates), { source: 'date', date: markRaw(date) })
   if (!props.showConfirm && isComplete(dates))
     onConfirm()
 }
@@ -323,32 +368,32 @@ function onDayClick(day: CalendarDay) {
   const current = pending.value
 
   if (props.selectionMode === 'single') {
-    select([date])
+    select([date], date)
     return
   }
 
   if (props.selectionMode === 'multiple') {
     const index = current.findIndex(item => item.isSame(date))
     if (index >= 0) {
-      select(current.filter((_, i) => i !== index))
+      select(current.filter((_, i) => i !== index), date)
     }
     else if (props.maxRange && current.length >= props.maxRange) {
       promptOverRange()
     }
     else {
-      select([...current, date].sort((a, b) => a.valueOf() - b.valueOf()))
+      select([...current, date].sort((a, b) => a.valueOf() - b.valueOf()), date)
     }
     return
   }
 
   const [start, end] = current
   if (!start || end || date.isBefore(start)) {
-    select([date])
+    select([date], date)
     return
   }
   if (date.isSame(start)) {
     if (props.allowSameDay)
-      select([date, date])
+      select([date, date], date)
     return
   }
   // a range never crosses a disabled day
@@ -365,7 +410,7 @@ function onDayClick(day: CalendarDay) {
   }
   if (last.isSame(start) && !props.allowSameDay)
     return
-  select([start, last])
+  select([start, last], date)
 }
 
 function onCancel() {
@@ -402,7 +447,7 @@ const wrapperProps = computed(() => {
   }
 })
 
-defineExpose({ scrollToDate, reset, toggle })
+defineExpose({ scrollToDate, reset, toggle, nativeElement: rootRef })
 </script>
 
 <template>
@@ -434,6 +479,7 @@ defineExpose({ scrollToDate, reset, toggle })
   <component :is="poppable ? Popup : 'div'" v-bind="wrapperProps" :class="poppable ? undefined : 'am-calendar-inline'">
     <div
       v-bind="panelAttrs"
+      ref="rootRef"
       class="am-calendar"
       :class="[
         `am-calendar-${selectionMode}`,
@@ -469,7 +515,7 @@ defineExpose({ scrollToDate, reset, toggle })
           <div class="am-calendar-month-title">
             {{ month.title }}
           </div>
-          <div class="am-calendar-days" role="rowgroup">
+          <div class="am-calendar-days" :class="classes?.content" :style="styles?.content" role="rowgroup">
             <div v-if="showMark" class="am-calendar-month-mark" aria-hidden="true">
               {{ month.date.month() + 1 }}
             </div>
@@ -482,16 +528,18 @@ defineExpose({ scrollToDate, reset, toggle })
                 { 'am-calendar-day-today': day.isToday },
                 day.className,
                 classes?.day,
+                classes?.item,
               ]"
-              :style="[index === 0 && month.offset ? { marginInlineStart: `${(100 * month.offset) / 7}%` } : undefined, styles?.day]"
+              :style="[index === 0 && month.offset ? { marginInlineStart: `${(100 * month.offset) / 7}%` } : undefined, styles?.day, styles?.item]"
               role="gridcell"
               :aria-disabled="day.type === 'disabled' || undefined"
               :aria-selected="!!day.type && day.type !== 'disabled'"
               @click="onDayClick(day)"
             >
-              <div class="am-calendar-day-inner">
-                <slot name="cellRender" :date="day.date" :day="day">
-                  <RenderNode v-if="cellRender !== undefined" :node="cellRender" :params="{ date: day.date, day }" />
+              <div class="am-calendar-day-inner" :class="classes?.itemContent" :style="styles?.itemContent">
+                <slot name="cellRender" :date="day.date" :info="cellInfo(day)" :day="day">
+                  <RenderNode v-if="cellRender !== undefined" :node="renderCell(day)" />
+                  <!-- same markup as `renderOrigin` -->
                   <template v-else>
                     <span v-if="day.topInfo" class="am-calendar-day-top">{{ day.topInfo }}</span>
                     <span class="am-calendar-day-text">{{ day.text }}</span>

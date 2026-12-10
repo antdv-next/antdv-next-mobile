@@ -1,12 +1,13 @@
 import type { Component, CSSProperties } from 'vue'
 import type { SizeType } from '../_util/type'
 
-export type FlexGap = SizeType | number | string
+/** `medium` is the antdv-next name of `middle`; both are accepted. */
+export type FlexGap = SizeType | 'medium' | number | string
 
 export interface FlexProps {
-  /** `flex-direction: column` */
+  /** `flex-direction: column`; `orientation` wins when both are set */
   vertical?: boolean
-  /** Shortcut of `vertical` (`orientation="vertical"`) */
+  /** Direction of the main axis. Wins over `vertical` when set */
   orientation?: 'horizontal' | 'vertical'
   /** `true` equals `wrap`, or any `flex-wrap` value */
   wrap?: boolean | CSSProperties['flexWrap']
@@ -14,7 +15,7 @@ export interface FlexProps {
   align?: CSSProperties['alignItems']
   /** `flex` shorthand of the container itself */
   flex?: CSSProperties['flex']
-  /** `small` (8px) / `middle` (16px) / `large` (24px), a number (px) or any CSS length */
+  /** `small` (8px) / `middle` or `medium` (16px) / `large` (24px), a number (scaled with the design unit) or any CSS length */
   gap?: FlexGap
   /** Root element / component */
   component?: string | Component

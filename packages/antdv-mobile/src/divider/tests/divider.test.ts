@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import { h } from 'vue'
+import { createCommentVNode, defineComponent, Fragment, h } from 'vue'
 import Divider from '..'
 import ConfigProvider from '../../config-provider'
 
@@ -33,7 +33,70 @@ describe('Divider', () => {
     expect(byOrientation.find('.am-divider-content').exists()).toBe(false)
     expect(mount(Divider, { props: { type: 'vertical' } }).classes()).toContain('am-divider-vertical')
     expect(mount(Divider, { props: { vertical: true } }).classes()).toContain('am-divider-vertical')
-    expect(mount(Divider, { props: { vertical: false, orientation: 'vertical' } }).classes()).toContain('am-divider-horizontal')
+  })
+
+  it('resolves the direction as PC: orientation > vertical > type', () => {
+    expect(mount(Divider, { props: { vertical: false, orientation: 'vertical' } }).classes()).toContain('am-divider-vertical')
+    expect(mount(Divider, { props: { vertical: true, orientation: 'horizontal' } }).classes()).toContain('am-divider-horizontal')
+    expect(mount(Divider, { props: { vertical: false, type: 'vertical' } }).classes()).toContain('am-divider-horizontal')
+    expect(mount(Divider, { props: { vertical: true, type: 'horizontal' } }).classes()).toContain('am-divider-vertical')
+    expect(mount(Divider, { props: { orientation: 'horizontal', type: 'vertical' } }).classes()).toContain('am-divider-horizontal')
+  })
+
+  it('renders a plain line when the slot has no real content', async () => {
+    const Host = defineComponent({
+      props: { title: { type: String, default: '' } },
+      setup(props) {
+        return () => h(Divider, null, { default: () => (props.title ? props.title : createCommentVNode('v-if')) })
+      },
+    })
+    const wrapper = mount(Host)
+    const divider = wrapper.find('.am-divider')
+    expect(divider.classes()).not.toContain('am-divider-with-text')
+    expect(divider.classes()).not.toContain('am-divider-with-text-center')
+    expect(wrapper.find('.am-divider-content').exists()).toBe(false)
+    expect(wrapper.find('.am-divider-rail').exists()).toBe(false)
+
+    await wrapper.setProps({ title: 'Title' })
+    expect(wrapper.find('.am-divider').classes()).toContain('am-divider-with-text')
+    expect(wrapper.find('.am-divider-content').text()).toBe('Title')
+
+    await wrapper.setProps({ title: '' })
+    expect(wrapper.find('.am-divider').classes()).not.toContain('am-divider-with-text')
+    expect(wrapper.find('.am-divider-content').exists()).toBe(false)
+
+    const blank = mount(Divider, { slots: { default: () => [' ', h(Fragment, [])] } })
+    expect(blank.classes()).not.toContain('am-divider-with-text')
+  })
+
+  it('applies classes.rail / styles.rail to the root when there is no title', () => {
+    const wrapper = mount(Divider, {
+      props: {
+        classes: { root: 'r', rail: 'rail-cls' },
+        styles: { root: { margin: '4px' }, rail: { borderColor: 'blue' } },
+      },
+    })
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['r', 'rail-cls']))
+    expect(wrapper.attributes('style')).toContain('margin: 4px')
+    expect(wrapper.attributes('style')).toContain('border-color: blue')
+
+    const vertical = mount(Divider, { props: { vertical: true, classes: { rail: 'rail-cls' } } })
+    expect(vertical.classes()).toContain('rail-cls')
+  })
+
+  it('mirrors the legacy left / right placements in RTL, as PC', () => {
+    const render = (titlePlacement: string, direction?: 'ltr' | 'rtl') => mount(ConfigProvider, {
+      props: { direction },
+      slots: { default: () => h(Divider, { titlePlacement } as any, () => 'Title') },
+    }).find('.am-divider').classes()
+
+    expect(render('left')).toContain('am-divider-with-text-start')
+    expect(render('right', 'ltr')).toContain('am-divider-with-text-end')
+    expect(render('left', 'rtl')).toContain('am-divider-with-text-end')
+    expect(render('right', 'rtl')).toContain('am-divider-with-text-start')
+    // logical values are never swapped
+    expect(render('start', 'rtl')).toContain('am-divider-with-text-start')
+    expect(render('end', 'rtl')).toContain('am-divider-with-text-end')
   })
 
   it('supports dashed / variant', () => {
@@ -68,5 +131,9 @@ describe('Divider', () => {
     expect(wrapper.find('.am-divider-content').classes()).toContain('content-cls')
     expect(wrapper.find('.am-divider-content').attributes('style')).toContain('color: red')
     expect(wrapper.find('.am-divider-rail').classes()).toContain('rail-cls')
+    expect(wrapper.find('.am-divider-rail').attributes('style')).toContain('border-color: blue')
+    // with a title the rail parts are the inner lines, not the root
+    expect(wrapper.classes()).not.toContain('rail-cls')
+    expect(wrapper.attributes('style')).not.toContain('border-color')
   })
 })

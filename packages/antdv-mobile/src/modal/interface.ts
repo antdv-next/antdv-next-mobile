@@ -16,6 +16,28 @@ export interface ModalAction {
   onClick?: (action: ModalAction) => any
 }
 
+/** Object form of `closable` (PC `ClosableType`) */
+export interface ModalClosableConfig {
+  /** Custom close icon, wins over the `closeIcon` prop */
+  closeIcon?: VueNode
+  /** Disable the close button */
+  disabled?: boolean
+  /** Called after `ok` / `cancel` was emitted (same timing as PC) */
+  onClose?: () => void
+  /** Called once the dialog is completely closed */
+  afterClose?: () => void
+}
+
+/** Object form of `mask` (PC `MaskType`) */
+export interface ModalMaskConfig {
+  /** Show the mask. Default `true`. */
+  enabled?: boolean
+  /** Blur the page behind the mask */
+  blur?: boolean
+  /** Close when the mask is clicked, wins over `maskClosable` */
+  closable?: boolean
+}
+
 export interface ModalSemanticClassNames {
   root?: string
   mask?: string
@@ -54,10 +76,12 @@ export interface ModalProps extends PopupAriaProps {
   confirmLoading?: boolean
   /** Show the cancel button. `false` renders a single button dialog whose default text is `justOkText`. */
   okCancel?: boolean
-  /** Show the close icon in the corner. Mobile default is `false`. */
-  closable?: boolean
+  /** Show the close icon in the corner, or `{ closeIcon, disabled, onClose, afterClose }`. Mobile default is `false`. */
+  closable?: boolean | ModalClosableConfig
   closeIcon?: VueNode
-  mask?: boolean
+  /** Show the mask, or `{ enabled, blur, closable }` */
+  mask?: boolean | ModalMaskConfig
+  /** Close when the mask is clicked. `mask.closable` wins. */
   maskClosable?: boolean
   /** Kept for PC parity: a mobile dialog is always centered */
   centered?: boolean
@@ -69,6 +93,8 @@ export interface ModalProps extends PopupAriaProps {
   width?: Numeric
   /** Lock page scroll while open */
   scrollLock?: boolean
+  /** Show a loading placeholder instead of the content and hide the footer */
+  loading?: boolean
   /** Image on top of the dialog */
   image?: string
   /** Replace the ok / cancel buttons with a list of actions (stacked vertically when more than two) */
@@ -84,7 +110,7 @@ export interface ModalProps extends PopupAriaProps {
 export interface ModalEmits {
   'update:open': [open: boolean]
   'ok': [event: MouseEvent]
-  /** Cancel button, mask, close icon or ESC */
+  /** Cancel button, mask, close icon or ESC. Not emitted while `confirmLoading` is true. */
   'cancel': [event?: Event]
   'action': [action: ModalAction, index: number]
   'afterClose': []
@@ -128,12 +154,16 @@ export interface ModalFuncProps extends PopupAriaProps {
   actions?: ModalAction[]
   closeOnAction?: boolean
   footer?: VueNode
-  closable?: boolean
+  closable?: boolean | ModalClosableConfig
   closeIcon?: VueNode
-  mask?: boolean
+  mask?: boolean | ModalMaskConfig
+  /** Default `false` for dialogs created by a function call. `mask.closable` wins. */
   maskClosable?: boolean
   keyboard?: boolean
+  /** Kept for PC parity: a mobile dialog is always centered */
   centered?: boolean
+  /** Lock page scroll while open. Default `true`. */
+  scrollLock?: boolean
   getContainer?: GetContainer
   zIndex?: number
   width?: Numeric
@@ -160,7 +190,29 @@ export interface ModalFuncReturn {
 
 export type ModalFunc = (config: ModalFuncProps) => ModalFuncReturn
 
+/** Return value of the `useModal()` methods: `await modal.confirm(...)` resolves `true` on ok, `false` otherwise */
+export interface ModalFuncReturnWithPromise extends ModalFuncReturn {
+  then: <T>(resolve: (confirmed: boolean) => T, reject?: (reason: any) => any) => Promise<T>
+}
+
+export type ModalFuncWithPromise = (config: ModalFuncProps) => ModalFuncReturnWithPromise
+
+/** The api returned by `useModal()` */
 export interface ModalHookApi {
+  info: ModalFuncWithPromise
+  success: ModalFuncWithPromise
+  error: ModalFuncWithPromise
+  warning: ModalFuncWithPromise
+  confirm: ModalFuncWithPromise
+  show: ModalFuncWithPromise
+  /** Single button dialog, resolves when it is closed */
+  alert: (config: ModalFuncProps) => Promise<void>
+  /** Resolves `true` on ok, `false` on cancel */
+  confirmAsync: (config: ModalFuncProps) => Promise<boolean>
+}
+
+/** Static methods of `Modal`. Unlike the hook api their return value is not thenable (same as PC). */
+export interface ModalStaticFunctions {
   info: ModalFunc
   success: ModalFunc
   error: ModalFunc
@@ -171,9 +223,6 @@ export interface ModalHookApi {
   alert: (config: ModalFuncProps) => Promise<void>
   /** Resolves `true` on ok, `false` on cancel */
   confirmAsync: (config: ModalFuncProps) => Promise<boolean>
-}
-
-export interface ModalStaticFunctions extends ModalHookApi {
   warn: ModalFunc
   destroyAll: () => void
   useModal: () => [ModalHookApi, Component]

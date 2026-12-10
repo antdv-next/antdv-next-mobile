@@ -7,6 +7,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { cancelRaf, clamp, preventDefault, raf } from '../_util'
 import { useTouch, useVirtualRange } from '../_util/hooks'
 import RenderNode from '../_util/RenderNode'
+import { useVirtual } from '../config-provider/context'
 import { findEnabledIndex } from './util'
 
 defineOptions({ name: 'AmPickerViewColumn' })
@@ -23,13 +24,14 @@ const props = withDefaults(defineProps<{
   /** `false` renders every option */
   virtual?: boolean
 }>(), {
-  virtual: true,
+  virtual: undefined,
   // render-type props include `boolean`: without this Vue casts an absent prop to `false`
   optionRender: undefined,
 })
 const emit = defineEmits<{ change: [value: PickerValue] }>()
 defineSlots<{ option?: (info: PickerOptionRenderInfo) => any }>()
-
+// own prop > ConfigProvider `virtual` > on
+const mergedVirtual = useVirtual(() => props.virtual)
 const DEFAULT_DURATION = 200
 /** a release within this time (ms) and beyond this distance (px) is a flick */
 const MOMENTUM_TIME = 300
@@ -74,7 +76,7 @@ const range = useVirtualRange({
   viewportSize: () => props.itemHeight * props.visibleItemCount,
   // one viewport on each side, so drags and inertia never run into blank rows
   overscan: () => Math.max(props.visibleItemCount, 3),
-  enabled: () => props.virtual,
+  enabled: () => mergedVirtual.value,
 })
 
 const visibleOptions = computed(() => {
@@ -216,7 +218,7 @@ function trackTransition() {
 // runs before the DOM is patched: the wheel is still rendered at its previous position
 watch(offset, () => {
   stopTracking()
-  if (!props.virtual || !duration.value)
+  if (!mergedVirtual.value || !duration.value)
     return
   // frames may never come (background tab) and `transitionend` may not fire: always settle on the target
   trackTimer = setTimeout(stopTracking, duration.value + 100)
@@ -262,8 +264,8 @@ const wrapperStyle = computed<CSSProperties>(() => ({
         role="option"
         :aria-selected="option.value === value"
         :aria-disabled="option.disabled || undefined"
-        :aria-setsize="virtual ? options.length : undefined"
-        :aria-posinset="virtual ? index + 1 : undefined"
+        :aria-setsize="mergedVirtual ? options.length : undefined"
+        :aria-posinset="mergedVirtual ? index + 1 : undefined"
         @click="onClickOption(index)"
       >
         <slot name="option" :option="option.raw" :index="index" :column-index="columnIndex" :selected="option.value === value">

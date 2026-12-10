@@ -1,3 +1,4 @@
+import type { CalendarCellRenderInfo, CalendarProps } from '../interface'
 import { mount } from '@vue/test-utils'
 import dayjs from 'dayjs'
 import { describe, expect, it, vi } from 'vitest'
@@ -53,6 +54,9 @@ describe('Calendar', () => {
     expect(wrapper.find('.am-calendar-confirm').attributes('disabled')).toBeDefined()
     await clickDay(wrapper.find('.am-calendar').element, '2024-01', 15)
     expect(fmt(wrapper.emitted('select')![0][0])).toBe('2024-01-15')
+    const selectInfo = wrapper.emitted('select')![0][1] as any
+    expect(selectInfo.source).toBe('date')
+    expect(fmt(selectInfo.date)).toBe('2024-01-15')
     expect(wrapper.emitted('change')).toBeUndefined()
     expect(dayOf(wrapper.find('.am-calendar').element, '2024-01', 15).classList.contains('am-calendar-day-selected')).toBe(true)
     await wrapper.find('.am-calendar-confirm').trigger('click')
@@ -121,6 +125,8 @@ describe('Calendar', () => {
     await clickDay(root, '2024-01', 10)
     await clickDay(root, '2024-01', 20)
     expect(fmt(wrapper.emitted('select')!.slice(-1)[0][0])).toEqual(['2024-01-10', '2024-01-12'])
+    // the second argument is the tapped date, not the truncated end
+    expect(fmt((wrapper.emitted('select')!.slice(-1)[0][1] as any).date)).toBe('2024-01-20')
     expect(wrapper.emitted('overRange')).toHaveLength(1)
     expect(wrapper.find('.am-calendar-tip').text()).toBe('最多选择 3 天')
     vi.advanceTimersByTime(2000)
@@ -171,12 +177,112 @@ describe('Calendar', () => {
     expect(first.querySelector('.am-calendar-day-top')!.textContent).toBe('假')
     expect(first.querySelector('.am-calendar-day-bottom')!.textContent).toBe('¥99')
 
-    const cellRender = ({ date }: any) => h('i', { class: 'by-prop' }, date.date())
+    const cellRender = (date: dayjs.Dayjs) => h('i', { class: 'by-prop' }, date.date())
     const byProp = mount(Calendar, { props: { ...base, cellRender } })
     expect(byProp.find('.by-prop').exists()).toBe(true)
     const bySlot = mount(Calendar, { props: { ...base, cellRender }, slots: { cellRender: ({ day }: any) => h('b', { class: 'by-slot' }, day.text) } })
     expect(bySlot.find('.by-slot').exists()).toBe(true)
     expect(bySlot.find('.by-prop').exists()).toBe(false)
+  })
+
+  it('cellRender follows the PC signature (date, info) and info.originNode is the default content', () => {
+    const formatter = (day: any) => (day.date.date() === 1 ? { ...day, topInfo: 'Top', bottomInfo: 'Bottom' } : day)
+    const calls: any[] = []
+    const cellRender = (date: dayjs.Dayjs, info: any) => {
+      calls.push([date, info])
+      return [info.originNode, h('i', { class: 'dot' })]
+    }
+    const wrapper = mount(Calendar, { props: { ...base, selectionMode: 'range', defaultValue: [dayjs('2024-01-03'), dayjs('2024-01-05')], formatter, cellRender } })
+    const root = wrapper.find('.am-calendar').element
+    const first = dayOf(root, '2024-01', 1)
+    expect(first.querySelector('.am-calendar-day-top')!.textContent).toBe('Top')
+    expect(first.querySelector('.am-calendar-day-text')!.textContent).toBe('1')
+    expect(first.querySelector('.am-calendar-day-bottom')!.textContent).toBe('Bottom')
+    expect(first.querySelector('.dot')).not.toBeNull()
+    const [date, info] = calls.find(([item]) => item.format('YYYY-MM-DD') === '2024-01-03')
+    expect(dayjs.isDayjs(date)).toBe(true)
+    expect(info.type).toBe('date')
+    expect(dayjs.isDayjs(info.today)).toBe(true)
+    expect(info.range).toBe('start')
+    expect(info.day.type).toBe('start')
+    expect(calls.find(([item]) => item.format('YYYY-MM-DD') === '2024-01-05')[1].range).toBe('end')
+    expect(calls.find(([item]) => item.format('YYYY-MM-DD') === '2024-01-04')[1].range).toBeUndefined()
+
+    // the slot gets date / info / day
+    const bySlot = mount(Calendar, {
+      props: { ...base },
+      slots: { cellRender: ({ date, info, day }: any) => [info.originNode, h('b', { class: 'extra' }, `${date.date()}/${day.text}`)] },
+    })
+    const cell = dayOf(bySlot.find('.am-calendar').element, '2024-01', 2)
+    expect(cell.querySelector('.am-calendar-day-text')!.textContent).toBe('2')
+    expect(cell.querySelector('.extra')!.textContent).toBe('2/2')
+
+    // a static node is rendered as is
+    const fixed = mount(Calendar, { props: { ...base, cellRender: 'x' } })
+    expect(fixed.find('.am-calendar-day-inner').text()).toBe('x')
+  })
+
+  it('cellRender is called with (date, info) whatever the arity of the function', () => {
+    // typechecked: `current` is a Dayjs, so the one-parameter PC form must get a real date
+    const one: CalendarProps = { cellRender: current => h('i', { class: 'one' }, current.format('D')) }
+    expect(mount(Calendar, { props: { ...base, ...one } }).find('.one').text()).toBe('1')
+    // default and rest parameters do not count in `Function.length` either
+    const byDefault: CalendarProps = { cellRender: (date, info = undefined as any) => h('i', { class: 'def' }, `${date.format('D')}-${info.day.text}`) }
+    expect(mount(Calendar, { props: { ...base, ...byDefault } }).find('.def').text()).toBe('1-1')
+    const rest = (...args: any[]) => h('i', { class: 'rest' }, `${args.length}-${dayjs.isDayjs(args[0])}-${args[1].type}`)
+    expect(mount(Calendar, { props: { ...base, cellRender: rest } }).find('.rest').text()).toBe('2-true-date')
+    // @ts-expect-error the 0.2.0 object form `({ date, day }) =>` is no longer part of the prop type
+    const legacy: CalendarProps = { cellRender: ({ day }) => h('i', day.text) }
+    expect(legacy.cellRender).toBeTypeOf('function')
+  })
+
+  it('cellRender infers the PC call without annotations', () => {
+    // typechecked: neither arrow may fall back to implicit any
+    const pc: CalendarProps = { cellRender: (date, info) => h('i', { class: 'pc' }, `${date.date()}-${info.type}`) }
+    expect(mount(Calendar, { props: { ...base, ...pc } }).find('.pc').text()).toBe('1-date')
+  })
+
+  it('info carries the date and the day of the cell', () => {
+    const info: CalendarCellRenderInfo[] = []
+    mount(Calendar, { props: { ...base, cellRender: (_date, cell) => {
+      info.push(cell)
+      return null
+    } } })
+    expect(info[0].date.isSame(info[0].day.date)).toBe(true)
+    const pc: CalendarProps = { cellRender: (_date, info) => h('i', { class: 'pc-date' }, info.date.format('M/D')) }
+    expect(mount(Calendar, { props: { ...base, ...pc } }).find('.pc-date').text()).toBe('1/1')
+  })
+
+  it('exposes nativeElement', async () => {
+    const inline = mount(Calendar, { props: { ...base } })
+    expect((inline.vm as any).nativeElement).toBe(inline.find('.am-calendar').element)
+
+    const popup = mount(Calendar, { props: { minDate, maxDate, destroyOnHidden: true } })
+    expect((popup.vm as any).nativeElement).toBeNull()
+    await popup.setProps({ open: true })
+    expect((popup.vm as any).nativeElement).toBe(document.querySelector('.am-calendar'))
+  })
+
+  it('locale prop is merged over the ConfigProvider locale', () => {
+    const wrapper = mount(ConfigProvider, {
+      props: { locale: enUS },
+      slots: {
+        default: () => h(Calendar, {
+          ...base,
+          selectionMode: 'range',
+          defaultValue: [dayjs('2024-01-03'), dayjs('2024-01-05')],
+          locale: { monthFormat: 'YYYY/MM', weekdays: ['S', 'M', 'T', 'W', 'T', 'F', 'S'], start: 'In', confirm: undefined },
+        }),
+      },
+    })
+    expect(wrapper.find('.am-calendar-month-title').text()).toBe('2024/01')
+    expect(wrapper.findAll('.am-calendar-weekday').map(item => item.text())).toEqual(['S', 'M', 'T', 'W', 'T', 'F', 'S'])
+    const root = wrapper.find('.am-calendar').element
+    expect(dayOf(root, '2024-01', 3).querySelector('.am-calendar-day-bottom')!.textContent).toBe('In')
+    // untouched (and undefined) texts still come from the context
+    expect(dayOf(root, '2024-01', 5).querySelector('.am-calendar-day-bottom')!.textContent).toBe('End')
+    expect(wrapper.find('.am-calendar-title').text()).toBe('Calendar')
+    expect(wrapper.find('.am-calendar-confirm').text()).toBe('Confirm')
   })
 
   it('marks today and defaults to today … +6 months', () => {
@@ -302,14 +408,20 @@ describe('Calendar', () => {
     const wrapper = mount(ConfigProvider, {
       props: { locale: enUS },
       slots: {
-        default: () => h(Calendar, { ...base, rowHeight: 50, rootClass: 'root-cls', classes: { body: 'body-cls', day: 'day-cls' }, class: 'custom', okText: 'Go' }),
+        default: () => h(Calendar, { ...base, rowHeight: 50, rootClass: 'root-cls', classes: { body: 'body-cls', day: 'day-cls', item: 'item-cls', itemContent: 'inner-cls', content: 'content-cls' }, styles: { item: { opacity: 0.9 }, itemContent: { fontWeight: 600 }, content: { paddingTop: '1px' } }, class: 'custom', okText: 'Go' }),
       },
     })
     const root = wrapper.find('.am-calendar')
     expect(root.classes()).toEqual(expect.arrayContaining(['root-cls', 'custom']))
     expect(root.attributes('style')).toContain('--am-calendar-row-height: calc(50 * var(--am-design-unit))')
     expect(wrapper.find('.am-calendar-body').classes()).toContain('body-cls')
-    expect(wrapper.find('.am-calendar-day').classes()).toContain('day-cls')
+    // `item` is the PC key, `day` the deprecated alias: both land on the cell
+    expect(wrapper.find('.am-calendar-day').classes()).toEqual(expect.arrayContaining(['day-cls', 'item-cls']))
+    expect(wrapper.find('.am-calendar-day').attributes('style')).toContain('opacity: 0.9')
+    expect(wrapper.find('.am-calendar-day-inner').classes()).toContain('inner-cls')
+    expect(wrapper.find('.am-calendar-day-inner').attributes('style')).toContain('font-weight: 600')
+    expect(wrapper.find('.am-calendar-days').classes()).toContain('content-cls')
+    expect(wrapper.find('.am-calendar-days').attributes('style')).toContain('padding-top: 1px')
     expect(wrapper.find('.am-calendar-title').text()).toBe('Calendar')
     expect(wrapper.find('.am-calendar-confirm').text()).toBe('Go')
     expect(wrapper.findAll('.am-calendar-weekday')[0].text()).toBe('Sun')
@@ -352,5 +464,22 @@ describe('Calendar virtual', () => {
     const wrapper = mount(Calendar, { props: { ...decade, virtual: false } })
     expect(wrapper.findAll('.am-calendar-month')).toHaveLength(120)
     expect(spacerHeights(wrapper)).toEqual([0, 0])
+  })
+})
+
+describe('Calendar in ConfigProvider', () => {
+  const decade = { minDate: dayjs('2020-01-01'), maxDate: dayjs('2029-12-31'), poppable: false } as const
+
+  it('virtual: own prop > ConfigProvider > on', () => {
+    const off = mount(ConfigProvider, {
+      props: { virtual: false },
+      slots: { default: () => h(Calendar, { ...decade }) },
+    })
+    expect(off.findAll('.am-calendar-month')).toHaveLength(120)
+    const on = mount(ConfigProvider, {
+      props: { virtual: false },
+      slots: { default: () => h(Calendar, { ...decade, virtual: true }) },
+    })
+    expect(on.findAll('.am-calendar-month').length).toBeLessThan(6)
   })
 })

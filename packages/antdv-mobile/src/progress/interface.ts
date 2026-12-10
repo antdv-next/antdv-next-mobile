@@ -27,6 +27,10 @@ export interface ProgressPercentPosition {
 
 export interface ProgressStepsConfig {
   count: number
+  /**
+   * Gap between two steps. line: a length (`2` by default); circle / dashboard: a length on the
+   * 100 x 100 canvas of the ring (`2` by default), as on PC.
+   */
   gap?: number
 }
 
@@ -56,7 +60,7 @@ export interface ProgressProps {
   percent?: number
   /** Template of the info text */
   format?: (percent?: number, successPercent?: number) => VNodeChild
-  /** `success` is set automatically when `percent` reaches 100 */
+  /** `success` is set automatically when `percent` (or `success.percent` when it is given) reaches 100 */
   status?: ProgressStatus
   showInfo?: boolean
   /** line: thickness in px; circle / dashboard: percentage of the canvas size */
@@ -76,7 +80,7 @@ export interface ProgressProps {
    * line: `[width, height]` (a number is the thickness); circle / dashboard: diameter.
    */
   size?: number | [Numeric, number] | ProgressSize | ProgressSizeConfig
-  /** Split a line progress into steps */
+  /** Split the progress into steps: cells for a line, segments for a circle / dashboard */
   steps?: number | ProgressStepsConfig
   /** Position of the info text, only for `type="line"` */
   percentPosition?: ProgressPercentPosition

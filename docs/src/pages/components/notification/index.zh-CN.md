@@ -37,7 +37,7 @@ API 与 Antdv Next 的 `notification` 对齐。移动端样式为通栏的卡片
 - `notification.info(config)`
 - `notification.warning(config)`
 - `notification.open(config)`
-- `notification.destroy(key?: Key)`
+- `notification.destroy(key?: Key)`：立即移除指定 `key` 的通知（不传则移除全部），不会触发 `onClose`
 - `notification.config(options)`
 - `notification.useNotification(config)`
 
@@ -68,7 +68,7 @@ API 与 Antdv Next 的 `notification` 对齐。移动端样式为通栏的卡片
 | onClick | 点击通知时触发的回调函数 | `(event: MouseEvent) => void` | - |
 | onClose | 通知关闭（计时结束、点击关闭按钮或滑动关闭）时触发 | `() => void` | - |
 
-语义化结构 `classes` / `styles` 支持的键：`root`、`icon`、`section`、`title`、`description`、`actions`、`close`、`progress`。
+语义化结构 `classes` / `styles` 支持的键：`list`（每一侧的通知列表）、`wrapper`（包裹每条通知的节点）、`root`、`icon`、`section`、`title`、`description`、`actions`、`close`、`progress`。`list` 属于容器，只在 `notification.config` / `useNotification(config)` 的配置中生效。
 
 ### NotificationClosableType {#closabletype}
 
@@ -77,6 +77,7 @@ API 与 Antdv Next 的 `notification` 对齐。移动端样式为通栏的卡片
 | closeIcon | 自定义关闭图标 | `VueNode` | - |
 | disabled | 是否禁用关闭按钮 | `boolean` | `false` |
 | onClose | 通知关闭时触发 | `() => void` | - |
+| aria-* | 透传至关闭按钮的无障碍属性，如 `aria-label`（默认为语言包中的“关闭”） | `AriaAttributes` | - |
 
 ### 全局配置 {#global-config}
 
@@ -97,7 +98,7 @@ notification.config({
 | bottom | 从底部弹出时距离底部的位置（会自动叠加底部安全区） | `number \| string` | `8` |
 | placement | 默认弹出位置 | `NotificationPlacement` | `'top'` |
 | duration | 默认自动关闭延时，单位秒 | `number \| false` | `4.5` |
-| maxCount | 最大显示数，超过限制时，最早的通知会被自动关闭 | `number` | - |
+| maxCount | 最大显示数，超过限制时，最早的通知会被自动关闭（会触发它的 `onClose`） | `number` | - |
 | stack | 堆叠模式，同一侧超过阈值时折叠成一叠，点击展开 | `boolean \| { threshold?: number }` | `{ threshold: 3 }` |
 | showProgress | 显示自动关闭的进度条 | `boolean` | `false` |
 | pauseOnHover | 手指按住通知时是否暂停计时 | `boolean` | `true` |
@@ -105,6 +106,7 @@ notification.config({
 | closeIcon | 自定义关闭图标，设置为 `null` 或 `false` 时隐藏关闭按钮 | `VueNode` | - |
 | classes | 语义化结构的 class | `NotificationSemanticClassNames` | - |
 | styles | 语义化结构的内联样式 | `NotificationSemanticStyles` | - |
+| props | 每条通知默认透传的属性，如 `data-*`、`aria-*`；调用时传入的 `props` 会整体替换它（仅 `notification.config`） | `Record<string, any>` | - |
 | getContainer | 配置渲染节点的输出位置 | `() => HTMLElement` | `() => document.body` |
 | appContext | 应用上下文，使内容中可以使用全局注册的组件 | `AppContext` | - |
 
@@ -127,7 +129,7 @@ const [api, ContextHolder] = notification.useNotification()
 </template>
 ```
 
-`useNotification(config)` 可以传入与 `notification.config` 相同的配置（`appContext` 除外），`api` 上有 `open`、`success`、`error`、`info`、`warning`、`destroy` 方法。
+`useNotification(config)` 可以传入与 `notification.config` 相同的配置（`appContext`、`props` 除外），`config` 也可以是 `ref` / `computed`，每次打开和渲染时都会读取最新的值。`api` 上有 `open`、`success`、`error`、`info`、`warning`、`destroy` 方法。
 
 > 可通过 [App 包裹组件](/components/app) 省去手动放置 `ContextHolder`。
 
@@ -165,10 +167,12 @@ const [api, ContextHolder] = notification.useNotification()
 - 样式为通栏的卡片横幅（宽度为屏幕宽度减去两侧边距），默认 `placement` 为 `top`（PC 为 `topRight`）。`topLeft` / `topRight` 映射为 `top`，`bottomLeft` / `bottomRight` 映射为 `bottom`。
 - `top` / `bottom` 默认值为 `8`（PC 为 `24`），支持带单位的字符串，并会自动叠加安全区。
 - 支持手势：向所在边缘方向（顶部通知向上、底部通知向下）或向左右滑动即可关闭，并触发 `onClose`。
+- 超过 `maxCount` 被挤掉的通知按正常关闭处理，会触发它的 `onClose`（PC 为直接丢弃，不触发）。
 - `pauseOnHover` 在移动端表现为“手指按住时暂停计时”，鼠标悬停时同样生效。
 - `stack` 折叠后通过点击展开（PC 为悬停展开），点击其他区域收起；折叠时点击通知不会触发 `onClick`。
 - `onClick` 会收到 `MouseEvent` 参数。
-- `notification.destroy()` 立即移除通知，不会触发 `onClose`（与移动端 `message` 一致）。
-- 类型名带有组件前缀：`NotificationArgsProps`、`NotificationConfig`、`NotificationGlobalConfig`、`NotificationInstance`、`NotificationIconType`、`NotificationClosableType`。
-- `classes` / `styles` 只支持对象形式，语义化结构为 `root`、`icon`、`section`、`title`、`description`、`actions`、`close`、`progress`（没有 `list`、`listContent`、`wrapper`）。
-- 不支持 `prefixCls`、`rtl`（方向跟随 `ConfigProvider` 的 `direction`）、`getContainer` 返回 `ShadowRoot`、全局配置的 `props`。
+- `closable`、`stack`、`classes`、`styles` 在 `notification.config` 与 `useNotification(config)` 中都可以配置（PC 各自只支持其中一处）。
+- 类型名带有组件前缀：`NotificationArgsProps`（PC 为 `ArgsProps`）、`NotificationGlobalConfig`（PC 为 `GlobalConfigProps`）、`NotificationIconType`（PC 为 `IconType`）、`NotificationClosableType`。
+- `classes` / `styles` 只支持对象形式（不支持函数形式）；没有 `listContent` 语义节点（列表本身就是内容容器）。
+- `ConfigProvider` 没有 `notification` 组件配置，请使用 `notification.config()`、`useNotification(config)` 或 `<am-app :notification>`。
+- 不支持 `prefixCls`、`rtl`（方向跟随 `ConfigProvider` 的 `direction`）、`getContainer` 返回 `ShadowRoot`。

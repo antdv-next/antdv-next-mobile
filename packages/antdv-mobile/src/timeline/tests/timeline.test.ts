@@ -205,4 +205,54 @@ describe('Timeline', () => {
     expect(wrapper.find('.am-timeline-item-content').classes()).toContain('ic')
     expect(wrapper.find('.am-timeline-item-content').attributes('style')).toContain('color: red')
   })
+
+  it('render props may return a render function (VueNode)', () => {
+    const wrapper = mount(Timeline, {
+      props: {
+        items: [{ content: 'c0' }],
+        dotRender: ({ index }) => () => h('i', { class: `fn-dot-${index}` }),
+        labelRender: () => () => 'fn-label',
+        contentRender: ({ item }) => () => `fn-${item.content}`,
+      },
+    })
+    expect(wrapper.find('.am-timeline-item-icon-custom .fn-dot-0').exists()).toBe(true)
+    expect(wrapper.find('.am-timeline-item-title').text()).toBe('fn-label')
+    expect(wrapper.find('.am-timeline-item-content').text()).toBe('fn-c0')
+  })
+
+  it('supports item level classes / styles on top of the component level ones', () => {
+    const wrapper = mount(Timeline, {
+      props: {
+        classes: { item: 'all', itemContent: 'all-content' },
+        styles: { itemContent: { color: 'red' }, item: { margin: '1px' } },
+        items: [
+          {
+            title: 't',
+            content: 'c',
+            color: '#123456',
+            className: 'cls',
+            classes: { root: 'n-root', title: 'n-title', rail: 'n-rail', icon: 'n-icon', content: 'n-content' },
+            styles: { root: { padding: '2px' }, title: { opacity: 0.5 }, rail: { opacity: 0.6 }, icon: { opacity: 0.7 }, content: { color: 'blue' } },
+          },
+          { title: 't1', content: 'c1' },
+        ],
+      },
+    })
+    const [first, second] = wrapper.findAll('.am-timeline-item')
+    expect(first!.classes()).toEqual(expect.arrayContaining(['all', 'n-root', 'cls']))
+    expect(first!.attributes('style')).toContain('padding: 2px')
+    expect(first!.attributes('style')).toContain('margin: 1px')
+    expect(first!.attributes('style')).toContain('--am-timeline-item-color: #123456')
+    expect(first!.find('.am-timeline-item-title').classes()).toContain('n-title')
+    expect(first!.find('.am-timeline-item-title').attributes('style')).toContain('opacity: 0.5')
+    expect(first!.find('.am-timeline-item-rail').classes()).toContain('n-rail')
+    expect(first!.find('.am-timeline-item-rail').attributes('style')).toContain('opacity: 0.6')
+    expect(first!.find('.am-timeline-item-icon').classes()).toContain('n-icon')
+    expect(first!.find('.am-timeline-item-icon').attributes('style')).toContain('opacity: 0.7')
+    const content = first!.find('.am-timeline-item-content')
+    expect(content.classes()).toEqual(expect.arrayContaining(['all-content', 'n-content']))
+    expect(content.attributes('style')).toContain('color: blue')
+    expect(second!.find('.am-timeline-item-content').classes()).not.toContain('n-content')
+    expect(second!.find('.am-timeline-item-content').attributes('style')).toContain('color: red')
+  })
 })

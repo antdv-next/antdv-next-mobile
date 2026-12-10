@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { CSSProperties } from 'vue'
 import type { NotificationEdge, NotificationHolderEmits, NotificationHolderProps, NotificationNotice } from './interface'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { Portal } from '../_base'
@@ -81,6 +82,11 @@ const rootStyle = computed(() => {
   ]
 })
 
+/** the wrapper keeps its stack index, the semantic style goes on top of it */
+function wrapperStyle(notice: NotificationNotice, index: number): CSSProperties[] {
+  return [{ '--am-notification-index': index } as CSSProperties, notice.styles?.wrapper ?? {}]
+}
+
 defineExpose({
   nativeElement: rootRef,
 })
@@ -106,18 +112,21 @@ defineExpose({
         class="am-notification-list"
         :class="[
           `am-notification-list-${edge}`,
+          classes?.list,
           {
             'am-notification-list-stack': isStacked(edge),
             'am-notification-list-collapsed': isCollapsed(edge),
           },
         ]"
+        :style="styles?.list"
         @click.capture="onListClick(edge, $event)"
       >
         <div
           v-for="(notice, index) in lists[edge]"
           :key="notice.id"
           class="am-notification-wrapper"
-          :style="{ '--am-notification-index': index }"
+          :class="notice.classes?.wrapper"
+          :style="wrapperStyle(notice, index)"
         >
           <NotificationVue
             v-bind="notice.props"
@@ -135,6 +144,7 @@ defineExpose({
             :closable="notice.closable"
             :close-icon="notice.closeIcon"
             :close-disabled="notice.closeDisabled"
+            :close-props="notice.closeProps"
             :placement="edge"
             :role="notice.role"
             :classes="notice.classes"

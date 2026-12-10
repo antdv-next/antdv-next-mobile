@@ -13,6 +13,9 @@ export type ColorPickerValueFormat = ColorPickerFormat | ((color: AggregationCol
 /** `null` / `''` means "no color" (cleared) */
 export type ColorPickerValueType = AggregationColor | string | null
 
+/** Same name as antdv-next (without the gradient array, `mode: 'gradient'` is not supported). */
+export type ColorValueType = ColorPickerValueType
+
 export interface ColorPickerPresetsItem {
   label: VueNode
   colors: (string | AggregationColor)[]

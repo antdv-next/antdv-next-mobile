@@ -36,8 +36,8 @@ group:
 | footer | 内容下方的自由页脚（移动端特有），同名插槽优先 | `VueNode` | - |
 | loading | 加载中时以骨架屏占位 | `boolean` | `false` |
 | variant | 形态变体 | `'outlined' \| 'borderless'` | `'outlined'` |
-| bordered | 是否有边框，`false` 等价于 `variant="borderless"` | `boolean` | `true` |
-| size | 卡片尺寸 | `'default' \| 'small'` | `'default'` |
+| bordered | 已废弃，请使用 `variant`。`false` 等价于 `variant="borderless"` | `boolean` | - |
+| size | 卡片尺寸，未设置时跟随 `ConfigProvider` 的 `componentSize`。`'default'` 为已废弃别名，等价于 `'middle'` | `'middle' \| 'small'` | `'middle'` |
 | type | 卡片类型，`inner` 用于嵌套在卡片内 | `'inner'` | - |
 | clickable | 整张卡片是否有按压反馈（移动端特有） | `boolean` | `false` |
 | rootClass | 根节点类名 | `string` | - |
@@ -56,6 +56,14 @@ group:
 | cover | 卡片封面 |
 | actions | 操作组，插槽中的每个根节点是一个操作 |
 | footer | 页脚 |
+
+### Card 方法 {#methods}
+
+通过 `ref` 获取，类型为 `CardRef`。
+
+| 名称 | 说明 | 类型 |
+| --- | --- | --- |
+| nativeElement | 卡片根节点 | `HTMLDivElement \| null` |
 
 ### Card.Meta 属性 {#meta-props}
 
@@ -78,6 +86,14 @@ group:
 | title | 标题 |
 | description | 描述 |
 
+### Card.Meta 方法 {#meta-methods}
+
+通过 `ref` 获取，类型为 `CardMetaRef`。
+
+| 名称 | 说明 | 类型 |
+| --- | --- | --- |
+| nativeElement | 根节点 | `HTMLDivElement \| null` |
+
 ## 主题变量 {#design-token}
 
 | 变量 | 说明 | 默认值 |
@@ -94,9 +110,13 @@ group:
 
 ## 与 PC 端的差异 {#diff}
 
-- 新增 `clickable`（按压缩放 + 透明度反馈）替代 PC 的 `hoverable`。
-- 新增 `footer` 属性 / 插槽与对应的语义化结构。
-- 不支持页签相关能力：`tabList`、`activeTabKey`、`defaultActiveTabKey`、`tabBarExtraContent`、`tabProps` 与 `tabChange` 事件，请在卡片内容中组合 `Tabs`。
+- 新增 `clickable`（按压缩放 + 透明度反馈），不支持 PC 的 `hoverable`（悬浮效果）。
+- 新增 `footer` 属性 / 插槽与对应的语义化结构 `footer`。
+- `Card.Meta` 额外支持 `rootClass`。
+- `size` 使用 `middle`（PC 为 `medium`），`default` 为已废弃别名。
+- `classes` / `styles` 仅支持对象形式，不支持函数形式。
+- 不支持页签相关能力：`tabList`、`activeTabKey`、`defaultActiveTabKey`、`tabBarExtraContent`、`tabProps` 属性，`tabChange` 事件以及 `tabContentRender` / `tabLabelRender` / `tabBarExtraContent` 插槽，请在卡片内容中组合 `Tabs`。
 - 不提供 `Card.Grid`，宫格布局请使用 `Grid`。
-- 不支持已废弃的 `headStyle` / `bodyStyle`，请使用 `styles.header` / `styles.body`。
-- 加载态为内置的轻量骨架，不依赖 `Skeleton` 组件。
+- 不支持已废弃的 `headStyle` / `bodyStyle`，请使用 `styles.header` / `styles.body`；不支持 `prefixCls`。
+- 不读取 `ConfigProvider` 的 `card` / `cardMeta` 组件配置与全局 `variant`，`variant` 仅由属性决定。
+- 加载态使用 `Skeleton` 默认的标题 + 段落占位（PC 为 4 行段落、无标题）。

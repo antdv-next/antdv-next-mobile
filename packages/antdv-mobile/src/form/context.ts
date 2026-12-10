@@ -2,6 +2,7 @@ import type { ComputedRef, InjectionKey } from 'vue'
 import type { ValidateStatus } from '../_util/type'
 import { computed, inject } from 'vue'
 import { compactItemContextKey } from '../_base/compact'
+import { useConfig } from '../config-provider/context'
 
 /**
  * Contract between FormItem and any data-entry component rendered inside it.
@@ -54,5 +55,6 @@ export const variantContextKey: InjectionKey<ComputedRef<Variant | undefined>> =
 export function useVariant(variant: () => Variant | undefined) {
   const formVariant = inject(variantContextKey, undefined)
   const compact = inject(compactItemContextKey, null)
-  return computed<Variant>(() => variant() ?? (compact ? 'outlined' : formVariant?.value) ?? 'outlined')
+  const config = useConfig()
+  return computed<Variant>(() => variant() ?? (compact ? 'outlined' : formVariant?.value) ?? config.variant.value ?? 'outlined')
 }

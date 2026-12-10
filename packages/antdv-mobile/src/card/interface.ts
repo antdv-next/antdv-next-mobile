@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'vue'
 import type { VueNode } from '../_util/type'
 
+/** Note: `default` is deprecated, please use `middle` instead. */
 export type CardSize = 'default' | 'middle' | 'small'
 export type CardVariant = 'outlined' | 'borderless'
 export type CardType = 'inner'
@@ -40,7 +41,7 @@ export interface CardProps {
   /** Show a skeleton instead of the body */
   loading?: boolean
   variant?: CardVariant
-  /** Alias of `variant` (`false` equals `borderless`) */
+  /** @deprecated Please use `variant` instead (`false` equals `borderless`) */
   bordered?: boolean
   size?: CardSize
   /** `inner`: a card nested in another card */
@@ -50,6 +51,10 @@ export interface CardProps {
   rootClass?: string
   classes?: CardSemanticClassNames
   styles?: CardSemanticStyles
+}
+
+export interface CardRef {
+  nativeElement: HTMLDivElement | null
 }
 
 export interface CardSlots {
@@ -84,6 +89,10 @@ export interface CardMetaProps {
   rootClass?: string
   classes?: CardMetaSemanticClassNames
   styles?: CardMetaSemanticStyles
+}
+
+export interface CardMetaRef {
+  nativeElement: HTMLDivElement | null
 }
 
 export interface CardMetaSlots {

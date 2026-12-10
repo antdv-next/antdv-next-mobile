@@ -31,8 +31,8 @@ API 与 Antdv Next 的 `ColorPicker` 对齐：`value` 可以是颜色字符串�
 
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| value (v-model) | 已提交的颜色，`null` / 空字符串表示无色 | `string \| Color \| null` | - |
-| defaultValue | 默认颜色（非受控） | `string \| Color \| null` | - |
+| value (v-model) | 已提交的颜色，`null` / 空字符串表示无色 | [ColorValueType](#color-value-type) | - |
+| defaultValue | 默认颜色（非受控） | [ColorValueType](#color-value-type) | - |
 | valueFormat | `v-model:value` 的输出格式，设置后得到对应格式的字符串，否则得到 `Color` 对象 | `'hex' \| 'rgb' \| 'hsb' \| ((color: Color) => string)` | - |
 | format (v-model) | 输入框与触发器文本的颜色格式 | `'hex' \| 'rgb' \| 'hsb'` | - |
 | defaultFormat | 默认颜色格式（非受控） | `'hex' \| 'rgb' \| 'hsb'` | `'hex'` |
@@ -120,6 +120,14 @@ API 与 Antdv Next 的 `ColorPicker` 对齐：`value` 可以是颜色字符串�
 | defaultOpen | 默认是否展开 | `boolean` | `true` |
 | key | 分组的 key | `string \| number` | - |
 
+### ColorValueType {#color-value-type}
+
+`value` / `defaultValue` 的类型，与 Antdv Next 同名（不含渐变数组）。`ColorPickerValueType` 是它的别名。
+
+```ts
+type ColorValueType = string | Color | null
+```
+
 ### Color {#color}
 
 事件、`showText`、`v-model:value`（未设置 `valueFormat` 时）得到的颜色对象，与 Antdv Next 一致。
@@ -166,11 +174,13 @@ API 与 Antdv Next 的 `ColorPicker` 对齐：`value` 可以是颜色字符串�
 
 - 使用底部弹层代替下拉面板，头部带「取消 / 确定」：拖动、输入、点选预设只改变待定颜色并触发 `select`，点击「确定」后才提交并触发 `change` / `update:value`（与本库其它选择器一致）；`changeComplete` 仍在一次拖动结束时触发，但此时颜色尚未提交。新增 `select`、`confirm`、`cancel` 事件与 `toggle()` 方法。
 - `clear` 在清除被提交（点击确定）后触发；内嵌的 `ColorPickerPanel` 没有待定状态，`change`、`clear` 即时触发。
-- 不支持渐变模式（`mode: 'gradient'`），值类型不包含渐变数组，`Color` 没有 `isGradient()` / `getColors()`，语言包中的 `singleColor` / `gradientColor` 暂未使用。
+- 不支持渐变模式（`mode: 'gradient'`），值类型 `ColorValueType` 不包含渐变数组，`Color` 没有 `isGradient()` / `getColors()`，语言包中的 `singleColor` / `gradientColor` 暂未使用。
 - 没有 `trigger`（移动端没有 hover）、`placement`、`arrow`、`autoAdjustOverflow`；弹层容器使用 `getContainer`（与 Popup 一致），不支持 `getPopupContainer`。
 - 颜色格式切换使用 Segmented 代替下拉 Select；数值输入框不带步进按钮；清除按钮是带文字的按钮。
 - 新增移动端属性：`title`、`okText`、`cancelText`、`maskClosable`、`zIndex`、`defaultOpen`、`id`，以及可嵌入页面的 `ColorPickerPanel`（`ColorPicker.Panel`）。
 - 默认插槽为作用域插槽 `{ open, value, label, disabled, toggle }`，需要自行调用 `toggle()` 打开弹层。
 - `classes` / `styles` 仅支持对象：ColorPicker 为 `root`、`body`、`content`、`description`、`popup`（`popup` 为弹层主体，不再细分 `popup.root` / `popup.container`）；ColorPickerPanel 为 `root`、`palette`、`slider`、`input`、`presets`。
 - 颜色模型为内置实现，输出字符串与 PC 端一致；不支持颜色名（如 `red`），超出范围的 `rgb()` 分量会被截断到 0 - 255。
+- 类型导出带组件名前缀：`ColorPickerPresetsItem`、`ColorPickerFormat`、`ColorPickerValueFormat`（PC 端的 `PresetsItem`、`ColorFormatType`、`ColorValueFormatType` 未从包入口导出）；`Color`、`ColorValueType` 与 PC 同名。
+- `size` 为 `'small' | 'middle' | 'large'`，没有 `medium` 别名；不支持通过 ConfigProvider 的 `colorPicker` 做组件级全局配置；没有暴露 `focus()` / `blur()`（PC 端为空实现）。
 - RTL 下色板与滑块保持物理方向，不做镜像。

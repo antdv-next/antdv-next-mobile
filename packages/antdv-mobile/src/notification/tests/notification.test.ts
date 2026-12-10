@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, nextTick } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import notification from '..'
 import ConfigProvider from '../../config-provider'
 import enUS from '../../locale/en_US'
@@ -61,6 +61,7 @@ describe('notification', () => {
       closable: undefined,
       classes: undefined,
       styles: undefined,
+      props: undefined,
     })
     await flush()
     vi.useRealTimers()
@@ -288,7 +289,7 @@ describe('notification', () => {
     expect(onClick).not.toHaveBeenCalled()
   })
 
-  it('maxCount closes the earliest notification', async () => {
+  it('maxCount closes the earliest notification and calls its onClose', async () => {
     const onClose = vi.fn()
     notification.config({ maxCount: 2 })
     notification.open({ title: '1', duration: 0, onClose })
@@ -297,6 +298,85 @@ describe('notification', () => {
     await flush()
     expect(cards().map(n => n.textContent)).toEqual(['3', '2'])
     expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('global props are the default props of every notification', async () => {
+    notification.config({ props: { 'data-testid': 'global', 'data-from': 'config' } })
+    notification.open({ key: 'a', title: 'a', duration: 0 })
+    notification.open({ key: 'b', title: 'b', duration: 0, props: { 'data-testid': 'own' } })
+    await nextTick()
+    const [b, a] = cards()
+    expect(a.getAttribute('data-testid')).toBe('global')
+    expect(a.getAttribute('data-from')).toBe('config')
+    // the props of a call replace the global ones
+    expect(b.getAttribute('data-testid')).toBe('own')
+    expect(b.hasAttribute('data-from')).toBe(false)
+  })
+
+  it('passes the aria attributes of closable to the close button', async () => {
+    notification.open({ key: 'a', title: 'a', duration: 0 })
+    notification.open({ key: 'b', title: 'b', duration: 0, closable: { 'aria-label': 'Dismiss b', 'aria-describedby': 'hint' } })
+    await nextTick()
+    const [b, a] = cards().map(n => n.querySelector('.am-notification-close')!)
+    expect(a.getAttribute('aria-label')).toBe('关闭')
+    expect(b.getAttribute('aria-label')).toBe('Dismiss b')
+    expect(b.getAttribute('aria-describedby')).toBe('hint')
+    // an update without them restores the default label
+    notification.open({ key: 'b', title: 'b', duration: 0 })
+    await nextTick()
+    expect(cards()[0].querySelector('.am-notification-close')!.getAttribute('aria-label')).toBe('关闭')
+  })
+
+  it('supports the list and wrapper semantic parts', async () => {
+    notification.config({
+      classes: { list: 'global-list', wrapper: 'global-wrapper' },
+      styles: { list: { paddingTop: '1px' }, wrapper: { opacity: '0.5' } },
+    })
+    notification.open({ key: 'a', title: 'a', duration: 0 })
+    notification.open({ key: 'b', title: 'b', duration: 0, classes: { wrapper: 'own-wrapper' }, styles: { wrapper: { opacity: '0.8' } } })
+    await nextTick()
+    expect(list('top').classList.contains('global-list')).toBe(true)
+    expect(list('bottom').classList.contains('global-list')).toBe(true)
+    expect(list('top').style.paddingTop).toBe('1px')
+    const [b, a] = Array.from(document.querySelectorAll<HTMLElement>('.am-notification-wrapper'))
+    expect(a.classList.contains('global-wrapper')).toBe(true)
+    expect(a.style.opacity).toBe('0.5')
+    expect(b.classList.contains('own-wrapper')).toBe(true)
+    expect(b.classList.contains('global-wrapper')).toBe(false)
+    expect(b.style.opacity).toBe('0.8')
+    // the stack index survives the semantic style
+    expect(a.style.getPropertyValue('--am-notification-index')).toBe('1')
+    expect(b.style.getPropertyValue('--am-notification-index')).toBe('0')
+  })
+
+  it('useNotification accepts a ref config and reads it on every open / render', async () => {
+    let api: any
+    const config = ref<any>({ placement: 'top', maxCount: 3, duration: 0, top: 10 })
+    const Comp = defineComponent({
+      setup() {
+        const [notificationApi, ContextHolder] = notification.useNotification(config)
+        api = notificationApi
+        return () => h(ContextHolder)
+      },
+    })
+    mount(Comp)
+    await nextTick()
+    api.open({ title: '1' })
+    api.open({ title: '2' })
+    await nextTick()
+    expect(list('top').querySelectorAll('.am-notification-notice')).toHaveLength(2)
+    const root = document.querySelector<HTMLElement>('.am-notification')!
+    expect(root.style.getPropertyValue('--am-notification-top')).not.toBe('')
+    const before = root.style.getPropertyValue('--am-notification-top')
+
+    config.value = { placement: 'bottom', maxCount: 2, duration: 0, top: 40, classes: { list: 'live-list' } }
+    await nextTick()
+    expect(root.style.getPropertyValue('--am-notification-top')).not.toBe(before)
+    expect(list('top').classList.contains('live-list')).toBe(true)
+    api.open({ title: '3' })
+    await flush()
+    expect(list('bottom').querySelectorAll('.am-notification-notice')).toHaveLength(1)
+    expect(cards().map(n => n.textContent)).toEqual(['2', '3'])
   })
 
   it('destroy removes one or all notifications without calling onClose', async () => {

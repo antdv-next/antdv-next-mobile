@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import type { InputNumberEmits, InputNumberInstance, InputNumberProps, InputNumberSlots, InputNumberValueType } from './interface'
-import { MinusOutlined, PlusOutlined } from '@antdv-next/icons'
+import type { InputNumberAllowClearConfig, InputNumberEmits, InputNumberFocusOptions, InputNumberInstance, InputNumberProps, InputNumberSlots, InputNumberValueType } from './interface'
+import { CloseCircleFilled, MinusOutlined, PlusOutlined } from '@antdv-next/icons'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useCompactItemContext } from '../_base/compact'
 import { clamp, isRenderable, preventDefault } from '../_util'
+import { setInputCursor } from '../_util/focus'
 import { useControlled } from '../_util/hooks'
 import RenderNode from '../_util/RenderNode'
 import { useDisabled, useSize } from '../config-provider/context'
 import { useFormItemInputContext, useMergedStatus, useVariant } from '../form/context'
+import { useLocale } from '../locale'
 import '../style'
 import './style/index.css'
 
@@ -38,6 +40,7 @@ const compact = useCompactItemContext()
 const size = useSize(() => props.size ?? compact.size.value)
 const status = useMergedStatus(() => props.status)
 const variant = useVariant(() => props.variant)
+const inputLocale = useLocale('Input')
 const readOnly = computed(() => !!(props.readOnly || props.readonly))
 const fieldId = computed(() => props.id ?? formItem.id.value)
 
@@ -93,12 +96,22 @@ function formatValue(value: InputNumberValueType | null | undefined, userTyping 
   let text = String(value)
   if (!Number.isNaN(num) && props.precision !== undefined)
     text = num.toFixed(props.precision)
-  return props.formatter ? props.formatter(text, { userTyping, input }) : text
+  if (props.formatter)
+    return props.formatter(text, { userTyping, input })
+  return props.decimalSeparator ? text.replace('.', props.decimalSeparator) : text
 }
 
 function parseText(text: string): number {
-  const parsed = props.parser ? props.parser(text) : text.replace(/,/g, '').replace(/。/g, '.')
-  return toNumber(parsed)
+  if (props.parser)
+    return toNumber(props.parser(text))
+  const separator = props.decimalSeparator
+  let parsed = text
+  // The separator is converted first so that a `,` separator is not dropped as a thousands separator.
+  if (separator && separator !== '.')
+    parsed = parsed.split(separator).join('.')
+  if (separator !== ',')
+    parsed = parsed.replace(/,/g, '')
+  return toNumber(parsed.replace(/。/g, '.'))
 }
 
 // ---------- state ----------
@@ -114,7 +127,7 @@ const mergedValue = computed(() => (props.value === null ? null : value.value))
 
 const inputText = ref(formatValue(mergedValue.value))
 
-watch([mergedValue, () => props.precision, () => props.formatter], () => {
+watch([mergedValue, () => props.precision, () => props.formatter, () => props.decimalSeparator], () => {
   // Do not rewrite what the user is typing; the text is normalized on blur.
   if (focused.value && parseText(inputText.value) === toNumber(mergedValue.value))
     return
@@ -185,6 +198,27 @@ function handleBlur(event: FocusEvent) {
     inputText.value = formatValue(mergedValue.value)
   emit('blur', event)
   formItem.onFieldBlur()
+}
+
+// ---------- clear ----------
+const clearConfig = computed<InputNumberAllowClearConfig | undefined>(() => {
+  if (!props.allowClear)
+    return undefined
+  return typeof props.allowClear === 'object' ? props.allowClear : {}
+})
+const clearEnabled = computed(() => !!clearConfig.value && !clearConfig.value.disabled && !disabled.value && !readOnly.value)
+const showClear = computed(() => clearEnabled.value && (!isEmpty(mergedValue.value) || inputText.value !== ''))
+/** The stepper keeps the room of the button so its width does not jump between empty and filled. */
+const renderClear = computed(() => showClear.value || (clearEnabled.value && props.mode === 'spinner'))
+const clearIcon = computed(() => clearConfig.value?.clearIcon)
+
+function handleClear() {
+  if (!showClear.value)
+    return
+  updateValue(null)
+  inputText.value = ''
+  emit('clear')
+  inputRef.value?.focus()
 }
 
 // ---------- stepping ----------
@@ -296,8 +330,18 @@ const classNames = computed(() => [
   props.classes?.root,
 ])
 
+function focus(options?: InputNumberFocusOptions) {
+  const el = inputRef.value
+  if (!el)
+    return
+  // the native options (`preventScroll`, `focusVisible` ...) are passed on as they were before `cursor` existed
+  el.focus(options)
+  if (options?.cursor)
+    setInputCursor(el, options.cursor)
+}
+
 const instance: InputNumberInstance = {
-  focus: options => inputRef.value?.focus(options),
+  focus,
   blur: () => inputRef.value?.blur(),
   get input() {
     return inputRef.value
@@ -366,6 +410,22 @@ defineExpose(instance)
       <span v-if="hasSuffix" class="am-input-number-suffix" :class="classes?.suffix" :style="styles?.suffix">
         <slot name="suffix">
           <RenderNode :node="suffix" />
+        </slot>
+      </span>
+      <span
+        v-if="renderClear"
+        class="am-input-number-clear"
+        :class="[{ 'am-input-number-clear-hidden': !showClear }, classes?.clear]"
+        :style="styles?.clear"
+        role="button"
+        :aria-label="clearConfig?.label ?? inputLocale.clear"
+        :aria-hidden="!showClear || undefined"
+        @mousedown.prevent
+        @click.stop="handleClear"
+      >
+        <slot name="clearIcon">
+          <RenderNode v-if="isRenderable(clearIcon)" :node="clearIcon" />
+          <CloseCircleFilled v-else />
         </slot>
       </span>
     </span>

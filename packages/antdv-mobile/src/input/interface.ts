@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'vue'
 import type { SizeType, ValidateStatus, VueNode } from '../_util/type'
+import type { ButtonSemanticClassNames, ButtonSemanticStyles } from '../button/interface'
 import type { Variant } from '../form/context'
 
 export type InputStatus = ValidateStatus
@@ -18,6 +19,24 @@ export interface InputCountInfo {
 
 export interface InputShowCountConfig {
   formatter: (info: InputCountInfo) => any
+}
+
+export interface InputCountConfig {
+  /** Soft limit: the field is marked out of range instead of blocking the keyboard (unlike `maxlength`) */
+  max?: number
+  /** How the length is counted. Default: user-perceived characters (an emoji is one). */
+  strategy?: (value: string) => number
+  /** Same as `showCount`, or a formatter */
+  show?: boolean | ((info: InputCountInfo) => any)
+  /** Cuts the text when it is longer than `max`. Without it nothing is cut. */
+  exceedFormatter?: (value: string, config: { max: number }) => string
+}
+
+/** Modifiers of `v-model:value` (`v-model:value.trim` ...) */
+export interface InputValueModifiers {
+  trim?: boolean
+  number?: boolean
+  lazy?: boolean
 }
 
 export interface InputFocusOptions {
@@ -55,6 +74,8 @@ export interface InputProps {
   readonly?: boolean
   maxlength?: number
   showCount?: boolean | InputShowCountConfig
+  /** Counting config: soft limit, custom strategy, cut on exceed */
+  count?: InputCountConfig
   allowClear?: boolean | InputAllowClearConfig
   /** When the clear icon is visible. Mobile default: only while focused. */
   clearTrigger?: InputClearTrigger
@@ -66,11 +87,27 @@ export interface InputProps {
   /** Native input type */
   type?: string
   /** Virtual keyboard hint: `text` / `numeric` / `decimal` / `tel` / `search` / `email` / `url` */
+  inputMode?: string
+  /** Alias of `inputMode` (native attribute spelling) */
   inputmode?: string
   /** Label of the enter key of the virtual keyboard */
   enterkeyhint?: string
+  autoFocus?: boolean
+  /** Alias of `autoFocus` (native attribute spelling) */
   autofocus?: boolean
+  autoComplete?: string
+  /** Alias of `autoComplete` (native attribute spelling) */
   autocomplete?: string
+  minlength?: number
+  pattern?: string
+  autocapitalize?: string
+  autocorrect?: string
+  spellcheck?: boolean
+  tabindex?: number
+  /** Report `change` / `update:value` for the intermediate values of an IME composition */
+  changeOnComposing?: boolean
+  /** Filled by `v-model:value.trim` / `.number` / `.lazy` */
+  valueModifiers?: InputValueModifiers
   name?: string
   /** id of the native input. Defaults to the id of the wrapping FormItem. */
   id?: string
@@ -82,7 +119,8 @@ export interface InputProps {
 }
 
 export interface InputEmits {
-  'update:value': [value: string]
+  /** A `string`; a `number` with `v-model:value.number` when the text parses as one (same type as PC) */
+  'update:value': [value: string | number]
   /** Fired on every value change (same as PC) */
   'change': [event: Event]
   'input': [event: Event]
@@ -106,6 +144,7 @@ export interface InputInstance {
   focus: (options?: InputFocusOptions) => void
   blur: () => void
   select: () => void
+  setSelectionRange: (start: number, end: number, direction?: 'forward' | 'backward' | 'none') => void
   /** The native `<input>` */
   input: HTMLInputElement | undefined
   nativeElement: HTMLElement | undefined
@@ -144,15 +183,32 @@ export interface TextAreaProps {
   /** Fit the height to the content */
   autoSize?: boolean | TextAreaAutoSize
   showCount?: boolean | InputShowCountConfig
+  count?: InputCountConfig
   allowClear?: boolean | InputAllowClearConfig
   clearTrigger?: InputClearTrigger
   size?: SizeType
   status?: InputStatus
   variant?: Variant
+  /** Virtual keyboard hint: `text` / `numeric` / `decimal` / `tel` / `search` / `email` / `url` */
+  inputMode?: string
+  /** Alias of `inputMode` (native attribute spelling) */
   inputmode?: string
   enterkeyhint?: string
+  autoFocus?: boolean
+  /** Alias of `autoFocus` (native attribute spelling) */
   autofocus?: boolean
+  autoComplete?: string
+  /** Alias of `autoComplete` (native attribute spelling) */
   autocomplete?: string
+  minlength?: number
+  autocapitalize?: string
+  autocorrect?: string
+  spellcheck?: boolean
+  tabindex?: number
+  /** Report `change` / `update:value` for the intermediate values of an IME composition */
+  changeOnComposing?: boolean
+  /** Filled by `v-model:value.trim` / `.number` / `.lazy` */
+  valueModifiers?: InputValueModifiers
   name?: string
   id?: string
   align?: InputAlign
@@ -162,7 +218,8 @@ export interface TextAreaProps {
 }
 
 export interface TextAreaEmits {
-  'update:value': [value: string]
+  /** A `string`; a `number` with `v-model:value.number` when the text parses as one (same type as PC) */
+  'update:value': [value: string | number]
   'change': [event: Event]
   'input': [event: Event]
   'pressEnter': [event: KeyboardEvent]
@@ -174,7 +231,7 @@ export interface TextAreaEmits {
   'compositionstart': [event: CompositionEvent]
   'compositionend': [event: CompositionEvent]
   /** Fired when `autoSize` changed the height */
-  'resize': [size: { height: number }]
+  'resize': [size: { width: number, height: number }]
 }
 
 export interface TextAreaSlots {
@@ -185,23 +242,40 @@ export interface TextAreaInstance {
   focus: (options?: InputFocusOptions) => void
   blur: () => void
   select: () => void
-  /** The native `<textarea>` */
+  setSelectionRange: (start: number, end: number, direction?: 'forward' | 'backward' | 'none') => void
+  /** The native `<textarea>` (short form of `resizableTextArea.textArea`) */
   textArea: HTMLTextAreaElement | undefined
+  /** Same shape as PC */
+  resizableTextArea: { textArea: HTMLTextAreaElement | undefined }
   nativeElement: HTMLElement | undefined
 }
 
 // ---------- Search ----------
 export interface InputSearchSemanticClassNames {
   root?: string
+  /** The native `<input>` */
   input?: string
-  button?: string
+  prefix?: string
+  suffix?: string
+  clear?: string
+  count?: string
+  /** The search button: a class for its root, or its semantic parts (same as PC) */
+  button?: string | ButtonSemanticClassNames
+  /** Mobile only: the cancel button */
   cancel?: string
 }
 
 export interface InputSearchSemanticStyles {
   root?: CSSProperties
+  /** The native `<input>` */
   input?: CSSProperties
-  button?: CSSProperties
+  prefix?: CSSProperties
+  suffix?: CSSProperties
+  clear?: CSSProperties
+  count?: CSSProperties
+  /** The search button: a style for its root, or its semantic parts `{ root, icon, content }` (same as PC) */
+  button?: CSSProperties | ButtonSemanticStyles
+  /** Mobile only: the cancel button */
   cancel?: CSSProperties
 }
 
@@ -218,6 +292,8 @@ export interface InputSearchProps {
   readOnly?: boolean
   readonly?: boolean
   maxlength?: number
+  showCount?: boolean | InputShowCountConfig
+  count?: InputCountConfig
   allowClear?: boolean | InputAllowClearConfig
   clearTrigger?: InputClearTrigger
   /** Replaces the search icon */
@@ -227,14 +303,33 @@ export interface InputSearchProps {
   status?: InputStatus
   /** Mobile default `'filled'` */
   variant?: Variant
+  /** Virtual keyboard hint: `text` / `numeric` / `decimal` / `tel` / `search` / `email` / `url` */
+  inputMode?: string
+  /** Alias of `inputMode` (native attribute spelling) */
   inputmode?: string
   enterkeyhint?: string
+  autoFocus?: boolean
+  /** Alias of `autoFocus` (native attribute spelling) */
   autofocus?: boolean
+  autoComplete?: string
+  /** Alias of `autoComplete` (native attribute spelling) */
   autocomplete?: string
+  minlength?: number
+  pattern?: string
+  autocapitalize?: string
+  autocorrect?: string
+  spellcheck?: boolean
+  tabindex?: number
+  /** Report `change` / `update:value` for the intermediate values of an IME composition */
+  changeOnComposing?: boolean
+  /** Filled by `v-model:value.trim` / `.number` / `.lazy` */
+  valueModifiers?: InputValueModifiers
   name?: string
   id?: string
+  align?: InputAlign
   /** Search button after the input: `true` for an icon button, or custom content */
   enterButton?: VueNode
+  /** Icon of the search bar and of the icon button (`enterButton: true`) */
   searchIcon?: VueNode
   loading?: boolean
   /** Show a text button that cancels the search (visible while focused or filled) */
@@ -249,13 +344,18 @@ export interface InputSearchProps {
 }
 
 export interface InputSearchEmits {
-  'update:value': [value: string]
+  /** A `string`; a `number` with `v-model:value.number` when the text parses as one (same type as PC) */
+  'update:value': [value: string | number]
   'change': [event: Event]
   'input': [event: Event]
   'pressEnter': [event: KeyboardEvent]
   'focus': [event: FocusEvent]
   'blur': [event: FocusEvent]
   'clear': []
+  'keydown': [event: KeyboardEvent]
+  'keyup': [event: KeyboardEvent]
+  'compositionstart': [event: CompositionEvent]
+  'compositionend': [event: CompositionEvent]
   'search': [value: string, event?: Event, info?: InputSearchInfo]
   'cancel': []
 }
@@ -269,6 +369,15 @@ export interface InputSearchSlots {
   cancelText?: () => any
 }
 
+export interface InputSearchInstance {
+  focus: (options?: InputFocusOptions) => void
+  blur: () => void
+  select: () => void
+  setSelectionRange: (start: number, end: number, direction?: 'forward' | 'backward' | 'none') => void
+  input: HTMLInputElement | undefined
+  nativeElement: HTMLElement | undefined
+}
+
 // ---------- Password ----------
 export interface InputPasswordProps {
   value?: string | number | null
@@ -279,6 +388,8 @@ export interface InputPasswordProps {
   readonly?: boolean
   maxlength?: number
   showCount?: boolean | InputShowCountConfig
+  /** Counting config: soft limit, custom strategy, cut on exceed */
+  count?: InputCountConfig
   allowClear?: boolean | InputAllowClearConfig
   clearTrigger?: InputClearTrigger
   prefix?: VueNode
@@ -286,10 +397,27 @@ export interface InputPasswordProps {
   size?: SizeType
   status?: InputStatus
   variant?: Variant
+  /** Virtual keyboard hint: `text` / `numeric` / `decimal` / `tel` / `search` / `email` / `url` */
+  inputMode?: string
+  /** Alias of `inputMode` (native attribute spelling) */
   inputmode?: string
   enterkeyhint?: string
+  autoFocus?: boolean
+  /** Alias of `autoFocus` (native attribute spelling) */
   autofocus?: boolean
+  autoComplete?: string
+  /** Alias of `autoComplete` (native attribute spelling) */
   autocomplete?: string
+  minlength?: number
+  pattern?: string
+  autocapitalize?: string
+  autocorrect?: string
+  spellcheck?: boolean
+  tabindex?: number
+  /** Report `change` / `update:value` for the intermediate values of an IME composition */
+  changeOnComposing?: boolean
+  /** Filled by `v-model:value.trim` / `.number` / `.lazy` */
+  valueModifiers?: InputValueModifiers
   name?: string
   id?: string
   align?: InputAlign
@@ -304,7 +432,8 @@ export interface InputPasswordProps {
 }
 
 export interface InputPasswordEmits {
-  'update:value': [value: string]
+  /** A `string`; a `number` with `v-model:value.number` when the text parses as one (same type as PC) */
+  'update:value': [value: string | number]
   'update:iconVisible': [visible: boolean]
   'change': [event: Event]
   'input': [event: Event]
@@ -312,6 +441,10 @@ export interface InputPasswordEmits {
   'focus': [event: FocusEvent]
   'blur': [event: FocusEvent]
   'clear': []
+  'keydown': [event: KeyboardEvent]
+  'keyup': [event: KeyboardEvent]
+  'compositionstart': [event: CompositionEvent]
+  'compositionend': [event: CompositionEvent]
 }
 
 export interface InputPasswordSlots {
@@ -324,12 +457,18 @@ export interface InputPasswordSlots {
 // ---------- OTP ----------
 export interface InputOTPSemanticClassNames {
   root?: string
+  /** The visible box of one character */
+  input?: string
+  /** @deprecated use `input` (same name as PC) */
   cell?: string
   separator?: string
 }
 
 export interface InputOTPSemanticStyles {
   root?: CSSProperties
+  /** The visible box of one character */
+  input?: CSSProperties
+  /** @deprecated use `input` (same name as PC) */
   cell?: CSSProperties
   separator?: CSSProperties
 }
@@ -361,7 +500,7 @@ export interface InputOTPProps {
 }
 
 export interface InputOTPEmits {
-  /** Fired on every edit (mobile keeps `v-model:value` in sync while typing) */
+  /** Fired on every edit */
   'update:value': [value: string]
   /** Fired when every cell is filled */
   'change': [value: string]

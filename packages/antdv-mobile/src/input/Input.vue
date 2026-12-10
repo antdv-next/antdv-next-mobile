@@ -5,7 +5,7 @@ import { computed, onMounted, ref } from 'vue'
 import { isRenderable } from '../_util'
 import RenderNode from '../_util/RenderNode'
 import { useLocale } from '../locale'
-import { countText, useInput } from './useInput'
+import { useInput } from './useInput'
 import '../style'
 import './style/index.css'
 
@@ -15,6 +15,7 @@ const props = withDefaults(defineProps<InputProps>(), {
   value: undefined,
   disabled: undefined,
   showCount: false,
+  spellcheck: undefined,
   allowClear: false,
   clearTrigger: 'focus',
   prefix: undefined,
@@ -38,7 +39,14 @@ const {
   variant,
   readOnly,
   fieldId,
+  getNativeValue,
+  countVisible,
+  countFormatter,
+  countInfo,
+  countLabel,
+  outOfRange,
   handleInput,
+  handleNativeChange,
   handleCompositionStart,
   handleCompositionEnd,
   handleFocus,
@@ -47,6 +55,7 @@ const {
   focus,
   blur,
   select,
+  setSelectionRange,
 } = useInput(props, emit as any, inputRef)
 
 const hasPrefix = computed(() => !!slots.prefix || isRenderable(props.prefix))
@@ -60,10 +69,6 @@ const showClear = computed(() =>
   && (props.clearTrigger === 'always' || focused.value),
 )
 
-const count = computed(() => countText(value.value))
-const countFormatter = computed(() => (typeof props.showCount === 'object' ? props.showCount?.formatter : undefined))
-const countInfo = computed(() => ({ value: value.value, count: count.value, maxLength: props.maxlength }))
-
 const classNames = computed(() => [
   'am-input',
   `am-input-${variant.value}`,
@@ -73,6 +78,7 @@ const classNames = computed(() => [
     'am-input-disabled': disabled.value,
     'am-input-readonly': readOnly.value,
     'am-input-focused': focused.value,
+    'am-input-out-of-range': outOfRange.value,
     [`am-input-status-${status.value}`]: !!status.value,
     [`am-input-align-${props.align}`]: !!props.align,
   },
@@ -83,8 +89,11 @@ const classNames = computed(() => [
 
 function handleKeydown(event: KeyboardEvent) {
   emit('keydown', event)
-  if (event.key === 'Enter' && !event.isComposing)
+  if (event.key === 'Enter' && !event.isComposing) {
+    // a `lazy` field commits its draft before the enter key is reported
+    handleNativeChange(event)
     emit('pressEnter', event)
+  }
 }
 
 /** Tapping the padding / affixes focuses the input, like a native field. */
@@ -98,7 +107,7 @@ function handleRootClick(event: MouseEvent) {
 }
 
 onMounted(() => {
-  if (props.autofocus)
+  if (props.autoFocus || props.autofocus)
     inputRef.value?.focus()
 })
 
@@ -106,6 +115,7 @@ const instance: InputInstance = {
   focus,
   blur,
   select,
+  setSelectionRange,
   get input() {
     return inputRef.value
   },
@@ -130,17 +140,24 @@ defineExpose(instance)
       :class="classes?.input"
       :style="styles?.input"
       :type="type"
-      :value="value"
+      :value="getNativeValue()"
       :name="name"
       :placeholder="placeholder"
       :disabled="disabled"
       :readonly="readOnly"
       :maxlength="maxlength"
-      :inputmode="inputmode as any"
+      :minlength="minlength"
+      :pattern="pattern"
+      :inputmode="(inputMode ?? inputmode) as any"
       :enterkeyhint="enterkeyhint as any"
-      :autocomplete="autocomplete"
+      :autocomplete="autoComplete ?? autocomplete"
+      :autocapitalize="autocapitalize"
+      :autocorrect="autocorrect"
+      :spellcheck="spellcheck"
+      :tabindex="tabindex"
       :aria-invalid="status === 'error' || undefined"
       @input="handleInput"
+      @change="handleNativeChange"
       @compositionstart="handleCompositionStart"
       @compositionend="handleCompositionEnd"
       @focus="handleFocus"
@@ -163,9 +180,9 @@ defineExpose(instance)
         <CloseCircleFilled v-else />
       </slot>
     </span>
-    <span v-if="showCount" class="am-input-count" :class="classes?.count" :style="styles?.count">
+    <span v-if="countVisible" class="am-input-count" :class="classes?.count" :style="styles?.count">
       <RenderNode v-if="countFormatter" :node="countFormatter" :params="countInfo" />
-      <template v-else>{{ maxlength !== undefined ? `${count} / ${maxlength}` : count }}</template>
+      <template v-else>{{ countLabel }}</template>
     </span>
     <span v-if="hasSuffix" class="am-input-suffix" :class="classes?.suffix" :style="styles?.suffix">
       <slot name="suffix">

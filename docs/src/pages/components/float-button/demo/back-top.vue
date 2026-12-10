@@ -1,9 +1,9 @@
 <docs lang="zh-CN">
-`BackTop`（`<am-back-top>`）在滚动超过 `visibilityHeight` 后出现，点击后平滑回到顶部。默认监听 `window`，可以通过 `target` 指定滚动容器。
+`BackTop`（`<am-back-top>`）在滚动超过 `visibilityHeight` 后出现，点击后平滑回到顶部。默认监听 `window`，可以通过 `target` 指定滚动容器。设置 `showProgress` 后按钮边缘会显示滚动进度环。
 </docs>
 
 <docs lang="en-US">
-`BackTop` (`<am-back-top>`) appears after scrolling past `visibilityHeight` and smoothly returns to the top when tapped. It listens to `window` by default; use `target` to specify the scroll container.
+`BackTop` (`<am-back-top>`) appears after scrolling past `visibilityHeight` and smoothly returns to the top when tapped. It listens to `window` by default; use `target` to specify the scroll container. With `showProgress` a ring around the button shows the scroll progress.
 </docs>
 
 <script setup lang="ts">
@@ -22,7 +22,7 @@ const scroller = ref<HTMLElement>()
     <am-back-top
       :target="() => scroller!"
       :visibility-height="200"
-      type="primary"
+      show-progress
       :style="{ position: 'absolute' }"
     />
   </div>

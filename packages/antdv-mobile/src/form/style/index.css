@@ -157,6 +157,20 @@
   font-size: var(--am-font-size-sm);
 }
 
+.am-form-item-label .am-form-item-tooltip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  /* 40px touch target around the icon without growing the label */
+  margin: -12px;
+  margin-inline-start: calc(var(--am-margin-xxs) - 12px);
+  padding: 12px;
+  color: var(--am-color-text-tertiary);
+  font-size: var(--am-font-size);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
 /* ---------- control ---------- */
 .am-form-item-control {
   flex: 1;

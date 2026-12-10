@@ -4,6 +4,7 @@ import { destroyAll, staticApi, useModal } from './confirm'
 import ModalVue from './Modal.vue'
 
 export type * from './interface'
+export { useModal }
 
 const statics: ModalStaticFunctions = {
   ...staticApi,

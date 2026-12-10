@@ -35,7 +35,7 @@ API 与 Antdv Next 的 `Checkbox` 对齐：`v-model:checked`、`Checkbox.Group` 
 | defaultChecked | 初始是否选中 | `boolean \| string \| number \| object` | `false` |
 | checkedValue | 选中时 `checked` 的值 | `boolean \| string \| number \| object` | `true` |
 | unCheckedValue | 未选中时 `checked` 的值 | `boolean \| string \| number \| object` | `false` |
-| indeterminate | 半选状态，只负责样式控制，未选中时生效 | `boolean` | `false` |
+| indeterminate | 半选状态，只负责样式控制，选中时同样显示半选样式 | `boolean` | `false` |
 | disabled | 禁用状态 | `boolean` | `false` |
 | value | 在 `Checkbox.Group` 中使用时的选项值 | `any` | - |
 | block | 通栏展示：文字在左、勾选框在右 | `boolean` | `false` |
@@ -57,7 +57,7 @@ API 与 Antdv Next 的 `Checkbox` 对齐：`v-model:checked`、`Checkbox.Group` 
 | 事件 | 说明 | 类型 |
 | --- | --- | --- |
 | change | 变化时触发 | `(e: CheckboxChangeEvent) => void` |
-| update:checked | 变化时触发，用于 `v-model:checked` | `(checked: any) => void` |
+| update:checked | 变化时触发，用于 `v-model:checked`。在 `Checkbox.Group` 内为布尔值 | `(checked: any) => void` |
 | click | 点击时触发 | `(event: MouseEvent) => void` |
 | focus | 获得焦点时触发 | `(event: FocusEvent) => void` |
 | blur | 失去焦点时触发 | `(event: FocusEvent) => void` |
@@ -93,10 +93,10 @@ interface CheckboxChangeEvent {
 | --- | --- | --- | --- |
 | value (v-model) | 选中的选项值 | `any[]` | - |
 | defaultValue | 默认选中的选项值 | `any[]` | `[]` |
-| options | 选项配置，设置后忽略默认插槽 | `(string \| number \| CheckboxOptionType)[]` | - |
+| options | 选项配置，设置后忽略默认插槽，`value` 为 `null` / `undefined` 的选项会被过滤 | `(string \| number \| CheckboxOptionType)[]` | - |
 | disabled | 整组禁用 | `boolean` | `false` |
 | name | 组内所有 `input` 的 `name` | `string` | - |
-| max | 最多可选数量，达到后其余选项不可选 | `number` | - |
+| max | 最多可选数量，达到后其余选项不可选（只统计已渲染选项的值） | `number` | - |
 | block | 列表形态，每个选项通栏展示 | `boolean` | `false` |
 | shape | 组内勾选框的形状 | `'square' \| 'round'` | `'square'` |
 | labelRender | 自定义选项文字，同名插槽优先 | `(params: { item: CheckboxOptionType, index: number }) => VueNode` | - |
@@ -115,6 +115,7 @@ interface CheckboxOptionType {
   required?: boolean
   class?: string
   style?: CSSProperties
+  onChange?: (e: CheckboxChangeEvent) => void
 }
 ```
 
@@ -122,7 +123,7 @@ interface CheckboxOptionType {
 
 | 事件 | 说明 | 类型 |
 | --- | --- | --- |
-| change | 变化时触发，值按选项顺序排列 | `(checkedValue: any[]) => void` |
+| change | 变化时触发，值按选项顺序排列，不属于任何已渲染选项的值会被移除 | `(checkedValue: any[]) => void` |
 | update:value | 变化时触发，用于 `v-model:value` | `(checkedValue: any[]) => void` |
 
 ### Checkbox.Group 插槽 {#group-slots}
@@ -154,5 +155,8 @@ interface CheckboxOptionType {
 - 新增 `block`（列表形态）、`shape`（圆形勾选框）、`icon` 属性 / 插槽，`Checkbox.Group` 新增 `max`、`block`、`shape` 与 `icon` 插槽。
 - 勾选框尺寸更大（20px），整行 `label` 都是点击热区，最小高度 32px。
 - 不提供 `mouseenter`、`mouseleave`、`keypress`、`keydown` 事件，没有 hover 态与波纹动效。
-- `CheckboxOptionType` 不支持 `onChange`，请监听 `Checkbox.Group` 的 `change` 事件。
-- `classes` / `styles` 只支持对象形式，不支持函数形式。
+- `classes` / `styles` 只支持对象形式，不支持函数形式；不支持 `prefixCls` 与 `ConfigProvider` 的 `checkbox` 组件级配置，请使用主题变量。
+- 自由组合（默认插槽）时，`Checkbox.Group` 的值按子项挂载顺序排列，PC 端按点击顺序。
+- `Checkbox.Group` 先触发 `update:value` 再触发 `change`，PC 端顺序相反。
+- 组内 `Checkbox` 自身的 `name` 优先于 `Checkbox.Group` 的 `name`，PC 端以组的 `name` 为准。
+- 方法额外提供 `nativeElement`（根元素）；`Checkbox.Group` 同时挂载为静态属性 `Checkbox.Group`。

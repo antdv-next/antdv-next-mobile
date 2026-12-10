@@ -51,6 +51,8 @@ export interface FloatButtonProps {
   htmlType?: FloatButtonHTMLType
   badge?: FloatButtonBadgeProps
   ariaLabel?: string
+  /** Falls back to the `disabled` of the form / ConfigProvider */
+  disabled?: boolean
   /** Let the user drag the button around */
   draggable?: boolean
   /** Axis the button can be dragged along */
@@ -79,16 +81,34 @@ export interface FloatButtonSlots {
   icon?: () => any
 }
 
+export type FloatButtonElement = HTMLAnchorElement | HTMLButtonElement
+
+export interface FloatButtonRef {
+  nativeElement: FloatButtonElement | null
+}
+
 export interface FloatButtonGroupSemanticClassNames {
   root?: string
   list?: string
+  /** Root of every button inside the group */
+  item?: string
+  itemIcon?: string
+  itemContent?: string
   trigger?: string
+  triggerIcon?: string
+  triggerContent?: string
 }
 
 export interface FloatButtonGroupSemanticStyles {
   root?: CSSProperties
   list?: CSSProperties
+  /** Root of every button inside the group */
+  item?: CSSProperties
+  itemIcon?: CSSProperties
+  itemContent?: CSSProperties
   trigger?: CSSProperties
+  triggerIcon?: CSSProperties
+  triggerContent?: CSSProperties
 }
 
 export interface FloatButtonGroupProps {
@@ -108,6 +128,10 @@ export interface FloatButtonGroupProps {
   content?: VueNode
   type?: FloatButtonType
   badge?: FloatButtonBadgeProps
+  /** Accessibility label of the trigger button; without a trigger (`trigger` unset) it stays on the root as in 0.2.0 */
+  ariaLabel?: string
+  /** Disable the trigger button (menu mode). Falls back to the `disabled` of the form / ConfigProvider */
+  disabled?: boolean
   rootClass?: string
   classes?: FloatButtonGroupSemanticClassNames
   styles?: FloatButtonGroupSemanticStyles
@@ -126,19 +150,27 @@ export interface FloatButtonGroupSlots {
   closeIcon?: () => any
 }
 
+export interface FloatButtonGroupRef {
+  nativeElement: HTMLDivElement | null
+}
+
 export interface BackTopProps {
   /** The button shows up once the scroll offset reaches this value */
   visibilityHeight?: number
-  /** The scrolling element to listen on, default `window` */
-  target?: () => HTMLElement | Window
+  /** The scrolling element to listen on, default `window`. `document` is treated as its window. */
+  target?: () => HTMLElement | Window | Document
   /** Duration of the scroll animation in ms */
   duration?: number
+  /** Draw the scroll progress as a ring around the button */
+  showProgress?: boolean
   icon?: VueNode
   content?: VueNode
   type?: FloatButtonType
   shape?: FloatButtonShape
+  htmlType?: FloatButtonHTMLType
   badge?: FloatButtonBadgeProps
   ariaLabel?: string
+  disabled?: boolean
   rootClass?: string
   classes?: FloatButtonSemanticClassNames
   styles?: FloatButtonSemanticStyles
@@ -151,4 +183,8 @@ export interface BackTopEmits {
 export interface BackTopSlots {
   default?: () => any
   icon?: () => any
+}
+
+export interface BackTopRef {
+  nativeElement: FloatButtonElement | null
 }

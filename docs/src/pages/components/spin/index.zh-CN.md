@@ -36,7 +36,7 @@ API 与 Antdv Next 的 `Spin` 对齐：`spinning`、`size`、`description`、`de
 | delay | 延迟显示加载效果的时间（防止闪烁），单位毫秒 | `number` | `0` |
 | indicator | 自定义加载指示符，同名插槽优先 | `VueNode` | - |
 | fullscreen | 显示带有遮罩的全屏加载，同时锁定页面滚动 | `boolean` | `false` |
-| percent | 展示进度（0 - 100），仅默认指示符生效 | `number` | - |
+| percent | 展示进度（0 - 100），传入 `'auto'` 时显示预估进度（不会到达 100），仅默认指示符生效 | `number \| 'auto'` | - |
 | tip | 已废弃，请使用 `description` | `VueNode` | - |
 | rootClass | 根节点类名 | `string` | - |
 | classes | 语义化结构类名 | `Record<'root' \| 'section' \| 'indicator' \| 'description' \| 'container', string>` | - |
@@ -49,6 +49,13 @@ API 与 Antdv Next 的 `Spin` 对齐：`spinning`、`size`、`description`、`de
 | default | 被包裹的内容，加载中时变为半透明且不可点击 |
 | indicator | 自定义加载指示符 |
 | description | 自定义描述文案 |
+| tip | 已废弃，请使用 `description` |
+
+### 方法 {#methods}
+
+| 名称 | 说明 | 类型 |
+| --- | --- | --- |
+| nativeElement | 根节点 DOM | `HTMLElement` |
 
 ## 主题变量 {#design-token}
 
@@ -66,8 +73,10 @@ API 与 Antdv Next 的 `Spin` 对齐：`spinning`、`size`、`description`、`de
 
 ## 与 PC 端的差异 {#diff}
 
-- 默认指示符为圆环（移动端更常见的样式），而非 PC 端的四点旋转。
-- `description` 在任何模式下都会显示在指示符下方；PC 端仅在包裹内容或全屏时显示。
-- `percent` 仅支持数字，不支持 `'auto'`。
-- 全屏模式会锁定页面滚动并拦截触摸。
-- 不支持 `Spin.setDefaultIndicator` 与已废弃的 `wrapperClassName`。
+- 默认指示符为圆环（移动端更常见的样式），而非 PC 端的四点旋转；自定义 `indicator` 原样渲染，不会被注入 `percent`。
+- 全屏模式会锁定页面滚动并拦截触摸，且忽略默认插槽（PC 端会把子节点渲染进全屏层）。
+- 包裹内容时根节点为 `am-spin-wrapper`，`am-spin` 及状态类名位于 `section` 节点上；PC 端的 `ant-spin` 始终在根节点。
+- `size` 沿用移动端统一的 `'small' | 'middle' | 'large'`，不支持 `'medium'` 与已废弃的 `'default'`。
+- `classes` / `styles` 仅支持对象，不支持函数形式，也不支持已废弃的 `tip` / `mask` 语义键。
+- 没有全局默认指示符：不支持 `Spin.setDefaultIndicator`（模块级全局状态），`ConfigProvider` 也没有 `spin` 组件配置；请通过 `indicator` 属性 / 插槽或 `--am-spin-*` 变量定制。
+- 不支持已废弃的 `wrapperClassName`，请使用 `rootClass` 或 `classes.root`。

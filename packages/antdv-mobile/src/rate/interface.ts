@@ -6,6 +6,12 @@ export interface RateCharacterContext {
   index: number
   /** Current value of the Rate */
   value: number
+  /** Total number of stars */
+  count: number
+  /** Mobile addition, not part of the PC argument */
+  allowHalf: boolean
+  /** Merged disabled state (prop + ConfigProvider) */
+  disabled: boolean
 }
 
 export interface RateSemanticClassNames {
@@ -31,9 +37,14 @@ export interface RateProps {
   disabled?: boolean
   /** Custom character, the same-named slot wins */
   character?: RenderNodeFn<RateCharacterContext>
-  size?: SizeType
+  /** `medium` is the antdv-next name of `middle`; both are accepted */
+  size?: SizeType | 'medium'
   /** Arrow keys support */
   keyboard?: boolean
+  /** Focus the root on mount (ignored when disabled) */
+  autoFocus?: boolean
+  /** Tab order of the root, always `-1` when disabled. Defaults to `0` */
+  tabIndex?: number | string
   id?: string
   rootClass?: string
   classes?: RateSemanticClassNames

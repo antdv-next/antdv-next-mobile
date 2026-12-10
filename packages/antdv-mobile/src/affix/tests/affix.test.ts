@@ -92,6 +92,26 @@ describe('Affix', () => {
     expect(wrapper.find('.am-affix').exists()).toBe(false)
   })
 
+  it('rounds fractional rects before comparing, like PC', async () => {
+    const top = mount(Affix, { slots: { default: () => 'content' } })
+    await flush()
+    rootRect = { ...rootRect, top: -0.3, bottom: 39.7 }
+    await scroll()
+    expect(top.find('.am-affix').exists()).toBe(false)
+    rootRect = { ...rootRect, top: -0.6, bottom: 39.4 }
+    await scroll()
+    expect(top.find('.am-affix').exists()).toBe(true)
+    top.unmount()
+
+    rootRect = { ...rootRect, top: 560.4, bottom: 600.4 }
+    const bottom = mount(Affix, { props: { offsetBottom: 0 }, slots: { default: () => 'content' } })
+    await flush()
+    expect(bottom.find('.am-affix').exists()).toBe(false)
+    rootRect = { ...rootRect, top: 560.6, bottom: 600.6 }
+    await scroll()
+    expect(bottom.find('.am-affix').exists()).toBe(true)
+  })
+
   it('works with a custom scroll container', async () => {
     const container = document.createElement('div')
     document.body.appendChild(container)

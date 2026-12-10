@@ -106,6 +106,8 @@ export interface RadioOptionType {
   required?: boolean
   class?: string
   style?: CSSProperties
+  /** Called when this option gets selected, before the `change` event of the group */
+  onChange?: (e: RadioChangeEvent) => void
 }
 
 export interface RadioGroupSemanticClassNames {
@@ -141,7 +143,9 @@ export interface RadioGroupProps {
   id?: string
   /** Fit the width of the parent; for `optionType="default"` every radio becomes a list row */
   block?: boolean
+  /** Vertical layout, `orientation` wins when both are set */
   vertical?: boolean
+  /** Layout orientation, takes precedence over `vertical` */
   orientation?: RadioGroupOrientation
   labelRender?: (params: RadioGroupLabelRenderParams) => any
   rootClass?: string
