@@ -6,9 +6,9 @@ group:
   order: 1
 ---
 
-## 未发布 {#unreleased}
+## 0.4.0
 
-基于 0.3.0，尚未发布。
+发布日期：2026-12-10
 
 本次参照 Antdv Next 梳理了动画：动画 Token 补齐并支持 `motion: false`，进出场动画抽成全局复用的样式，切换主题时组件不再瞬间跳变。详见[定制主题 · 动画](/docs/customize-theme#motion)。
 

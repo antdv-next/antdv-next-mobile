@@ -6,9 +6,9 @@ group:
   order: 1
 ---
 
-## Unreleased {#unreleased}
+## 0.4.0
 
-Based on 0.3.0, not released yet.
+Release date: 2026-12-10
 
 The motion was reworked after Antdv Next: the motion tokens are complete and support `motion: false`, the enter / leave motions became shared styles, and switching a theme no longer snaps. See [Customize Theme · Motion](/docs/customize-theme#motion).
 
