@@ -17,6 +17,7 @@
   font-size: var(--am-font-size);
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
+  transition: var(--am-theme-transition);
 }
 
 .am-nav-bar-safe-area {
@@ -32,6 +33,7 @@
   height: var(--am-nav-bar-height);
   padding: var(--am-nav-bar-safe-area-top) var(--am-nav-bar-padding-inline) 0;
   background: var(--am-nav-bar-background);
+  transition: var(--am-theme-transition);
   user-select: none;
 }
 
@@ -44,6 +46,7 @@
   transform: scaleY(0.5);
   transform-origin: bottom;
   content: '';
+  transition: var(--am-theme-transition);
   pointer-events: none;
 }
 
@@ -137,4 +140,5 @@
   line-height: 1.25;
   white-space: nowrap;
   text-overflow: ellipsis;
+  transition: var(--am-theme-transition);
 }

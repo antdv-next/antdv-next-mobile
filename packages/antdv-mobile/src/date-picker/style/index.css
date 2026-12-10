@@ -25,6 +25,7 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
+  transition: var(--am-theme-transition);
 }
 
 .am-range-picker-input-placeholder {
@@ -40,6 +41,7 @@
   flex: none;
   align-items: center;
   color: var(--am-range-picker-separator-color);
+  transition: var(--am-theme-transition);
 }
 
 [dir='rtl'] .am-range-picker-separator > .anticon {
@@ -81,6 +83,7 @@
   font-size: var(--am-range-picker-tab-value-font-size);
   text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
+  transition: var(--am-theme-transition);
 }
 
 .am-segmented-item-selected .am-range-picker-tab-value {

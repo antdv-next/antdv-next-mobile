@@ -19,6 +19,7 @@
   font-size: var(--am-font-size);
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
+  transition: var(--am-theme-transition);
 }
 
 /* zero-height sticky layer: keeps the side bar inside any scroll container without `position: fixed` */
@@ -56,6 +57,7 @@
   line-height: 1;
   border-radius: 50%;
   transition:
+    var(--am-theme-transition),
     background-color var(--am-motion-duration-fast),
     color var(--am-motion-duration-fast);
 }
@@ -85,6 +87,7 @@
   border-radius: var(--am-border-radius);
   transform: translate(-50%, -50%);
   pointer-events: none;
+  transition: var(--am-theme-transition);
 }
 
 /* ---------- anchor ---------- */
@@ -106,7 +109,9 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   background: var(--am-index-bar-anchor-background, var(--am-color-bg-layout));
-  transition: color var(--am-motion-duration-mid);
+  transition:
+    var(--am-theme-transition),
+    color var(--am-motion-duration-mid);
 }
 
 .am-index-bar-anchor-sticky {

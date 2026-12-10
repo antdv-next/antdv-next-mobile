@@ -28,6 +28,7 @@
   outline: none;
   cursor: pointer;
   transition:
+    var(--am-theme-transition),
     border-color var(--am-motion-duration-mid),
     background-color var(--am-motion-duration-mid);
   touch-action: manipulation;
@@ -44,6 +45,7 @@
 
 .am-picker-trigger-placeholder {
   color: var(--am-picker-trigger-placeholder-color);
+  transition: var(--am-theme-transition);
 }
 
 .am-picker-trigger-prefix {
@@ -51,6 +53,7 @@
   flex: none;
   align-items: center;
   color: var(--am-picker-trigger-icon-color);
+  transition: var(--am-theme-transition);
 }
 
 .am-picker-trigger-suffix {
@@ -60,6 +63,7 @@
   color: var(--am-picker-trigger-icon-color);
   font-size: 0.875em;
   line-height: 1;
+  transition: var(--am-theme-transition);
 }
 
 .am-picker-trigger-clear {
@@ -192,6 +196,7 @@
   white-space: nowrap;
   text-align: center;
   text-overflow: ellipsis;
+  transition: var(--am-theme-transition);
 }
 
 .am-picker-popup-button {
@@ -207,6 +212,7 @@
   border: 0;
   outline: none;
   cursor: pointer;
+  transition: var(--am-theme-transition);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   appearance: none;
@@ -237,6 +243,7 @@
   padding: var(--am-padding-sm) var(--am-padding);
   color: var(--am-color-text-secondary);
   font-size: var(--am-font-size);
+  transition: var(--am-theme-transition);
 }
 
 /* keep the title centred when one of the buttons is hidden */

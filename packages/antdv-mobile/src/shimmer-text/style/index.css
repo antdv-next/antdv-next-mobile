@@ -11,6 +11,7 @@
 
   box-sizing: border-box;
   color: var(--am-shimmer-text-color);
+  transition: var(--am-theme-transition);
 }
 
 .am-shimmer-text-active {

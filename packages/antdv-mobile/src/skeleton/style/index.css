@@ -35,6 +35,7 @@
 .am-skeleton-image,
 .am-skeleton-node {
   background: var(--am-skeleton-color);
+  transition: var(--am-theme-transition);
 }
 
 .am-skeleton-title {

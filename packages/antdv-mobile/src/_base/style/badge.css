@@ -23,6 +23,7 @@
   background: var(--am-base-badge-bg);
   border-radius: calc(var(--am-base-badge-size) / 2);
   font-variant-numeric: tabular-nums;
+  transition: var(--am-theme-transition);
 }
 
 .am-base-badge-dot {

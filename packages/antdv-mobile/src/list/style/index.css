@@ -22,6 +22,7 @@
   font-size: var(--am-list-font-size);
   font-family: var(--am-font-family);
   line-height: var(--am-line-height-lg);
+  transition: var(--am-theme-transition);
 }
 
 .am-list-sm {
@@ -43,6 +44,7 @@
   color: var(--am-list-header-color);
   font-size: var(--am-list-header-font-size);
   line-height: var(--am-line-height);
+  transition: var(--am-theme-transition);
 }
 
 .am-list-footer {
@@ -52,6 +54,7 @@
 .am-list-body {
   position: relative;
   background: var(--am-list-background);
+  transition: var(--am-theme-transition);
 }
 
 .am-list-default.am-list-bordered > .am-list-body::before,
@@ -64,6 +67,7 @@
   transform: scaleY(0.5);
   content: '';
   pointer-events: none;
+  transition: var(--am-theme-transition);
 }
 
 .am-list-default.am-list-bordered > .am-list-body::before {
@@ -99,6 +103,7 @@
   padding: var(--am-padding-lg) var(--am-padding);
   color: var(--am-color-text-tertiary);
   font-size: var(--am-font-size);
+  transition: var(--am-theme-transition);
 }
 
 .am-list-spin {
@@ -119,7 +124,9 @@
   text-decoration: none;
   background: var(--am-list-background, var(--am-color-bg-container));
   outline: none;
-  transition: background-color var(--am-motion-duration-mid);
+  transition:
+    var(--am-theme-transition),
+    background-color var(--am-motion-duration-mid);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -181,6 +188,7 @@
   transform-origin: top;
   content: '';
   pointer-events: none;
+  transition: var(--am-theme-transition);
 }
 
 .am-list-item-content {
@@ -198,6 +206,7 @@
   font-size: var(--am-list-item-description-font-size, var(--am-font-size));
   line-height: var(--am-line-height);
   word-break: break-word;
+  transition: var(--am-theme-transition);
 }
 
 .am-list-item-extra {
@@ -206,6 +215,7 @@
   color: var(--am-list-item-extra-color, var(--am-color-text-tertiary));
   text-align: end;
   word-break: break-word;
+  transition: var(--am-theme-transition);
 }
 
 .am-list-item-arrow {
@@ -214,6 +224,7 @@
   align-items: center;
   color: var(--am-list-item-arrow-color, var(--am-color-text-quaternary));
   font-size: 14px;
+  transition: var(--am-theme-transition);
 }
 
 [dir='rtl'] .am-list-item-arrow > .anticon {

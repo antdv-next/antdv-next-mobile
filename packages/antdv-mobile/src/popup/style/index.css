@@ -12,6 +12,7 @@
   font-size: var(--am-font-size);
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
+  transition: var(--am-theme-transition);
   pointer-events: none;
 }
 
@@ -28,6 +29,7 @@
   max-height: 100%;
   overflow-y: auto;
   background: var(--am-popup-bg);
+  transition: var(--am-theme-transition);
   pointer-events: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
@@ -108,6 +110,7 @@
   background: transparent;
   border: 0;
   cursor: pointer;
+  transition: var(--am-theme-transition);
   -webkit-tap-highlight-color: transparent;
 }
 

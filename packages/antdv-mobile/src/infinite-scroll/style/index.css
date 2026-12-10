@@ -11,6 +11,7 @@
   font-size: var(--am-font-size);
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
+  transition: var(--am-theme-transition);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -39,6 +40,7 @@
   color: var(--am-infinite-scroll-color);
   font-size: var(--am-infinite-scroll-font-size);
   text-align: center;
+  transition: var(--am-theme-transition);
 }
 
 .am-infinite-scroll-error {
@@ -51,4 +53,5 @@
 
 .am-infinite-scroll-retry {
   color: var(--am-infinite-scroll-retry-color);
+  transition: var(--am-theme-transition);
 }

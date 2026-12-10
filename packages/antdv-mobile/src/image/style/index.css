@@ -15,6 +15,7 @@
   line-height: var(--am-line-height);
   vertical-align: middle;
   border-radius: var(--am-image-border-radius);
+  transition: var(--am-theme-transition);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -45,6 +46,7 @@
   color: var(--am-image-placeholder-color);
   font-size: var(--am-image-placeholder-font-size);
   background: var(--am-image-placeholder-bg);
+  transition: var(--am-theme-transition);
 }
 
 .am-image-placeholder-icon {

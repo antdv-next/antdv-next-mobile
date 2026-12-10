@@ -29,6 +29,7 @@
   vertical-align: middle;
   background: var(--am-avatar-bg);
   border-radius: 50%;
+  transition: var(--am-theme-transition);
   -webkit-tap-highlight-color: transparent;
 }
 

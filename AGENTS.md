@@ -25,7 +25,7 @@
 packages/antdv-mobile/src/
   components.ts          # public export list (do not reorder / rename without updating docs); run `pnpm gen:components` after changing it
   index.ts               # install + re-exports
-  style/                 # tokens.css (design tokens), base.css (motions, helpers)
+  style/                 # tokens.css (design tokens), base.css (helpers), motion.css (shared motions)
   _util/                 # shared helpers: type.ts, index.ts, vnode.ts, RenderNode.ts, withInstall.ts, mount.ts, hooks/
   _base/                 # internal primitives: Portal, Spinner, BaseBadge
   hooks/                 # public composables (useRequest, useLoadMore, useCountDown, useSwipe ...), re-exports _util/hooks
@@ -159,8 +159,16 @@ defineSlots<FooSlots>()
 - Root elements set their own `box-sizing`, `font-size`, `font-family`, `line-height` and `color` (no global reset exists).
 - `-webkit-tap-highlight-color: transparent`, `touch-action` where gestures are handled, `:active` for press feedback,
   `[dir='rtl']` overrides for directional rules, `prefers-reduced-motion` respected for long animations.
-- Shared motions: `<Transition name="am-fade | am-zoom | am-slide-bottom | am-slide-top | am-slide-left | am-slide-right">`.
-  Helpers: `.am-hairline-top`, `.am-hairline-bottom`, `.am-safe-area-bottom`, `.am-spin-icon`.
+- **Motion** (`src/style/motion.css`, aligned with antdv-next `style/motion`): durations and easings are tokens only
+  (`var(--am-motion-duration-mid)`, `var(--am-motion-ease-out-circ)` ...), never hard-coded, so `theme.token.motion:
+  false` and reduced motion (both zero the durations) reach every component.
+  - Every element that paints a theme property (token color, background, border, radius, shadow) puts
+    `var(--am-theme-transition)` first in its base rule's `transition`, so a theme switch eases instead of snapping:
+    `transition: var(--am-theme-transition), transform var(--am-motion-duration-slow) var(--am-motion-ease-out);`.
+  - Enter / leave: use the shared `<Transition name="am-fade | am-zoom | am-zoom-big | am-zoom-big-fast | am-move-up |
+    am-move-down | am-move-left | am-move-right | am-slide-up | am-slide-down | am-slide-top | am-slide-bottom |
+    am-slide-left | am-slide-right">` instead of a component-local copy; only write a local motion when none fits.
+- Helpers: `.am-hairline-top`, `.am-hairline-bottom`, `.am-safe-area-bottom`, `.am-spin-icon`.
 
 ## Tests (Vitest + @vue/test-utils, jsdom)
 

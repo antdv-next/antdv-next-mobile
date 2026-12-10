@@ -108,7 +108,7 @@ defineExpose({
     :aria-label="isMenu ? undefined : ariaLabel"
   >
     <template v-if="isMenu">
-      <Transition name="am-float-button-group-motion">
+      <Transition name="am-zoom-big">
         <div v-show="open" class="am-float-button-group-list" :class="classes?.list" :style="styles?.list">
           <slot />
         </div>

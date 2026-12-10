@@ -240,7 +240,7 @@ defineExpose<PopoverExpose>({
       :style="[theme.style, popupStyle]"
       :dir="theme.dir"
     >
-      <Transition name="am-popover-zoom" appear @after-enter="emit('afterOpenChange', true)" @after-leave="onAfterLeave">
+      <Transition name="am-zoom-big" appear @after-enter="emit('afterOpenChange', true)" @after-leave="onAfterLeave">
         <div
           v-show="visible"
           ref="innerRef"

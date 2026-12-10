@@ -24,6 +24,7 @@
   font-size: var(--am-form-font-size);
   font-family: var(--am-font-family);
   line-height: var(--am-line-height-lg);
+  transition: var(--am-theme-transition);
 }
 
 .am-form-header {
@@ -31,11 +32,13 @@
   padding: var(--am-padding-sm) var(--am-form-item-padding-inline) var(--am-padding-xs);
   color: var(--am-form-header-color);
   font-size: var(--am-font-size);
+  transition: var(--am-theme-transition);
 }
 
 .am-form-body {
   position: relative;
   background: var(--am-form-background);
+  transition: var(--am-theme-transition);
 }
 
 .am-form-footer {
@@ -66,6 +69,7 @@
   font-size: var(--am-form-font-size);
   font-family: var(--am-font-family);
   line-height: var(--am-line-height-lg);
+  transition: var(--am-theme-transition);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -89,11 +93,14 @@
   transform-origin: top;
   content: '';
   pointer-events: none;
+  transition: var(--am-theme-transition);
 }
 
 .am-form-item-clickable {
   cursor: pointer;
-  transition: background-color var(--am-motion-duration-mid);
+  transition:
+    var(--am-theme-transition),
+    background-color var(--am-motion-duration-mid);
 }
 
 .am-form-item-clickable:active {
@@ -110,6 +117,7 @@
   min-height: var(--am-form-item-content-min-height);
   margin-inline-end: var(--am-form-label-gap);
   color: var(--am-form-label-color);
+  transition: var(--am-theme-transition);
 }
 
 .am-form-item-label > label {
@@ -148,6 +156,7 @@
   color: var(--am-color-error);
   font-family: SimSun, sans-serif;
   line-height: 1;
+  transition: var(--am-theme-transition);
 }
 
 .am-form-item-optional {
@@ -155,6 +164,7 @@
   margin-inline-start: 2px;
   color: var(--am-color-text-tertiary);
   font-size: var(--am-font-size-sm);
+  transition: var(--am-theme-transition);
 }
 
 .am-form-item-label .am-form-item-tooltip {
@@ -168,6 +178,7 @@
   color: var(--am-color-text-tertiary);
   font-size: var(--am-font-size);
   cursor: pointer;
+  transition: var(--am-theme-transition);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -205,6 +216,7 @@
   align-items: center;
   margin-inline-start: var(--am-margin-xs);
   font-size: var(--am-font-size);
+  transition: var(--am-theme-transition);
 }
 
 .am-form-item-arrow {
@@ -234,6 +246,7 @@
   font-size: var(--am-form-explain-font-size);
   line-height: var(--am-line-height);
   word-break: break-word;
+  transition: var(--am-theme-transition);
 }
 
 .am-form-item-explain-error {

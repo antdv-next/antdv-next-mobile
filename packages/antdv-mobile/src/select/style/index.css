@@ -19,6 +19,7 @@
   font-size: var(--am-select-font-size);
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
+  transition: var(--am-theme-transition);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -33,11 +34,13 @@
   padding: 0 var(--am-padding-sm);
   background: var(--am-select-search-bg);
   border-radius: var(--am-border-radius);
+  transition: var(--am-theme-transition);
 }
 
 .am-select-search-icon {
   flex: none;
   color: var(--am-color-icon);
+  transition: var(--am-theme-transition);
 }
 
 .am-select-search-input {
@@ -52,6 +55,7 @@
   background: transparent;
   border: 0;
   outline: none;
+  transition: var(--am-theme-transition);
   appearance: none;
 }
 
@@ -74,6 +78,7 @@
   padding: var(--am-padding-xs) var(--am-select-option-padding-inline) var(--am-padding-xxs);
   color: var(--am-color-text-tertiary);
   font-size: var(--am-font-size-sm);
+  transition: var(--am-theme-transition);
 }
 
 .am-select-option {
@@ -84,6 +89,7 @@
   min-height: var(--am-select-option-height);
   padding: var(--am-padding-xs) var(--am-select-option-padding-inline);
   cursor: pointer;
+  transition: var(--am-theme-transition);
 }
 
 .am-select-option:active {
@@ -98,6 +104,7 @@
 .am-select-option-description {
   color: var(--am-select-description-color);
   font-size: var(--am-font-size-sm);
+  transition: var(--am-theme-transition);
 }
 
 .am-select-option-icon {
@@ -105,6 +112,7 @@
   flex: none;
   align-items: center;
   color: var(--am-select-active-color);
+  transition: var(--am-theme-transition);
 }
 
 .am-select-option-check {
@@ -120,6 +128,7 @@
   border: var(--am-line-width) var(--am-line-type) var(--am-color-border);
   border-radius: 50%;
   transition:
+    var(--am-theme-transition),
     background-color var(--am-motion-duration-mid),
     border-color var(--am-motion-duration-mid);
 }
@@ -157,6 +166,7 @@
   padding: var(--am-padding-xl) var(--am-padding);
   color: var(--am-color-text-tertiary);
   font-size: var(--am-font-size);
+  transition: var(--am-theme-transition);
 }
 
 .am-select-loading {

@@ -35,10 +35,12 @@
   background: var(--am-loading-bar-color);
   border-start-end-radius: var(--am-loading-bar-height);
   border-end-end-radius: var(--am-loading-bar-height);
+  transition: var(--am-theme-transition);
 }
 
 .am-loading-bar-animated > .am-loading-bar-inner {
   transition:
+    var(--am-theme-transition),
     width var(--am-motion-duration-mid) var(--am-motion-ease-out),
     background-color var(--am-motion-duration-mid);
 }

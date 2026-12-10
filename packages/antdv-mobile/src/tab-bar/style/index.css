@@ -15,6 +15,7 @@
   font-size: var(--am-tab-bar-font-size);
   font-family: var(--am-font-family);
   line-height: 1.5;
+  transition: var(--am-theme-transition);
 }
 
 .am-tab-bar-safe-area {
@@ -29,6 +30,7 @@
   height: var(--am-tab-bar-height);
   padding-bottom: var(--am-tab-bar-safe-area-bottom);
   background: var(--am-tab-bar-background);
+  transition: var(--am-theme-transition);
   user-select: none;
 }
 
@@ -42,6 +44,7 @@
   transform-origin: top;
   content: '';
   pointer-events: none;
+  transition: var(--am-theme-transition);
 }
 
 .am-tab-bar-fixed > .am-tab-bar-content {
@@ -67,7 +70,9 @@
   color: inherit;
   outline: none;
   cursor: pointer;
-  transition: color var(--am-motion-duration-mid);
+  transition:
+    var(--am-theme-transition),
+    color var(--am-motion-duration-mid);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }

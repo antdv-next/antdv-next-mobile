@@ -34,11 +34,13 @@
   font-size: var(--am-font-size);
   line-height: var(--am-line-height);
   text-align: center;
+  transition: var(--am-theme-transition);
 }
 
 .am-share-sheet-title {
   color: var(--am-share-sheet-title-color);
   font-weight: var(--am-font-weight-strong);
+  transition: var(--am-theme-transition);
 }
 
 .am-share-sheet-title + .am-share-sheet-description {
@@ -88,6 +90,7 @@
   transform: scaleY(0.5);
   transform-origin: top;
   content: '';
+  transition: var(--am-theme-transition);
   pointer-events: none;
 }
 
@@ -109,7 +112,9 @@
   border: 0;
   outline: none;
   cursor: pointer;
-  transition: opacity var(--am-motion-duration-fast);
+  transition:
+    var(--am-theme-transition),
+    opacity var(--am-motion-duration-fast);
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   appearance: none;
@@ -133,6 +138,7 @@
   line-height: 1;
   background: var(--am-share-sheet-icon-bg);
   border-radius: 50%;
+  transition: var(--am-theme-transition);
 }
 
 .am-share-sheet-image {
@@ -154,6 +160,7 @@
   margin-top: 2px;
   color: var(--am-share-sheet-description-color);
   overflow-wrap: break-word;
+  transition: var(--am-theme-transition);
 }
 
 .am-share-sheet-option-disabled {
@@ -177,6 +184,7 @@
   flex: none;
   height: var(--am-share-sheet-gap-size);
   background: var(--am-share-sheet-gap-color);
+  transition: var(--am-theme-transition);
 }
 
 .am-share-sheet-cancel {
@@ -198,6 +206,7 @@
   border: 0;
   outline: none;
   cursor: pointer;
+  transition: var(--am-theme-transition);
   user-select: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;

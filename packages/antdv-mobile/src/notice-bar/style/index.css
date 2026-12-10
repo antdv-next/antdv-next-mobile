@@ -23,6 +23,7 @@
   line-height: var(--am-line-height);
   background: var(--am-notice-bar-bg);
   border: 0 var(--am-line-type) var(--am-notice-bar-border-color);
+  transition: var(--am-theme-transition);
   -webkit-tap-highlight-color: transparent;
 }
 

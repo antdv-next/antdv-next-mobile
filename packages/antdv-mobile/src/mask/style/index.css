@@ -6,5 +6,6 @@
   z-index: var(--am-mask-z-index);
   box-sizing: border-box;
   background: var(--am-color-bg-mask);
+  transition: var(--am-theme-transition);
   touch-action: none;
 }

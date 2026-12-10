@@ -16,6 +16,7 @@
   font-size: var(--am-font-size);
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
+  transition: var(--am-theme-transition);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -27,6 +28,7 @@
   background: var(--am-signature-bg);
   border: var(--am-signature-border-width) var(--am-signature-border-style) var(--am-signature-border-color);
   border-radius: var(--am-signature-border-radius);
+  transition: var(--am-theme-transition);
 }
 
 .am-signature-canvas {
@@ -53,6 +55,7 @@
   color: var(--am-signature-placeholder-color);
   font-size: var(--am-signature-placeholder-font-size);
   text-align: center;
+  transition: var(--am-theme-transition);
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;

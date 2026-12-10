@@ -24,6 +24,7 @@
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
   background: var(--am-number-keyboard-bg);
+  transition: var(--am-theme-transition);
   user-select: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -52,6 +53,7 @@
   padding-top: var(--am-number-keyboard-padding);
   color: var(--am-number-keyboard-title-color);
   font-size: var(--am-number-keyboard-title-font-size);
+  transition: var(--am-theme-transition);
 }
 
 .am-number-keyboard-title {
@@ -74,6 +76,7 @@
   border: 0;
   outline: none;
   cursor: pointer;
+  transition: var(--am-theme-transition);
   appearance: none;
 }
 
@@ -129,6 +132,7 @@
   background: var(--am-number-keyboard-key-bg);
   border-radius: var(--am-number-keyboard-key-radius);
   cursor: pointer;
+  transition: var(--am-theme-transition);
   font-variant-numeric: tabular-nums;
 }
 

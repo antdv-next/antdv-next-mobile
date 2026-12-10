@@ -20,6 +20,7 @@
   font-size: var(--am-descriptions-font-size);
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
+  transition: var(--am-theme-transition);
 }
 
 .am-descriptions-sm {
@@ -49,18 +50,21 @@
   font-size: var(--am-descriptions-title-font-size);
   white-space: nowrap;
   text-overflow: ellipsis;
+  transition: var(--am-theme-transition);
 }
 
 .am-descriptions-extra {
   flex: none;
   margin-inline-start: auto;
   color: var(--am-descriptions-content-color);
+  transition: var(--am-theme-transition);
 }
 
 /* ---------- view ---------- */
 .am-descriptions-view {
   display: grid;
   column-gap: var(--am-descriptions-column-gap);
+  transition: var(--am-theme-transition);
 }
 
 .am-descriptions-item {
@@ -68,12 +72,14 @@
   box-sizing: border-box;
   min-width: 0;
   padding-block-end: var(--am-descriptions-item-padding-bottom);
+  transition: var(--am-theme-transition);
 }
 
 .am-descriptions-item-label {
   flex: none;
   max-width: 50%;
   color: var(--am-descriptions-label-color);
+  transition: var(--am-theme-transition);
 }
 
 .am-descriptions-item-label::after {
@@ -93,6 +99,7 @@
   color: var(--am-descriptions-content-color);
   word-break: break-word;
   overflow-wrap: break-word;
+  transition: var(--am-theme-transition);
 }
 
 .am-descriptions-content-end .am-descriptions-item-content {

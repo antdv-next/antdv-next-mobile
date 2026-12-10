@@ -61,6 +61,7 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   text-overflow: ellipsis;
+  transition: var(--am-theme-transition);
 }
 
 .am-picker-trigger-disabled .am-color-picker-trigger-text {
@@ -90,6 +91,7 @@
     )
     0 0 / var(--am-color-picker-checkerboard-size) var(--am-color-picker-checkerboard-size);
   border-radius: var(--am-color-picker-block-border-radius);
+  transition: var(--am-theme-transition);
 }
 
 .am-color-picker-block-inner {
@@ -116,6 +118,7 @@
   background: var(--am-color-error);
   transform: rotate(-45deg);
   content: '';
+  transition: var(--am-theme-transition);
 }
 
 /* ---------- panel ---------- */
@@ -125,6 +128,7 @@
   font-size: var(--am-font-size);
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
+  transition: var(--am-theme-transition);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -301,6 +305,7 @@
 .am-color-picker-presets-label {
   color: var(--am-color-text);
   font-size: var(--am-font-size);
+  transition: var(--am-theme-transition);
 }
 
 .am-color-picker-presets-items {
@@ -327,6 +332,7 @@
   border: 0;
   outline: none;
   cursor: pointer;
+  transition: var(--am-theme-transition);
   appearance: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -335,7 +341,9 @@
 .am-color-picker-presets-color .am-color-picker-block {
   --am-color-picker-block-size: var(--am-color-picker-preset-size);
 
-  transition: scale var(--am-motion-duration-fast);
+  transition:
+    var(--am-theme-transition),
+    scale var(--am-motion-duration-fast);
 }
 
 .am-color-picker-presets-color:active .am-color-picker-block {
@@ -382,6 +390,7 @@
     calc((var(--am-color-picker-preset-touch-size) - var(--am-color-picker-preset-size)) / 2);
   color: var(--am-color-text-quaternary);
   font-size: var(--am-font-size-sm);
+  transition: var(--am-theme-transition);
 }
 
 /* ---------- disabled panel ---------- */

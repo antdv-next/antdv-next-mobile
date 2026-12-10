@@ -66,19 +66,35 @@
   --am-font-weight-strong: 600;
   --am-line-type: solid;
 
-  /* ---------- motion ---------- */
+  /*
+   * ---------- motion (same values as antdv-next) ----------
+   * `theme.token.motion: false` sets the three durations to `0s`; `motionUnit` / `motionBase` derive
+   * them (base + unit * 1 | 2 | 3). Reduced motion zeroes them as well, see motion.css.
+   */
   --am-motion-duration-fast: 0.1s;
   --am-motion-duration-mid: 0.2s;
   --am-motion-duration-slow: 0.3s;
   --am-motion-ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
   --am-motion-ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
   --am-motion-ease-out-circ: cubic-bezier(0.08, 0.82, 0.17, 1);
+  --am-motion-ease-in-out-circ: cubic-bezier(0.78, 0.14, 0.15, 0.86);
+  --am-motion-ease-out-back: cubic-bezier(0.12, 0.4, 0.29, 1.46);
+  --am-motion-ease-in-back: cubic-bezier(0.71, -0.46, 0.88, 0.6);
+  --am-motion-ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+  --am-motion-ease-in-quint: cubic-bezier(0.755, 0.05, 0.855, 0.06);
 
   /* ---------- misc ---------- */
   --am-opacity-disabled: 0.4;
   --am-opacity-active: 0.7;
   --am-z-index-base: 0;
   --am-z-index-popup-base: 1000;
+}
+
+/* `theme.token.motion: true`: the default durations again, below a scope that turned motion off */
+.am-theme-motion {
+  --am-motion-duration-fast: 0.1s;
+  --am-motion-duration-mid: 0.2s;
+  --am-motion-duration-slow: 0.3s;
 }
 
 /*
@@ -203,6 +219,20 @@
 /* ---------- map tokens: derived from seeds on every theme scope ---------- */
 :root,
 .am-theme {
+  /*
+   * ---------- motion: theme transition ----------
+   * Every property a theme token paints on a surface. A component puts it first in its `transition`
+   * list (`transition: var(--am-theme-transition), transform 0.3s`; a later entry for the same
+   * property wins), so switching a theme (colors, dark mode, radius) eases instead of snapping.
+   * Declared on every scope, so it follows the durations of that scope (`motion: false` included).
+   */
+  --am-theme-transition:
+    color var(--am-motion-duration-mid) var(--am-motion-ease-in-out),
+    background-color var(--am-motion-duration-mid) var(--am-motion-ease-in-out),
+    border-color var(--am-motion-duration-mid) var(--am-motion-ease-in-out),
+    border-radius var(--am-motion-duration-mid) var(--am-motion-ease-in-out),
+    box-shadow var(--am-motion-duration-mid) var(--am-motion-ease-in-out);
+
   /* ---------- alias ---------- */
   --am-color-info: var(--am-color-primary);
   --am-color-link: var(--am-color-primary);

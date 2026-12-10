@@ -26,6 +26,20 @@ export interface SeedToken {
    * `borderRadius: 16` is the default `8`. Default `375`.
    */
   designWidth?: number
+  /** Turn every motion off: the three durations become `0s`. Default `true`. */
+  motion?: boolean
+  /** Step between the durations, in seconds: fast / mid / slow = base + unit * 1 / 2 / 3. Default `0.1`. */
+  motionUnit?: number
+  /** Base of the durations, in seconds. Default `0`. */
+  motionBase?: number
+  motionEaseInOut?: string
+  motionEaseOut?: string
+  motionEaseOutCirc?: string
+  motionEaseInOutCirc?: string
+  motionEaseOutBack?: string
+  motionEaseInBack?: string
+  motionEaseOutQuint?: string
+  motionEaseInQuint?: string
 }
 
 export interface MapToken {
@@ -105,16 +119,17 @@ export interface MapToken {
   marginMD?: number | string
   marginLG?: number | string
   marginXL?: number | string
-  motionDurationFast?: string
-  motionDurationMid?: string
-  motionDurationSlow?: string
+  /** A number is milliseconds. */
+  motionDurationFast?: number | string
+  motionDurationMid?: number | string
+  motionDurationSlow?: number | string
   boxShadow?: string
   boxShadowSecondary?: string
   opacityDisabled?: number
 }
 
 /** Any other key is converted with the same rule: `fooBarLG` -> `--am-foo-bar-lg`. */
-export type AliasToken = SeedToken & MapToken & { [key: string]: string | number | undefined }
+export type AliasToken = SeedToken & MapToken & { [key: string]: string | number | boolean | undefined }
 
 export type ThemeAlgorithmName = 'default' | 'dark' | 'compact'
 

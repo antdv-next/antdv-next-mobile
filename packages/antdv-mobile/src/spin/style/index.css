@@ -21,6 +21,7 @@
   line-height: var(--am-line-height);
   text-align: center;
   vertical-align: middle;
+  transition: var(--am-theme-transition);
 }
 
 .am-spin-spinning {
@@ -64,6 +65,7 @@
 
 .am-spin-description {
   color: var(--am-spin-description-color);
+  transition: var(--am-theme-transition);
 }
 
 /* ---------- sizes ---------- */

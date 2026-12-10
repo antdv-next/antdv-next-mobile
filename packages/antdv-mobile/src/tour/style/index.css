@@ -35,6 +35,7 @@
   font-size: var(--am-tour-font-size);
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
+  transition: var(--am-theme-transition);
   pointer-events: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -99,6 +100,7 @@
   background: var(--am-tour-bg);
   border-radius: 2px;
   transform: rotate(45deg);
+  transition: var(--am-theme-transition);
   pointer-events: none;
 }
 
@@ -131,6 +133,7 @@
   background: var(--am-tour-bg);
   border-radius: var(--am-tour-border-radius);
   box-shadow: var(--am-tour-shadow);
+  transition: var(--am-theme-transition);
   -webkit-overflow-scrolling: touch;
 }
 
@@ -154,7 +157,9 @@
   border-radius: var(--am-border-radius-sm);
   outline: none;
   cursor: pointer;
-  transition: background-color var(--am-motion-duration-mid);
+  transition:
+    var(--am-theme-transition),
+    background-color var(--am-motion-duration-mid);
   appearance: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -182,6 +187,7 @@
   display: block;
   width: 100%;
   border-radius: var(--am-border-radius-sm);
+  transition: var(--am-theme-transition);
 }
 
 .am-tour-header {
@@ -201,6 +207,7 @@
   font-weight: var(--am-font-weight-strong);
   font-size: var(--am-tour-title-font-size);
   line-height: var(--am-line-height-lg);
+  transition: var(--am-theme-transition);
 }
 
 .am-tour-description {
@@ -239,7 +246,9 @@
   height: var(--am-tour-indicator-size);
   background: var(--am-tour-indicator-color);
   border-radius: 50%;
-  transition: background-color var(--am-motion-duration-mid);
+  transition:
+    var(--am-theme-transition),
+    background-color var(--am-motion-duration-mid);
 }
 
 .am-tour-indicator-active {

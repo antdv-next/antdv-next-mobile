@@ -68,6 +68,7 @@
   height: var(--am-floating-panel-bar-height);
   background: var(--am-floating-panel-bar-color);
   border-radius: var(--am-floating-panel-bar-height);
+  transition: var(--am-theme-transition);
 }
 
 .am-floating-panel-content {
