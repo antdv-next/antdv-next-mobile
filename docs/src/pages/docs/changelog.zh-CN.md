@@ -6,9 +6,9 @@ group:
   order: 1
 ---
 
-## 未发布 {#unreleased}
+## 0.3.0
 
-基于 0.2.0，尚未发布。
+发布日期：2026-12-10
 
 本次对与 Antdv Next 同名的组件做了一次完整的 API 对齐（[#9](https://github.com/antdv-next/antdv-next-mobile/pull/9)）：补齐缺失的属性、事件、插槽、方法、子组件和组合式函数，并把命名、类型和语义改为与 PC 端一致。重命名的 API 都保留了旧名作为废弃别名。少数 PC 语义与 0.2.0 行为无法共存的地方按 PC 对齐，列在「破坏性变更」中，升级前请先阅读。「行为变更」多数应用不会察觉，但依赖具体事件时机、默认值或 DOM 结构的代码需要留意。
 
@@ -188,3 +188,16 @@ group:
 * upload：新增 `openFileDialogOnClick`、对象形式的 `accept`（`{ format, filter }`，可在 JS 侧过滤所选文件）、`locale`、`showUploadList.removeIcon` / `extra` 及同名插槽，`showUploadList.showRemoveIcon` / `showPreviewIcon` 支持按文件返回的函数，并暴露 `nativeElement`。
 * virtual-list：`virtual` 未设置时跟随 ConfigProvider 新增的 `virtual`（自身属性 > ConfigProvider > `true`），默认行为不变。
 * watermark：`content` 支持 `WatermarkText` 对象（`{ text, font }`）为每一行单独设置字体，`font.color` 支持 `CanvasGradient` / `CanvasPattern`，并暴露 `nativeElement`、导出 `WatermarkRef` 类型。
+
+**🐞 问题修复 Fixes**
+
+* form：异步校验期间字段被修改时，按本轮校验时的字段快照判断，过期的校验结果不再让无效数据提交成功；并行校验的警告可以与阻断错误同时存在([#7](https://github.com/antdv-next/antdv-next-mobile/pull/7))。
+* date-picker：单值与范围日期选择器在没有有效日期时禁用确认按钮，不再能确认被禁用的日期([#7](https://github.com/antdv-next/antdv-next-mobile/pull/7))。
+* cascader：异步加载失败时保留当前路径并允许重试([#7](https://github.com/antdv-next/antdv-next-mobile/pull/7))。
+* upload：失败重试复用预处理转换后的文件，不再发送原文件；卸载、取消及受控列表移除时清理进行中的异步任务，并为预处理中的文件预留名额([#7](https://github.com/antdv-next/antdv-next-mobile/pull/7))。
+* infinite-scroll：祖先元素隐藏期间暂停，恢复显示后重新判断加载阈值([#7](https://github.com/antdv-next/antdv-next-mobile/pull/7))。
+* modal / drawer：标题关联到对话框，并新增 `aria-label` / `aria-labelledby` 属性（Popup 另有 `aria-describedby`）；模态弹层打开时接管并约束焦点，关闭后恢复；键盘事件只由最上层弹层处理，一次 ESC 不再同时关闭两层；确认框宿主卸载时结算等待中的结果，`KeepAlive` 页面重新激活时恢复滚动锁定([#7](https://github.com/antdv-next/antdv-next-mobile/pull/7))。
+* tabs：非受控 `Tabs` 在异步页签到达或当前页签失效时自动选中可用的页签([#7](https://github.com/antdv-next/antdv-next-mobile/pull/7))。
+* pull-to-refresh：下拉被系统取消时回弹；长按计时器随组件卸载清理([#7](https://github.com/antdv-next/antdv-next-mobile/pull/7))。
+* theme：嵌套主题与传送弹层支持隔离，内层切回 375 设计宽度时重置尺寸换算([#7](https://github.com/antdv-next/antdv-next-mobile/pull/7))。
+* ssr：`Portal` 在服务端渲染期间跳过浏览器侧的容器回调，指南补充了可运行的 Vite SSR 配置([#7](https://github.com/antdv-next/antdv-next-mobile/pull/7))。

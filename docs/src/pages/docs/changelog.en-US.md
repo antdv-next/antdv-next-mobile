@@ -6,9 +6,9 @@ group:
   order: 1
 ---
 
-## Unreleased {#unreleased}
+## 0.3.0
 
-Based on 0.2.0, not released yet.
+Release date: 2026-12-10
 
 This change aligns the API of every component shared with Antdv Next ([#9](https://github.com/antdv-next/antdv-next-mobile/pull/9)): missing props, events, slots, methods, sub components and composables were added, and names, types and semantics now match the PC library. Renamed APIs keep the old name as a deprecated alias. In the few places where PC semantics cannot coexist with the 0.2.0 behaviour, the PC semantics win; they are listed under "Breaking Changes", read them before upgrading. Most apps will not notice the "Behaviour Changes", but code that relies on exact event timing, defaults or DOM structure should check them.
 
@@ -188,3 +188,16 @@ This change aligns the API of every component shared with Antdv Next ([#9](https
 * upload: Added `openFileDialogOnClick`, the object form of `accept` (`{ format, filter }`, filters picked files in JS), `locale`, `showUploadList.removeIcon` / `extra` with same-named slots, per-file functions for `showUploadList.showRemoveIcon` / `showPreviewIcon`, and the exposed `nativeElement`.
 * virtual-list: An unset `virtual` now follows the new ConfigProvider `virtual` (own prop > ConfigProvider > `true`); the default is unchanged.
 * watermark: `content` accepts `WatermarkText` objects (`{ text, font }`) to give each line its own font, `font.color` accepts a `CanvasGradient` / `CanvasPattern`, `nativeElement` is exposed and the `WatermarkRef` type is exported.
+
+**🐞 Fixes**
+
+* form: When a field changes during async validation, the result is checked against the field snapshot of that round, so a stale result no longer lets invalid data submit; warnings from parallel validation can coexist with blocking errors ([#7](https://github.com/antdv-next/antdv-next-mobile/pull/7)).
+* date-picker: The single and range date pickers disable confirm while there is no valid date, so a disabled date can no longer be confirmed ([#7](https://github.com/antdv-next/antdv-next-mobile/pull/7)).
+* cascader: A failed async load keeps the current path and can be retried ([#7](https://github.com/antdv-next/antdv-next-mobile/pull/7)).
+* upload: A retry reuses the file produced by preprocessing instead of sending the original; pending async work is cleaned up on unmount, abort and removal from a controlled list, and files still being preprocessed reserve their slot ([#7](https://github.com/antdv-next/antdv-next-mobile/pull/7)).
+* infinite-scroll: Loading pauses while an ancestor is hidden and the threshold is checked again once it is shown ([#7](https://github.com/antdv-next/antdv-next-mobile/pull/7)).
+* modal / drawer: The title is linked to the dialog, with new `aria-label` / `aria-labelledby` props (Popup also gets `aria-describedby`); modal layers take, trap and restore focus; keyboard events are handled by the topmost layer only, so one ESC no longer closes two layers; a pending confirm settles when its host unmounts, and the scroll lock comes back when a `KeepAlive` page is reactivated ([#7](https://github.com/antdv-next/antdv-next-mobile/pull/7)).
+* tabs: An uncontrolled `Tabs` selects an available tab when async items arrive or the active tab goes away ([#7](https://github.com/antdv-next/antdv-next-mobile/pull/7)).
+* pull-to-refresh: The pull snaps back when the system cancels it; long-press timers are cleared on unmount ([#7](https://github.com/antdv-next/antdv-next-mobile/pull/7)).
+* theme: Nested themes and teleported layers can be isolated, and an inner theme that switches back to the 375 design width resets the size scaling ([#7](https://github.com/antdv-next/antdv-next-mobile/pull/7)).
+* ssr: `Portal` skips browser-only container callbacks during server rendering, and the guide now has a working Vite SSR setup ([#7](https://github.com/antdv-next/antdv-next-mobile/pull/7)).
