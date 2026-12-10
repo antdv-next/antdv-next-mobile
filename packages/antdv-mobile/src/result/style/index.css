@@ -1,12 +1,13 @@
 .am-result {
   /* component tokens */
   --am-result-padding: var(--am-padding-xl) var(--am-padding);
-  --am-result-icon-size: 64px;
+  --am-result-icon-size: var(--am-result-icon-font-size, 64px);
   --am-result-icon-color: var(--am-color-info);
   --am-result-image-height: 140px;
   --am-result-title-font-size: 20px;
   --am-result-subtitle-font-size: var(--am-font-size);
   --am-result-body-bg: var(--am-color-fill-alter);
+  --am-result-extra-margin: var(--am-margin-lg) 0 0 0;
 
   box-sizing: border-box;
   margin: 0;
@@ -80,7 +81,7 @@
   gap: var(--am-margin-sm);
   align-items: center;
   justify-content: center;
-  margin-top: var(--am-margin-lg);
+  margin: var(--am-result-extra-margin);
 }
 
 /* ---------- built-in 403 / 404 / 500 illustration (tokens only) ---------- */

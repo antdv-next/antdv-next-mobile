@@ -110,15 +110,24 @@ Customize through `theme.components.Descriptions` of `ConfigProvider`, or overri
 | `--am-descriptions-title-margin-bottom` | Bottom margin of the title | `var(--am-margin-sm)` |
 | `--am-descriptions-label-color` | Label color | `var(--am-color-text-tertiary)` |
 | `--am-descriptions-content-color` | Content color | `var(--am-color-text)` |
+| `--am-descriptions-extra-color` | Text color of the extra area | `var(--am-descriptions-content-color)` |
 | `--am-descriptions-font-size` | Font size | `var(--am-font-size)` |
 | `--am-descriptions-item-padding-bottom` | Bottom padding of items | `var(--am-padding-sm)` |
-| `--am-descriptions-column-gap` | Gap between columns | `var(--am-margin)` |
-| `--am-descriptions-colon-margin-end` | Gap between the colon and the content | `8px` |
+| `--am-descriptions-item-padding-end` | Gap between columns | `var(--am-margin)` |
+| `--am-descriptions-colon-margin-right` | Gap between the colon and the content | `8px` |
+| `--am-descriptions-colon-margin-left` | Gap between the label and the colon | `2px` |
 | `--am-descriptions-label-width` | Label width in bordered horizontal layout | `30%` |
 | `--am-descriptions-label-bg` | Label background color when bordered | `var(--am-color-fill-alter)` |
 | `--am-descriptions-border-color` | Border color | `var(--am-color-border-secondary)` |
 | `--am-descriptions-border-radius` | Border radius when bordered | `var(--am-border-radius)` |
 | `--am-descriptions-cell-padding` | Cell padding when bordered | `var(--am-padding-sm) var(--am-padding)` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-descriptions-column-gap` | `--am-descriptions-item-padding-end` |
+| `--am-descriptions-colon-margin-end` | `--am-descriptions-colon-margin-right` |
 
 ## Differences from PC {#diff}
 
@@ -130,3 +139,4 @@ Customize through `theme.components.Descriptions` of `ConfigProvider`, or overri
 - The `item` param of `labelRender` / `contentRender` is the original item, without the `span` / `filled` computed internally on PC.
 - `classes` / `styles` only accept objects, not the function form; there is no `prefixCls` and no ConfigProvider `descriptions` component config, use `theme.components.Descriptions` or CSS variables instead.
 - `DescriptionsItemType.children` is a deprecated mobile only alias (it does not exist on PC), use `content`.
+- Design tokens: every PC component token is covered; `itemPaddingEnd` drives the gap between columns (grid `column-gap`, no trailing space after the last column), and `colonMarginRight` / `colonMarginLeft` are logical (flipped in RTL); the remaining variables are mobile additions.

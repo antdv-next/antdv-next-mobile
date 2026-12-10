@@ -4,11 +4,14 @@ import { BASE_DESIGN_WIDTH, DESIGN_UNIT_VAR, toDesignUnit, UNIT_VAR } from '../_
 
 export const CSS_VAR_PREFIX = 'am'
 
-const unitlessReg = /^(?:lineHeight|opacity|zIndex|fontWeight|flex|order)/
+// `lineHeight` only as a prefix: component tokens such as `titleLineHeight` are lengths.
+const unitlessReg = /^(?:lineHeight|opacity|zIndex|fontWeight|flex|order)|[a-z](?:Opacity|ZIndex|FontWeight)(?![a-z])/
 
 /** `fontSizeSM` -> `font-size-sm`, `fontSizeHeading1` -> `font-size-heading-1`, `NavBar` -> `nav-bar` */
 export function toKebab(name: string) {
   return name
+    // `indicatorZIndex` -> `indicator-z-index`, like `zIndexPopup` -> `z-index-popup`
+    .replace(/([a-z\d])ZIndex/g, '$1-z-index')
     .replace(/([a-z\d])([A-Z])/g, '$1-$2')
     .replace(/([a-z])(\d)/gi, '$1-$2')
     .toLowerCase()
@@ -22,6 +25,19 @@ export function tokenToCssVarName(token: string, component?: string) {
 /** `var(--am-color-primary)` helper for inline styles. */
 export function cssVar(token: string, component?: string) {
   return `var(${tokenToCssVarName(token, component)})`
+}
+
+/**
+ * Parts that declare their own tokens outside the component root: sub components and
+ * teleported panels. `theme.components.<Name>` is written on them too.
+ */
+const extraTokenRoots: Record<string, string[]> = {
+  Avatar: ['am-avatar-group-popover-content'],
+  Cascader: ['am-cascader-view'],
+  Dropdown: ['am-dropdown-layer'],
+  Radio: ['am-radio-button'],
+  Select: ['am-select-panel'],
+  Space: ['am-space-addon'],
 }
 
 export function tokenValue(key: string, value: string | number) {
@@ -145,7 +161,7 @@ export function resolveTheme(theme?: ScopedTheme, scope?: string): ResolvedTheme
       // nested isolated scope, including a root that is itself the themed component.
       const boundary = `.${scope} .am-theme-isolated:not(.${scope})`
       const withinScope = `:not(:where(${boundary}, ${boundary} *))`
-      const selector = [root, `${root}-root`]
+      const selector = [root, `${root}-root`, ...(extraTokenRoots[name] ?? []).map(cls => `.${cls}`)]
         .flatMap(sel => [`:where(.${scope}) ${sel}${withinScope}`, `${sel}:where(.${scope})`])
         .join(',')
       css += `${selector}{${declarations}}`

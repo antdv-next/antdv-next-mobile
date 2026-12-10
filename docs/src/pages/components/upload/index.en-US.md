@@ -156,6 +156,7 @@ Customize through `theme.components.Upload` of `ConfigProvider`, or by overridin
 | `--am-upload-remove-size` | Size of the remove badge | `18px` |
 | `--am-upload-remove-bg` | Background color of the remove badge | `var(--am-color-bg-mask)` |
 | `--am-upload-remove-color` | Icon color of the remove badge | `var(--am-color-white)` |
+| `--am-upload-actions-color` | Color of the remove button in the `text` list | `var(--am-color-text-description)` |
 
 ## Differences from PC {#diff}
 
@@ -171,3 +172,4 @@ Customize through `theme.components.Upload` of `ConfigProvider`, or by overridin
 - Desktop interactions are not supported: drag-and-drop upload (`Upload.Dragger`, `type`, the `drop` event), `directory`, `pastable` and the `focus` event.
 - `classes` / `styles` only accept objects; `accept` / `customRequest` etc. cannot be configured globally through `ConfigProvider`.
 - Types are prefixed with the component name: `UploadRawFile` (PC `VcFile`), `UploadShowUploadList` (PC `ShowUploadListInterface`), `UploadAcceptConfig` (PC `AcceptConfig`). `UploadFile` has no `fileName` / `linkProps` / `crossorigin` / `preview` fields.
+- Design tokens: PC's `pictureCardSize` is replaced by `--am-upload-columns` and `--am-upload-gap` (the grid splits the width by columns); the remaining variables are mobile additions.

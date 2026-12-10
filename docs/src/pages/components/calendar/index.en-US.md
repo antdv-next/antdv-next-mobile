@@ -156,7 +156,7 @@ Customize through `theme.components.Calendar` of `ConfigProvider`, or override t
 | --- | --- | --- |
 | `--am-calendar-height` | Height of the inline view | `520px` |
 | `--am-calendar-popup-height` | Height of the popup | `80%` |
-| `--am-calendar-bg` | Background color of the inline view | `var(--am-color-bg-container)` |
+| `--am-calendar-full-bg` | Background color of the inline view | `var(--am-color-bg-container)` |
 | `--am-calendar-title-font-size` | Title font size | `var(--am-font-size-lg)` |
 | `--am-calendar-title-height` | Title height | `48px` |
 | `--am-calendar-weekday-font-size` | Weekday font size | `var(--am-font-size-sm)` |
@@ -169,10 +169,17 @@ Customize through `theme.components.Calendar` of `ConfigProvider`, or override t
 | `--am-calendar-info-font-size` | Font size of the top / bottom info | `10px` |
 | `--am-calendar-info-color` | Color of the top / bottom info | `var(--am-color-text-tertiary)` |
 | `--am-calendar-selected-color` | Text color of a selected date | `var(--am-color-text-light-solid)` |
-| `--am-calendar-selected-bg` | Background color of a selected date | `var(--am-color-primary)` |
+| `--am-calendar-item-active-bg` | Background color of a selected date | `var(--am-color-primary)` |
 | `--am-calendar-range-color` | Text color of the dates in the middle of a range | `var(--am-color-primary)` |
 | `--am-calendar-range-bg` | Background color of the dates in the middle of a range | `var(--am-color-primary-bg)` |
 | `--am-calendar-disabled-color` | Text color of a disabled date | `var(--am-color-text-disabled)` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-calendar-bg` | `--am-calendar-full-bg` |
+| `--am-calendar-selected-bg` | `--am-calendar-item-active-bg` |
 
 ## Differences from PC {#diff}
 
@@ -187,3 +194,4 @@ Customize through `theme.components.Calendar` of `ConfigProvider`, or override t
 - `locale` is a part of the mobile `Calendar` locale (see [CalendarLocale](#calendarlocale)), not the DatePicker locale used on PC.
 - Added popup APIs (`poppable`, `open`, `showConfirm`, the `confirm` / `cancel` events), trigger APIs (`trigger`, `format`, `placeholder`, `disabled`, `status`, etc., used the same way as other selection form fields) and the `scrollToDate`, `reset` and `toggle` methods; the month list uses virtual scrolling by default (`virtual`).
 - To show a schedule month calendar on mobile, use the inline mode and render the schedule information with `formatter` / `cellRender`.
+- Design tokens: `fullBg` and `itemActiveBg` share the PC names (`itemActiveBg` defaults to the solid primary color and pairs with `--am-calendar-selected-color`); PC's `yearControlWidth` / `monthControlWidth` (no year / month selects), `miniContentHeight` (no card mode) and `fullPanelBg` (no separate panel layer) are not provided; the remaining variables are mobile additions.

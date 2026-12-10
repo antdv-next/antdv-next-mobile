@@ -198,7 +198,10 @@ API 与 Antdv Next 的 `Cascader` 对齐：`options`、`fieldNames`、`value`（
 | `--am-cascader-view-tab-placeholder-color` | 未选择页签的文字颜色 | `var(--am-color-text-tertiary)` |
 | `--am-cascader-view-active-color` | 当前页签与选中项的颜色 | `var(--am-color-primary)` |
 | `--am-cascader-view-option-height` | 选项最小高度 | `48px` |
-| `--am-cascader-view-option-padding-inline` | 选项水平内边距 | `var(--am-padding)` |
+| `--am-cascader-view-option-padding-inline` | 选项水平内边距（同时用于页签栏与搜索栏） | `var(--am-padding)` |
+| `--am-cascader-option-padding` | 选项内边距，设置后优先于上一项 | `var(--am-padding-xs) var(--am-cascader-view-option-padding-inline)` |
+| `--am-cascader-option-selected-color` | 选中项的文字颜色 | `var(--am-cascader-view-active-color)` |
+| `--am-cascader-option-selected-font-weight` | 选中项的字重 | `var(--am-font-weight-strong)` |
 | `--am-cascader-view-disabled-color` | 禁用选项文字颜色 | `var(--am-color-text-disabled)` |
 | `--am-cascader-view-search-bg` | 搜索栏背景色 | `var(--am-color-fill-tertiary)` |
 | `--am-cascader-view-search-height` | 搜索栏高度 | `36px` |
@@ -219,3 +222,4 @@ API 与 Antdv Next 的 `Cascader` 对齐：`options`、`fieldNames`、`value`（
 - `title` 是弹层标题（PC 为原生 `title` 提示）。新增 `okText`、`cancelText`、`trigger`、`zIndex`、`maskClosable` 属性，`confirm`、`cancel`、`select`、`tabChange`、`clear` 事件，`v-model:open`，`default`（自定义触发器）插槽，以及 `toggle`、`nativeElement` 方法。
 - `classes` / `styles` 只支持对象形式（不支持函数），没有 `input`、`item`、`itemContent`、`itemRemove`（搜索输入与标签不在触发器内）；`popup` 额外支持 `header`、`title`、`search`、`tabs`、`tab`，也可以直接传入字符串 / 样式对象。
 - `size` 为 `'small' | 'middle' | 'large'`；不支持鼠标 / 键盘事件（`keydown`、`mouseenter`、`popupScroll` 等）及 `autoFocus`、`tabIndex`，原生事件监听会透传到触发器根节点。
+- 主题变量：`optionPadding`、`optionSelectedColor`、`optionSelectedFontWeight` 与 PC 同名（`--am-cascader-option-*`），作用于选项列表 `.am-cascader-view`（位于弹层内，`theme.components.Cascader` 同样生效）。不提供 `controlWidth`、`controlItemWidth`、`menuPadding`（多列下拉菜单特有）；`dropdownHeight` 由 `--am-cascader-view-height` 代替，选中项用颜色与勾选图标表示，没有 `optionSelectedBg`。

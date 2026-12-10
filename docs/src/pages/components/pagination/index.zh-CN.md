@@ -74,15 +74,26 @@ API 与 Antdv Next 的 `Pagination` 对齐（`current`、`total`、`pageSize`、
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
 | `--am-pagination-item-size` | 页码项尺寸 | `34px` |
+| `--am-pagination-item-size-sm` | 小号页码项尺寸 | `28px` |
+| `--am-pagination-item-size-lg` | 大号页码项尺寸 | `40px` |
 | `--am-pagination-item-gap` | 页码项间距 | `4px` |
 | `--am-pagination-font-size` | 字号 | `var(--am-font-size)` |
 | `--am-pagination-color` | 文字颜色 | `var(--am-color-text)` |
-| `--am-pagination-item-background` | 页码项背景色 | `transparent` |
+| `--am-pagination-item-bg` | 页码项背景色 | `transparent` |
 | `--am-pagination-item-active-color` | 当前页文字颜色 | `var(--am-color-text-light-solid)` |
-| `--am-pagination-item-active-background` | 当前页背景色 | `var(--am-color-primary)` |
+| `--am-pagination-item-active-bg` | 当前页背景色 | `var(--am-color-primary)` |
+| `--am-pagination-item-active-color-disabled` | 禁用时当前页文字颜色 | `var(--am-color-text-disabled)` |
+| `--am-pagination-item-active-bg-disabled` | 禁用时当前页背景色 | `var(--am-color-fill-secondary)` |
 | `--am-pagination-item-border-radius` | 页码项圆角 | `var(--am-border-radius)` |
 | `--am-pagination-simple-button-background` | 简洁模式按钮背景色 | `var(--am-color-fill-tertiary)` |
 | `--am-pagination-simple-button-padding-inline` | 简洁模式按钮水平内边距 | `var(--am-padding)` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-pagination-item-background` | `--am-pagination-item-bg` |
+| `--am-pagination-item-active-background` | `--am-pagination-item-active-bg` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -93,3 +104,4 @@ API 与 Antdv Next 的 `Pagination` 对齐（`current`、`total`、`pageSize`、
 - 不支持 `showQuickJumper`、`showTitle`（原生 title 提示依赖 hover）、`responsive`（始终是窄屏布局）。
 - 不支持 `locale` 属性，文案来自 `ConfigProvider` 语言包的 `Pagination.prev` / `Pagination.next`，也可用 `prevIcon` / `nextIcon` 单独替换。
 - `classes` / `styles` 仅支持对象形式，不支持函数形式；`size` 使用 `'small' | 'middle' | 'large'`（PC 为 `medium`）。
+- 主题变量：不提供 PC 的 `itemActiveColorHover`（悬浮态）、`itemInputBg`、`miniOptionsSizeChangerTop`（没有跳页输入框与条数切换）；`itemLinkBg` 由 `--am-pagination-item-bg`（上一页 / 下一页与页码同样式）及简洁模式的 `--am-pagination-simple-button-background` 代替；其余变量为移动端新增。

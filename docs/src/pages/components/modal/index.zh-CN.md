@@ -218,7 +218,7 @@ async function onDelete() {
 | --- | --- | --- |
 | `--am-modal-width` | 对话框宽度 | `300px` |
 | `--am-modal-border-radius` | 圆角 | `var(--am-border-radius-xl)` |
-| `--am-modal-bg` | 背景色 | `var(--am-color-bg-elevated)` |
+| `--am-modal-content-bg` | 背景色 | `var(--am-color-bg-elevated)` |
 | `--am-modal-content-padding` | 标题与内容区域的内边距 | `var(--am-padding-lg) var(--am-padding-md) var(--am-padding-md)` |
 | `--am-modal-title-font-size` | 标题字号 | `var(--am-font-size-xl)` |
 | `--am-modal-title-color` | 标题颜色 | `var(--am-color-text-heading)` |
@@ -227,6 +227,12 @@ async function onDelete() {
 | `--am-modal-body-max-height` | 内容区最大高度，超出后滚动 | `60vh` |
 | `--am-modal-action-height` | 底部按钮高度 | `50px` |
 | `--am-modal-action-font-size` | 底部按钮字号 | `var(--am-font-size-lg)` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-modal-bg` | `--am-modal-content-bg` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -242,3 +248,4 @@ async function onDelete() {
 - 静态方法中点击遮罩、关闭按钮或按下 ESC 与点击取消按钮一样遵循 `onCancel(close)` / Promise 的规则（PC 端总是直接关闭）；`onOk` / `onCancel` 返回的 Promise 被 reject 时保持打开且不会抛出。
 - 不支持 `modalRender`、`mousePosition`、`focusable`、`focusTriggerAfterClose`、`autoFocusButton`、`wrapClassName`、`wrapProps`、`transitionName`、`maskTransitionName`，以及 PC 端已废弃的 `destroyOnClose`、`bodyStyle`、`maskStyle` 和 `prefixCls`。
 - 不支持通过 `ConfigProvider` 的 `modal` 属性进行全局配置，主题变量请使用 `theme.components.Modal`。
+- 主题变量：`headerBg`、`footerBg` 由 `--am-modal-content-bg` 代替（对话框只有一层背景）；不提供 `titleLineHeight`（标题行高固定跟随 `--am-line-height-lg`）以及 PC 的内部变量 `headerPadding`、`headerBorderBottom`、`headerMarginBottom`、`bodyPadding`、`footerPadding`、`footerBorderTop`、`footerBorderRadius`、`footerMarginTop`、`confirmBodyPadding`、`confirmIconMarginInlineEnd`、`confirmBtnsMarginTop`；其余变量为移动端新增。

@@ -109,6 +109,34 @@ So changing just `--am-color-primary` also changes the pressed state, the light 
 
 See `style/tokens.css` in the source for the full list. The variables of each component are listed in the "Design Token" section of its documentation.
 
+## Global tokens compared with antdv-next {#pc-tokens}
+
+Global tokens share their names and meaning with antdv-next (`colorPrimary` ↔ `--am-color-primary`). Of the 237 global tokens of antdv-next (preset palettes excluded) 165 are available; the other 72 belong to PC interactions or to the CSS-in-JS internals and are not provided:
+
+| Category | Token | Reason |
+| --- | --- | --- |
+| Hover (21) | `color*Hover` (except `colorPrimaryHover`, `colorSuccessHover`, `colorWarningHover`, `colorErrorHover`, `colorErrorBgHover`, `colorPrimaryBgHover`, `colorPrimaryBorderHover`, `colorIconHover`), `controlItemBgHover`, `controlItemBgActiveHover`, `linkHoverDecoration` | A touch screen has no hover; press feedback uses `*Active` |
+| Focus outline (8) | `focusOutline`, `controlOutline`, `controlOutlineWidth`, `colorWarningOutline`, `colorErrorOutline`, `lineWidthFocus`, `linkFocusDecoration`, `controlTmpOutline` | A focused field only changes its border color |
+| Breakpoints (20) | `screenXS` ~ `screenXXXLMin` | The library scales as a whole from a 375 design, see [Adaptation](/docs/adaptation) |
+| Derivation seeds (4) | `sizeUnit`, `sizeStep`, `motionUnit`, `motionBase` | Replaced by `unit` / `designWidth` and `motionDuration*` |
+| Internals (19) | `wireframe`, `motion`, `sizePopupArrow`, `colorShadow`, `colorBgBlur`, `fontHeight*`, `boxShadowPopoverArrow`, `dropShadowPopover`, `boxShadowCard`, `boxShadowDrawer*`, `boxShadowTabsOverflow*` | Marked internal in antdv-next or only used by the CSS-in-JS calculation |
+
+Besides the [common variables](#tokens), these tokens aligned with antdv-next are available:
+
+| Group | Token |
+| --- | --- |
+| Pressed / active colors | `colorPrimaryTextActive`, `colorSuccessTextActive`, `colorWarningTextActive`, `colorErrorTextActive`, `colorErrorBgActive`, `colorInfoActive`, `colorInfoTextActive`, `colorLinkActive`, `colorBgSolid`, `colorBgSolidActive`, `controlItemBgActive`, `controlItemBgActiveDisabled` |
+| Other colors | `colorHighlight`, `colorBorderDisabled`, `colorBorderBg`, `colorWarningAffix`, `colorErrorAffix` |
+| Size scale | `sizeXXS` ~ `sizeXXL` (same as `padding*` by default, they follow the compact algorithm), `marginXXL`, `paddingContentHorizontal(SM\|LG)`, `paddingContentVertical(SM\|LG)`, `controlPaddingHorizontal(SM)`, `controlInteractiveSize`, `fontSizeIcon` |
+| Lines and radius | `lineWidthBold`, `borderRadiusOuter` |
+| Typography | `lineHeightHeading1` ~ `lineHeightHeading5`, `linkDecoration` |
+| Easings | `motionEaseInOutCirc`, `motionEaseOutBack`, `motionEaseInBack`, `motionEaseInQuint`, `motionEaseOutQuint` |
+| Others | `boxShadowTertiary`, `opacityLoading`, `opacityImage` |
+
+`--am-unit`, `--am-design-unit`, `--am-opacity-disabled`, `--am-opacity-active`, `--am-border-radius-xl`, `--am-color-black` and `--am-alpha-*` / `--am-mix-*` (the mixing ratios the dark algorithm changes) only exist on mobile.
+
+Component tokens work the same way: `theme.components.Button.paddingInline` is written as `--am-button-padding-inline`. Numeric tokens whose name contains `zIndex`, `fontWeight` or `opacity` (`zIndexPopup`, `textFontWeight` ...) are written as plain numbers, every other number is a length on your design. The token differences of each component are listed under "Differences from PC" in its documentation.
+
 ## Read in JS {#use-token}
 
 ```ts

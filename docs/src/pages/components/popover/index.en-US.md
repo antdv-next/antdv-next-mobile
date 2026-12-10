@@ -97,7 +97,7 @@ Customize through `theme.components.Popover` of `ConfigProvider`, or override th
 
 | Token | Description | Default |
 | --- | --- | --- |
-| `--am-popover-z-index` | The `z-index` (when not assigned automatically) | `var(--am-z-index-popup-base)` |
+| `--am-popover-z-index-popup` | The `z-index` (when not assigned automatically) | `var(--am-z-index-popup-base)` |
 | `--am-popover-bg` | Background color | `var(--am-color-bg-elevated)` |
 | `--am-popover-color` | Text color | `var(--am-color-text)` |
 | `--am-popover-title-color` | Title color | `var(--am-color-text-heading)` |
@@ -111,6 +111,12 @@ Customize through `theme.components.Popover` of `ConfigProvider`, or override th
 | `--am-popover-menu-min-width` | Minimum width of the menu | `120px` |
 | `--am-popover-split-color` | Color of the divider between menu items | `var(--am-color-split)` |
 
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-popover-z-index` | `--am-popover-z-index-popup` |
+
 ## Differences from PC {#diff}
 
 - `trigger` only supports `'click'` (default) and `'manual'`; `hover`, `focus`, `contextMenu` and the array form are not supported. Touching the area outside the popup closes it; there is no ESC close and `openChange` has no second event argument.
@@ -123,3 +129,4 @@ Customize through `theme.components.Popover` of `ConfigProvider`, or override th
 - Added `mode` (dark mode), `closeOnClickAway`, `actions` / `closeOnAction` (menu mode) and the `action` event, as well as the `show`, `hide` and `updatePosition` (alias of `forceAlign`) instance methods. A non-empty `actions` also counts as content.
 - Props inherited from Tooltip such as `mouseEnterDelay`, `mouseLeaveDelay`, `align`, `builtinPlacements`, `fresh`, `motion`, `unique`, `prefixCls`, `getTooltipContainer` and `overlayClassName` are not supported.
 - There is no global `popover` config on `ConfigProvider`; only `getPopupContainer` and the theme are read from it.
+- Design tokens: PC's deprecated `width` and `minWidth` are not provided, nor are `titleMinWidth` (the bubble sizes to its content, capped by `--am-popover-max-width`) and the internal tokens `innerPadding`, `titlePadding`, `titleMarginBottom`, `titleBorderBottom`, `innerContentPadding`, `arrowShadowWidth`, `arrowPath`, `arrowPolygon`, `arrowOffsetHorizontal` and `arrowOffsetVertical`; the remaining variables are mobile additions.

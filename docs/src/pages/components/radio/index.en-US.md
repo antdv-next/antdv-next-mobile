@@ -139,7 +139,7 @@ Customize through `theme.components.Radio` of `ConfigProvider`, or override the 
 
 | Token | Description | Default |
 | --- | --- | --- |
-| `--am-radio-size` | Radio size | `20px` |
+| `--am-radio-radio-size` | Radio size | `20px` |
 | `--am-radio-dot-size` | Size of the checked dot | `8px` |
 | `--am-radio-gap` | Gap between the radio and the text | `var(--am-padding-xs)` |
 | `--am-radio-font-size` | Font size | `var(--am-font-size-lg)` |
@@ -154,6 +154,18 @@ Customize through `theme.components.Radio` of `ConfigProvider`, or override the 
 | `--am-radio-button-border-radius` | Border radius of the button style | `var(--am-border-radius)` |
 | `--am-radio-button-color` | Checked color of the button style | `var(--am-color-primary)` |
 | `--am-radio-button-checked-bg` | Checked background of the `outline` style | `var(--am-color-primary-bg)` |
+| `--am-radio-button-bg` | Background color of the button style | `var(--am-color-bg-container)` |
+| `--am-radio-button-checked-bg-disabled` | Background color of a checked and disabled button | `var(--am-color-bg-container-disabled)` |
+| `--am-radio-button-checked-color-disabled` | Text color of a checked and disabled button | `var(--am-color-text-disabled)` |
+| `--am-radio-button-solid-checked-color` | Checked text color of the `solid` style | `var(--am-color-text-light-solid)` |
+| `--am-radio-button-solid-checked-bg` | Checked background of the `solid` style | `var(--am-radio-button-color)` |
+| `--am-radio-button-solid-checked-active-bg` | Checked background of the `solid` style while pressed | `var(--am-radio-button-solid-checked-bg)` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-radio-size` | `--am-radio-radio-size` |
 
 ## Differences from PC {#diff}
 
@@ -168,3 +180,4 @@ Customize through `theme.components.Radio` of `ConfigProvider`, or override the 
 - Inside a disabled `Radio.Group`, an `options` item with an explicit `disabled: false` stays selectable (on PC the disabled group always wins for `options`); a `Radio` in a group prefers its own `name` over the group `name`.
 - `classes` / `styles` only support the object form, not the function form, and cannot be configured globally through `ConfigProvider` (use the design tokens instead).
 - `prefixCls` and the props PC inherits from Checkbox without using them (`type`, `skipGroup`, `checkedValue`, `unCheckedValue`) are not supported.
+- Design tokens: PC's `buttonSolidCheckedHoverBg` (hover) and the internal `radioColor` / `radioBgColor` are not provided; `dotColorDisabled` is replaced by the opacity of the disabled state (`--am-opacity-disabled`) and `wrapperMarginInlineEnd` by `--am-radio-group-gap` on `Radio.Group`; `--am-radio-button-color` is the checked color of the button style, which differs from PC's `buttonColor` (text color of an unchecked button); the remaining variables are mobile additions.

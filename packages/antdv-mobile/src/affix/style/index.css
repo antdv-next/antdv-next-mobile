@@ -1,11 +1,14 @@
 .am-affix-wrapper {
-  --am-affix-z-index: 10;
-
   box-sizing: border-box;
 }
 
 .am-affix {
   position: fixed;
-  z-index: var(--am-affix-z-index);
+  /*
+   * `--am-affix-z-index-popup` is the antdv-next name, `--am-affix-z-index` the older alias (it wins).
+   * Neither is declared: the theme writes component tokens on `.am-affix` itself, and a default on
+   * the wrapper would hide them.
+   */
+  z-index: var(--am-affix-z-index, var(--am-affix-z-index-popup, 10));
   box-sizing: border-box;
 }

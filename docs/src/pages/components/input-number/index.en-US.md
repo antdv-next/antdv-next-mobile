@@ -108,7 +108,8 @@ Customize through `theme.components.InputNumber` of `ConfigProvider`, or by over
 | Token | Description | Default |
 | --- | --- | --- |
 | `--am-input-number-height` | Height (also the width of the buttons) | `var(--am-control-height-sm)` |
-| `--am-input-number-font-size` | Font size | `var(--am-font-size-lg)` |
+| `--am-input-number-input-font-size` | Font size | `var(--am-font-size-lg)` |
+| `--am-input-number-padding-inline` | Horizontal padding of the input area | `var(--am-padding-xxs)` (`var(--am-padding-sm)` with `mode="input"`) |
 | `--am-input-number-input-width` | Width of the input area in the stepper | `48px` |
 | `--am-input-number-gap` | Gap between the buttons and the input area | `2px` |
 | `--am-input-number-border-radius` | Border radius | `var(--am-border-radius-sm)` |
@@ -117,10 +118,21 @@ Customize through `theme.components.InputNumber` of `ConfigProvider`, or by over
 | `--am-input-number-filled-background` | Background color of the input area in the `filled` / `borderless` variants | `var(--am-color-fill-tertiary)` |
 | `--am-input-number-border-color` | Border color | `var(--am-color-border)` |
 | `--am-input-number-active-border-color` | Border and caret color when focused | `var(--am-color-primary)` |
+| `--am-input-number-active-bg` | Background color of the input area of the `filled` variant when focused | `var(--am-input-number-background)` |
 | `--am-input-number-action-color` | Icon color of the buttons | `var(--am-color-primary)` |
-| `--am-input-number-action-background` | Background color of the buttons | `var(--am-color-fill-tertiary)` |
-| `--am-input-number-action-active-background` | Background color of the buttons when pressed | `var(--am-color-fill)` |
+| `--am-input-number-handle-bg` | Background color of the buttons | `var(--am-color-fill-tertiary)` |
+| `--am-input-number-handle-active-bg` | Background color of the buttons when pressed | `var(--am-color-fill)` |
+| `--am-input-number-handle-width` | Width of the buttons | `var(--am-input-number-height)` |
+| `--am-input-number-handle-font-size` | Icon size of the buttons | `0.85em` |
 | `--am-input-number-clear-size` | Size of the clear icon | `16px` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-input-number-font-size` | `--am-input-number-input-font-size` |
+| `--am-input-number-action-background` | `--am-input-number-handle-bg` |
+| `--am-input-number-action-active-background` | `--am-input-number-handle-active-bg` |
 
 ## Differences from PC {#diff}
 
@@ -135,3 +147,4 @@ Customize through `theme.components.InputNumber` of `ConfigProvider`, or by over
 - `classes` / `styles` only support the object form and have no `actions` key (the two buttons sit on opposite sides without a common wrapper, use `action`).
 - `stringMode` is based on native number arithmetic and does not provide high-precision decimal support beyond the precision of `Number`.
 - `min` / `max` are unbounded when omitted.
+- Design tokens: PC's `handleVisible`, `handleHoverColor`, `handleBorderColor`, `filledHandleBg`, `handleOpacity`, `handleVisibleWidth`, `addonBg`, `hoverBorderColor`, `hoverBg`, `activeShadow`, `errorActiveShadow` and `warningActiveShadow` are not provided (hover-revealed arrows, addons and the focus glow are PC interactions); `controlWidth` is replaced by `--am-input-number-input-width`, `paddingBlock` / `paddingBlockSM` / `paddingBlockLG` by `--am-input-number-height`, and `paddingInlineSM` / `paddingInlineLG`, `inputFontSizeSM` / `inputFontSizeLG` by the size-independent `--am-input-number-padding-inline` and `--am-input-number-input-font-size`; the remaining variables are mobile additions.

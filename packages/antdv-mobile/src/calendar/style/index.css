@@ -1,6 +1,6 @@
 .am-calendar {
   --am-calendar-height: 520px;
-  --am-calendar-bg: var(--am-color-bg-container);
+  --am-calendar-bg: var(--am-calendar-full-bg, var(--am-color-bg-container));
   --am-calendar-row-height: 64px;
   --am-calendar-title-font-size: var(--am-font-size-lg);
   --am-calendar-title-height: 48px;
@@ -14,7 +14,7 @@
   --am-calendar-info-font-size: 10px;
   --am-calendar-info-color: var(--am-color-text-tertiary);
   --am-calendar-selected-color: var(--am-color-text-light-solid);
-  --am-calendar-selected-bg: var(--am-color-primary);
+  --am-calendar-selected-bg: var(--am-calendar-item-active-bg, var(--am-color-primary));
   --am-calendar-range-color: var(--am-color-primary);
   --am-calendar-range-bg: var(--am-color-primary-bg);
   --am-calendar-disabled-color: var(--am-color-text-disabled);

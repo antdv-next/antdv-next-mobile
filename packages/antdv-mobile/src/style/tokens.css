@@ -42,6 +42,7 @@
   --am-color-bg-mask: rgb(0 0 0 / 45%);
   --am-box-shadow: 0 6px 16px 0 rgb(0 0 0 / 8%), 0 3px 6px -4px rgb(0 0 0 / 12%), 0 9px 28px 8px rgb(0 0 0 / 5%);
   --am-box-shadow-secondary: 0 2px 8px 0 rgb(0 0 0 / 10%);
+  --am-box-shadow-tertiary: 0 1px 2px 0 rgb(0 0 0 / 3%), 0 1px 6px -1px rgb(0 0 0 / 2%), 0 2px 4px 0 rgb(0 0 0 / 2%);
 
   color-scheme: light;
 }
@@ -63,8 +64,14 @@
   --am-line-height: 1.5715;
   --am-line-height-sm: 1.6667;
   --am-line-height-lg: 1.5;
+  --am-line-height-heading-1: 1.25;
+  --am-line-height-heading-2: 1.3;
+  --am-line-height-heading-3: 1.35;
+  --am-line-height-heading-4: 1.4;
+  --am-line-height-heading-5: 1.5;
   --am-font-weight-strong: 600;
   --am-line-type: solid;
+  --am-link-decoration: none;
 
   /* ---------- motion ---------- */
   --am-motion-duration-fast: 0.1s;
@@ -73,10 +80,17 @@
   --am-motion-ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
   --am-motion-ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
   --am-motion-ease-out-circ: cubic-bezier(0.08, 0.82, 0.17, 1);
+  --am-motion-ease-in-out-circ: cubic-bezier(0.78, 0.14, 0.15, 0.86);
+  --am-motion-ease-out-back: cubic-bezier(0.12, 0.4, 0.29, 1.46);
+  --am-motion-ease-in-back: cubic-bezier(0.71, -0.46, 0.88, 0.6);
+  --am-motion-ease-in-quint: cubic-bezier(0.755, 0.05, 0.855, 0.06);
+  --am-motion-ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
 
   /* ---------- misc ---------- */
   --am-opacity-disabled: 0.4;
   --am-opacity-active: 0.7;
+  --am-opacity-loading: 0.65;
+  --am-opacity-image: 1;
   --am-z-index-base: 0;
   --am-z-index-popup-base: 1000;
 }
@@ -110,12 +124,14 @@
   --am-control-height-lg: 48px;
   --am-control-height-xs: 24px;
   --am-line-width: 1px;
+  --am-line-width-bold: 2px;
 
   --am-border-radius: 8px;
   --am-border-radius-xs: 2px;
   --am-border-radius-sm: 4px;
   --am-border-radius-lg: 12px;
   --am-border-radius-xl: 16px;
+  --am-border-radius-outer: 4px;
 
   --am-padding-xxs: 4px;
   --am-padding-xs: 8px;
@@ -132,6 +148,9 @@
   --am-margin-md: 20px;
   --am-margin-lg: 24px;
   --am-margin-xl: 32px;
+  --am-margin-xxl: 48px;
+
+  --am-size-xxl: 48px;
 }
 
 /* ---------- dark algorithm ---------- */
@@ -217,6 +236,7 @@
   --am-color-primary-hover: color-mix(in srgb, var(--am-color-primary) 82%, var(--am-color-mix-light));
   --am-color-primary-active: color-mix(in srgb, var(--am-color-primary) 85%, var(--am-color-mix-dark));
   --am-color-primary-text: var(--am-color-primary);
+  --am-color-primary-text-active: var(--am-color-primary-active);
 
   /* ---------- map: success ---------- */
   --am-color-success-bg: color-mix(in srgb, var(--am-color-success) 10%, var(--am-color-bg-container));
@@ -224,6 +244,7 @@
   --am-color-success-hover: color-mix(in srgb, var(--am-color-success) 82%, var(--am-color-mix-light));
   --am-color-success-active: color-mix(in srgb, var(--am-color-success) 85%, var(--am-color-mix-dark));
   --am-color-success-text: var(--am-color-success);
+  --am-color-success-text-active: var(--am-color-success-active);
 
   /* ---------- map: warning ---------- */
   --am-color-warning-bg: color-mix(in srgb, var(--am-color-warning) 10%, var(--am-color-bg-container));
@@ -231,19 +252,28 @@
   --am-color-warning-hover: color-mix(in srgb, var(--am-color-warning) 82%, var(--am-color-mix-light));
   --am-color-warning-active: color-mix(in srgb, var(--am-color-warning) 85%, var(--am-color-mix-dark));
   --am-color-warning-text: var(--am-color-warning);
+  --am-color-warning-text-active: var(--am-color-warning-active);
+  --am-color-warning-affix: var(--am-color-warning);
 
   /* ---------- map: error ---------- */
   --am-color-error-bg: color-mix(in srgb, var(--am-color-error) 8%, var(--am-color-bg-container));
   --am-color-error-bg-hover: color-mix(in srgb, var(--am-color-error) 16%, var(--am-color-bg-container));
+  --am-color-error-bg-active: color-mix(in srgb, var(--am-color-error) 24%, var(--am-color-bg-container));
   --am-color-error-border: color-mix(in srgb, var(--am-color-error) 45%, var(--am-color-bg-container));
   --am-color-error-hover: color-mix(in srgb, var(--am-color-error) 82%, var(--am-color-mix-light));
   --am-color-error-active: color-mix(in srgb, var(--am-color-error) 85%, var(--am-color-mix-dark));
   --am-color-error-text: var(--am-color-error);
+  --am-color-error-text-active: var(--am-color-error-active);
+  --am-color-error-affix: var(--am-color-error);
 
   /* ---------- map: info ---------- */
   --am-color-info-bg: color-mix(in srgb, var(--am-color-info) 8%, var(--am-color-bg-container));
   --am-color-info-border: color-mix(in srgb, var(--am-color-info) 45%, var(--am-color-bg-container));
+  --am-color-info-active: color-mix(in srgb, var(--am-color-info) 85%, var(--am-color-mix-dark));
   --am-color-info-text: var(--am-color-info);
+  --am-color-info-text-active: var(--am-color-info-active);
+  --am-color-link-active: color-mix(in srgb, var(--am-color-link) 85%, var(--am-color-mix-dark));
+  --am-color-highlight: var(--am-color-error);
 
   /* ---------- map: text ---------- */
   --am-color-text: color-mix(in srgb, var(--am-color-text-base) var(--am-alpha-text), transparent);
@@ -278,6 +308,9 @@
   );
   --am-color-bg-container-disabled: var(--am-color-fill-tertiary);
   --am-color-bg-text-active: var(--am-color-fill);
+  --am-color-bg-solid: var(--am-color-text-base);
+  --am-color-bg-solid-active: color-mix(in srgb, var(--am-color-text-base) 95%, transparent);
+  --am-color-border-bg: var(--am-color-bg-container);
 
   /* ---------- map: fill ---------- */
   --am-color-fill: color-mix(in srgb, var(--am-color-text-base) var(--am-alpha-fill), transparent);
@@ -299,4 +332,29 @@
     var(--am-color-bg-base)
   );
   --am-color-split: color-mix(in srgb, var(--am-color-text-base) var(--am-alpha-split), transparent);
+  --am-color-border-disabled: var(--am-color-border);
+
+  /* ---------- alias: control ---------- */
+  --am-control-item-bg-active: var(--am-color-primary-bg);
+  --am-control-item-bg-active-disabled: var(--am-color-fill);
+  --am-control-interactive-size: calc(var(--am-control-height) / 2);
+  --am-control-padding-horizontal: var(--am-padding-sm);
+  --am-control-padding-horizontal-sm: var(--am-padding-xs);
+  --am-font-size-icon: var(--am-font-size-sm);
+
+  /* ---------- alias: size scale (follows the padding scale, so the compact algorithm applies) ---------- */
+  --am-size-xl: var(--am-padding-xl);
+  --am-size-lg: var(--am-padding-lg);
+  --am-size-md: var(--am-padding-md);
+  --am-size-ms: var(--am-padding);
+  --am-size: var(--am-padding);
+  --am-size-sm: var(--am-padding-sm);
+  --am-size-xs: var(--am-padding-xs);
+  --am-size-xxs: var(--am-padding-xxs);
+  --am-padding-content-horizontal-lg: var(--am-padding-lg);
+  --am-padding-content-horizontal: var(--am-padding);
+  --am-padding-content-horizontal-sm: var(--am-padding);
+  --am-padding-content-vertical-lg: var(--am-padding);
+  --am-padding-content-vertical: var(--am-padding-sm);
+  --am-padding-content-vertical-sm: var(--am-padding-xs);
 }

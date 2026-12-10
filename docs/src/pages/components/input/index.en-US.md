@@ -217,14 +217,18 @@ Customize through `theme.components.Input` of `ConfigProvider` or by overriding 
 | Token | Description | Default |
 | --- | --- | --- |
 | `--am-input-height` | Input height | `var(--am-control-height)` |
-| `--am-input-font-size` | Font size | `var(--am-font-size-lg)` |
+| `--am-input-input-font-size` | Font size | `var(--am-font-size-lg)` |
+| `--am-input-input-font-size-lg` | Font size of the large size | `var(--am-font-size-xl)` |
 | `--am-input-padding-inline` | Horizontal padding | `var(--am-padding-sm)` |
+| `--am-input-padding-inline-sm` | Horizontal padding of the small size | `var(--am-padding-xs)` |
+| `--am-input-padding-inline-lg` | Horizontal padding of the large size | `var(--am-padding)` |
 | `--am-input-border-radius` | Border radius | `var(--am-border-radius)` |
 | `--am-input-color` | Text color | `var(--am-color-text)` |
 | `--am-input-placeholder-color` | Placeholder color | `var(--am-color-text-placeholder)` |
 | `--am-input-background` | Background color | `var(--am-color-bg-container)` |
 | `--am-input-border-color` | Border color | `var(--am-color-border)` |
 | `--am-input-active-border-color` | Border and caret color when focused | `var(--am-color-primary)` |
+| `--am-input-active-bg` | Background color of the `filled` variant when focused | `var(--am-input-background)` |
 | `--am-input-filled-background` | Background color of the `filled` variant | `var(--am-color-fill-tertiary)` |
 | `--am-input-affix-color` | Prefix / suffix color | `var(--am-color-text-tertiary)` |
 | `--am-input-affix-gap` | Gap between the prefix / suffix and the input area | `var(--am-margin-xs)` |
@@ -239,6 +243,12 @@ Customize through `theme.components.Input` of `ConfigProvider` or by overriding 
 | `--am-otp-border-radius` | OTP cell border radius | `var(--am-border-radius)` |
 | `--am-otp-active-border-color` | Border and caret color of the active OTP cell | `var(--am-color-primary)` |
 
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-input-font-size` | `--am-input-input-font-size` |
+
 ## Differences from PC {#diff}
 
 - The deprecated `addonBefore` / `addonAfter`, `bordered` and `Input.Group` are not supported (use `Space.Compact` and `variant`), neither are `htmlSize` and `prefixCls`.
@@ -250,3 +260,4 @@ Customize through `theme.components.Input` of `ConfigProvider` or by overriding 
 - `InputSearch` is a mobile search bar: `filled` capsule shape by default, `allowClear` enabled, a search icon inside the field (`searchIcon` drives it too), and `enterButton` is a text-style button instead of a primary one; `type` is fixed to `search`; adds `showCancel`, `cancelText`, `round`, the `cancel` event and the `cancel` semantic key; it blurs automatically after searching with Enter to dismiss the keyboard.
 - `visibilityToggle` of `InputPassword` only supports `boolean` (use `v-model:icon-visible` for controlled visibility), `action="hover"` is not supported.
 - `InputOTP` is driven by a single native input (`autocomplete="one-time-code"`, supports SMS code autofill and paste), so `type` is not supported and `inputMode` defaults to `'numeric'`; adds `name`, `id`, the `blur` event and the `blur()` method.
+- Design tokens: PC's `addonBg`, `hoverBorderColor`, `hoverBg`, `activeShadow`, `errorActiveShadow` and `warningActiveShadow` are not provided (addons, hover and the focus glow are PC interactions); `paddingBlock` / `paddingBlockSM` / `paddingBlockLG` are replaced by `--am-input-height`, and `inputFontSizeSM` by `--am-input-input-font-size` (the small size keeps its font size so iOS does not zoom in on focus); `activeBg` only applies to the `filled` variant; the remaining variables are mobile additions.

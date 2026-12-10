@@ -96,11 +96,12 @@
 
 /* ---------- panel layer (teleported, placed right below the bar) ---------- */
 .am-dropdown-layer {
-  --am-dropdown-z-index: var(--am-z-index-popup-base);
+  --am-dropdown-z-index: var(--am-dropdown-z-index-popup, var(--am-z-index-popup-base));
   --am-dropdown-panel-bg: var(--am-color-bg-elevated);
   --am-dropdown-panel-max-height: 70%;
   --am-dropdown-panel-border-radius: var(--am-border-radius-lg);
   --am-dropdown-option-height: 48px;
+  --am-dropdown-padding-block: var(--am-padding-xs);
   --am-dropdown-option-active-color: var(--am-color-primary);
 
   position: fixed;
@@ -151,7 +152,7 @@
   align-items: center;
   box-sizing: border-box;
   min-height: var(--am-dropdown-option-height);
-  padding: var(--am-padding-xs) var(--am-padding);
+  padding: var(--am-dropdown-padding-block) var(--am-padding);
   font-size: var(--am-font-size-lg);
   cursor: pointer;
   user-select: none;

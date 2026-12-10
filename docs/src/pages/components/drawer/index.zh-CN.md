@@ -97,12 +97,19 @@ API 与 Antdv Next 的 `Drawer` 对齐，基于 [Popup](/components/popup) 实�
 | `--am-drawer-max-height` | 上下方向的最大高度，也是 `large` 的高度 | `90%` |
 | `--am-drawer-header-padding` | 头部内边距 | `var(--am-padding-sm) var(--am-padding)` |
 | `--am-drawer-body-padding` | 内容区内边距 | `var(--am-padding)` |
-| `--am-drawer-footer-padding` | 页脚内边距 | `var(--am-padding-sm) var(--am-padding)` |
+| `--am-drawer-footer-padding-block` | 页脚纵向内边距 | `var(--am-padding-sm)` |
+| `--am-drawer-footer-padding-inline` | 页脚横向内边距 | `var(--am-padding)` |
 | `--am-drawer-title-font-size` | 标题字号 | `var(--am-font-size-lg)` |
 | `--am-drawer-close-size` | 关闭图标大小 | `18px` |
 | `--am-drawer-handle-width` | 拖拽手柄宽度 | `36px` |
 | `--am-drawer-handle-height` | 拖拽手柄高度 | `4px` |
 | `--am-drawer-handle-color` | 拖拽手柄颜色 | `var(--am-color-fill)` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-drawer-footer-padding` | `--am-drawer-footer-padding-block` `--am-drawer-footer-padding-inline` |
 
 面板背景与圆角沿用 Popup 的 `--am-popup-bg`、`--am-popup-border-radius`。
 
@@ -120,3 +127,4 @@ API 与 Antdv Next 的 `Drawer` 对齐，基于 [Popup](/components/popup) 实�
 - 新增 `round`、`safeArea`、`lockScroll`、`swipeToClose`，并暴露 `nativeElement`。
 - 不支持 `push`（多层抽屉推开）、`resizable`（拖拽调整尺寸）、`focusable`（焦点管理）、ConfigProvider 的 `drawer` 全局配置、已废弃的 `destroyOnClose` 与各 `*Style` 属性，以及 `keydown`、`mouseenter` 等 PC 交互事件。
 - `classes` / `styles` 仅支持对象形式，不支持函数形式；不包含 `wrapper`、`dragger`，新增 `handle`。
+- 主题变量：`footerPaddingBlock`、`footerPaddingInline` 与 PC 同名；不提供 PC 的 `draggerSize`（没有拖拽调整尺寸，下滑手柄使用 `--am-drawer-handle-*`）；`zIndexPopup` 由 `zIndex` 属性与自动递增的层级代替；其余变量为移动端新增。

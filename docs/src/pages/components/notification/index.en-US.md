@@ -138,12 +138,12 @@ Customize through `theme.components.Notification` of `ConfigProvider`, or by ove
 
 | Variable | Description | Default |
 | --- | --- | --- |
-| `--am-notification-z-index` | z-index (when not assigned automatically) | `2010` |
+| `--am-notification-z-index-popup` | z-index (when not assigned automatically) | `2010` |
 | `--am-notification-top` | Distance from the top | `8px` |
 | `--am-notification-bottom` | Distance from the bottom | `8px` |
 | `--am-notification-margin` | Distance between the card and the left / right screen edges | `var(--am-margin-sm)` |
 | `--am-notification-gap` | Gap between notifications | `var(--am-margin-xs)` |
-| `--am-notification-max-width` | Max width of the card (centered on tablets / in landscape) | `480px` |
+| `--am-notification-width` | Max width of the card (centered on tablets / in landscape) | `480px` |
 | `--am-notification-bg` | Background color | `var(--am-color-bg-elevated)` |
 | `--am-notification-color` | Text color | `var(--am-color-text)` |
 | `--am-notification-title-color` | Title color | `var(--am-color-text-heading)` |
@@ -157,9 +157,17 @@ Customize through `theme.components.Notification` of `ConfigProvider`, or by ove
 | `--am-notification-close-size` | Width of the close button | `24px` |
 | `--am-notification-close-color` | Color of the close button | `var(--am-color-icon)` |
 | `--am-notification-progress-height` | Height of the progress bar | `2px` |
-| `--am-notification-progress-color` | Color of the progress bar | `var(--am-color-primary)` |
+| `--am-notification-progress-bg` | Color of the progress bar | `var(--am-color-primary)` |
 | `--am-notification-stack-offset` | How far the cards behind peek out of a stack | `8px` |
 | `--am-notification-stack-scale` | How much each layer of a stack shrinks | `0.05` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-notification-z-index` | `--am-notification-z-index-popup` |
+| `--am-notification-max-width` | `--am-notification-width` |
+| `--am-notification-progress-color` | `--am-notification-progress-bg` |
 
 ## Differences from PC {#diff}
 
@@ -175,3 +183,4 @@ Customize through `theme.components.Notification` of `ConfigProvider`, or by ove
 - `classes` / `styles` only accept objects (no function form); there is no `listContent` semantic part (the list itself is the content container).
 - `ConfigProvider` has no `notification` component config; use `notification.config()`, `useNotification(config)` or `<am-app :notification>`.
 - Not supported: `prefixCls`, `rtl` (the direction follows `direction` of `ConfigProvider`), a `ShadowRoot` returned by `getContainer`.
+- Design tokens: PC's `colorSuccessBg`, `colorErrorBg`, `colorInfoBg` and `colorWarningBg` are not provided (cards are not tinted by type); `width` is the max width of the card (it always spans a narrow screen); the remaining variables are mobile additions.

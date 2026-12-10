@@ -106,3 +106,4 @@ Customize through `theme.components.Carousel` of `ConfigProvider`, or override t
 - Added the `stopPropagation` prop, the `classes` / `styles` semantic structure and the `resize` method.
 - Autoplay pauses while a finger is holding the carousel and while the page is hidden; in non-infinite mode it returns to the first slide after the last one.
 - A vertical carousel needs an explicit height.
+- Design tokens: PC's `arrowSize` and `arrowOffset` (no arrows) and the deprecated `dotWidthActive` (use `dotActiveWidth`) are not provided; every other PC token is supported, and variables such as `--am-carousel-dot-color` are mobile additions.

@@ -225,7 +225,12 @@ Customize through `theme.components.Form` of `ConfigProvider`, or override the C
 | `--am-form-font-size` | Font size | `var(--am-font-size-lg)` |
 | `--am-form-label-width` | Label width in horizontal layout | `5.6em` |
 | `--am-form-label-color` | Label color | `var(--am-color-text)` |
+| `--am-form-label-font-size` | Font size of the label | inherits `--am-form-font-size`; `var(--am-font-size)` in vertical layout |
 | `--am-form-label-gap` | Gap between the label and the control | `var(--am-padding-sm)` |
+| `--am-form-label-required-mark-color` | Color of the required mark | `var(--am-color-error)` |
+| `--am-form-label-colon-margin-inline-start` | Margin before the colon | `2px` |
+| `--am-form-label-colon-margin-inline-end` | Margin after the colon | `0` |
+| `--am-form-vertical-label-margin` | Margin of the label in vertical layout | `0 0 var(--am-margin-xxs)` |
 | `--am-form-item-padding-block` | Vertical padding of form items | `9px` |
 | `--am-form-item-padding-inline` | Horizontal padding of form items | `var(--am-padding)` |
 | `--am-form-item-content-min-height` | Minimum height of the control area | `30px` |
@@ -245,3 +250,4 @@ Customize through `theme.components.Form` of `ConfigProvider`, or override the C
 - `validateTrigger` only supports `change` / `blur` (no `focus`); `FormItem` talks to the control through `useFormItemInputContext` instead of cloning its child, so there is no `getFieldInstance` and native controls handle `id` and `blur` themselves.
 - `valuesChange` fires once per call, synchronously, for a write through `setFieldValue` / `setFieldsValue` / `setFields` (even when a parent or a child path is written and several registered fields are affected); `isFieldsTouched(true)` means "every field has changed".
 - `classes` / `styles` only take the object form; `prefixCls`, `htmlFor`, the `trigger` of `FormItem` and the `form` global config of `ConfigProvider` are not supported (validation templates can be set globally through the locale).
+- Design tokens: PC's `verticalLabelHeight` (internal) and `inlineItemMarginBottom` (no inline layout) are not provided; `itemMarginBottom` is replaced by `--am-form-item-padding-block` (items are cells separated by hairlines), `labelHeight` by `--am-form-item-content-min-height` and `verticalLabelPadding` by `--am-form-vertical-label-margin`; the remaining variables are mobile additions.

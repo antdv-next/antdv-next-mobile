@@ -107,18 +107,30 @@ API 与 Antdv Next 的 `Tabs` 对齐（`items`、`activeKey`、`type`、`size`�
 | --- | --- | --- |
 | `--am-tabs-height` | 标签栏高度 | `44px` |
 | `--am-tabs-background` | 标签栏背景色 | `var(--am-color-bg-container)` |
-| `--am-tabs-color` | 标签文字颜色 | `var(--am-color-text)` |
-| `--am-tabs-active-color` | 激活标签文字颜色 | `var(--am-color-primary)` |
-| `--am-tabs-font-size` | 标签字号 | `var(--am-font-size-lg)` |
+| `--am-tabs-item-color` | 标签文字颜色 | `var(--am-color-text)` |
+| `--am-tabs-item-selected-color` | 激活标签文字颜色 | `var(--am-color-primary)` |
+| `--am-tabs-title-font-size` | 标签字号 | `var(--am-font-size-lg)` |
+| `--am-tabs-title-font-size-sm` | 小号标签字号 | `var(--am-font-size)` |
+| `--am-tabs-title-font-size-lg` | 大号标签字号 | `var(--am-font-size-xl)` |
 | `--am-tabs-tab-padding-inline` | 标签水平内边距 | `var(--am-padding-sm)` |
 | `--am-tabs-ink-bar-width` | 指示条宽度 | `24px` |
 | `--am-tabs-ink-bar-height` | 指示条高度 | `2px` |
 | `--am-tabs-ink-bar-color` | 指示条颜色 | `var(--am-color-primary)` |
 | `--am-tabs-ink-bar-radius` | 指示条圆角 | `2px` |
-| `--am-tabs-card-background` | 卡片类型的标签栏背景色 | `var(--am-color-fill-tertiary)` |
+| `--am-tabs-card-bg` | 卡片类型的标签栏背景色 | `var(--am-color-fill-tertiary)` |
 | `--am-tabs-capsule-height` | 胶囊标签高度 | `30px` |
 | `--am-tabs-capsule-background` | 胶囊标签背景色 | `var(--am-color-fill-tertiary)` |
 | `--am-tabs-z-index` | 吸顶时的层级 | `99` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-tabs-color` | `--am-tabs-item-color` |
+| `--am-tabs-active-color` | `--am-tabs-item-selected-color` |
+| `--am-tabs-font-size` | `--am-tabs-title-font-size` |
+| `--am-tabs-font-size`（small / large） | `--am-tabs-title-font-size-sm` / `--am-tabs-title-font-size-lg` |
+| `--am-tabs-card-background` | `--am-tabs-card-bg` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -135,3 +147,4 @@ API 与 Antdv Next 的 `Tabs` 对齐（`items`、`activeKey`、`type`、`size`�
 - `key` 支持 `number`，`label` 可省略（由 `labelRender` 提供）；`TabsItem` 不接受任意额外字段的类型声明。
 - `animated` 为 `true` 时内容区域滑动切换（PC 为淡入淡出）。
 - `classes` / `styles` 只支持对象形式；`size` 为 `'small' \| 'middle' \| 'large'`；方向由 `ConfigProvider` 的 `direction` 决定，没有 `direction`、`prefixCls`、`locale` 属性。
+- 主题变量：不提供 PC 的 `zIndexPopup`（没有「更多」下拉菜单，`--am-tabs-z-index` 是吸顶层级）、`itemHoverColor`、`horizontalMargin`、`horizontalItemMargin`、`horizontalItemMarginRTL`、`verticalItemPadding`、`verticalItemMargin`、`cardGutter`；`cardHeight` / `cardPadding` / `horizontalItemPadding`（含 `SM` / `LG`）与 `horizontalItemGutter` 由 `--am-tabs-height` 和 `--am-tabs-tab-padding-inline` 代替（标签是固定高度的触控区域，各类型共用），`itemActiveColor` 由按压透明度 `--am-opacity-active` 代替；其余变量为移动端新增。

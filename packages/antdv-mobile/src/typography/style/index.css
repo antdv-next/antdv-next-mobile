@@ -82,27 +82,27 @@
 
 .am-typography-title-1 {
   --am-typography-font-size: var(--am-font-size-heading-1);
-  --am-typography-line-height: 1.25;
+  --am-typography-line-height: var(--am-line-height-heading-1);
 }
 
 .am-typography-title-2 {
   --am-typography-font-size: var(--am-font-size-heading-2);
-  --am-typography-line-height: 1.3;
+  --am-typography-line-height: var(--am-line-height-heading-2);
 }
 
 .am-typography-title-3 {
   --am-typography-font-size: var(--am-font-size-heading-3);
-  --am-typography-line-height: 1.35;
+  --am-typography-line-height: var(--am-line-height-heading-3);
 }
 
 .am-typography-title-4 {
   --am-typography-font-size: var(--am-font-size-heading-4);
-  --am-typography-line-height: 1.4;
+  --am-typography-line-height: var(--am-line-height-heading-4);
 }
 
 .am-typography-title-5 {
   --am-typography-font-size: var(--am-font-size-heading-5);
-  --am-typography-line-height: 1.5;
+  --am-typography-line-height: var(--am-line-height-heading-5);
 }
 
 .am-typography + .am-typography-title {

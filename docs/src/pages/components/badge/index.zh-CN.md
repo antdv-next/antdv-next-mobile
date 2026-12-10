@@ -96,16 +96,28 @@ group:
 | --- | --- | --- |
 | `--am-badge-color` | 徽标背景色 | `var(--am-color-error)` |
 | `--am-badge-text-color` | 徽标文字颜色 | `var(--am-color-text-light-solid)` |
-| `--am-badge-size` | 数字徽标的高度 | `18px` |
-| `--am-badge-size-sm` | 小号数字徽标的高度 | `14px` |
-| `--am-badge-font-size` | 数字字号 | `12px` |
-| `--am-badge-font-size-sm` | 小号数字字号 | `10px` |
+| `--am-badge-indicator-height` | 数字徽标的高度 | `18px` |
+| `--am-badge-indicator-height-sm` | 小号数字徽标的高度 | `14px` |
+| `--am-badge-text-font-size` | 数字字号 | `12px` |
+| `--am-badge-text-font-size-sm` | 小号数字字号 | `10px` |
+| `--am-badge-text-font-weight` | 数字字重 | 继承（`inherit`） |
+| `--am-badge-padding-inline` | 数字徽标的水平内边距（小号固定为 3px） | `5px` |
+| `--am-badge-indicator-z-index` | 徽标的层级 | `1` |
 | `--am-badge-dot-size` | 小红点的直径 | `8px` |
 | `--am-badge-status-size` | 状态点的直径 | `6px` |
 | `--am-badge-border-color` | 徽标的描边颜色 | `var(--am-color-bg-container)` |
 | `--am-ribbon-color` | 缎带背景色 | `var(--am-color-primary)` |
 | `--am-ribbon-text-color` | 缎带文字颜色 | `var(--am-color-text-light-solid)` |
 | `--am-ribbon-offset` | 缎带伸出容器的距离 | `8px` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-badge-size` | `--am-badge-indicator-height` |
+| `--am-badge-size-sm` | `--am-badge-indicator-height-sm` |
+| `--am-badge-font-size` | `--am-badge-text-font-size` |
+| `--am-badge-font-size-sm` | `--am-badge-text-font-size-sm` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -118,3 +130,4 @@ group:
 - Badge 与 Badge.Ribbon 的 `classes` / `styles` 仅支持对象形式，也不能通过 ConfigProvider 配置。
 - 不支持 `prefixCls`、`scrollNumberPrefixCls`，类名前缀固定为 `am-`。
 - 默认尺寸更紧凑：数字徽标高 18px、小红点 8px。
+- 主题变量：PC 的组件 token 全部支持。`paddingInline` 作用于所有数字徽标（PC 只用于多个字符的徽标），小号徽标固定为 3px；其余变量为移动端新增。

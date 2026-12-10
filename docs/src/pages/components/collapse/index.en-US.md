@@ -125,18 +125,25 @@ Customize through `theme.components.Collapse` of `ConfigProvider`, or override t
 
 | Token | Description | Default |
 | --- | --- | --- |
-| `--am-collapse-header-padding` | Header padding | `var(--am-padding-sm) var(--am-padding)` |
+| `--am-collapse-header-padding` | Header padding (`small` / `large` use `--am-collapse-header-padding-sm` / `--am-collapse-header-padding-lg`) | `var(--am-padding-sm) var(--am-padding)` |
 | `--am-collapse-header-min-height` | Minimum height of the header | `48px` |
 | `--am-collapse-header-font-size` | Header font size | `var(--am-font-size-lg)` |
 | `--am-collapse-header-color` | Header color | `var(--am-color-text)` |
-| `--am-collapse-header-background` | Header background color | `var(--am-color-bg-container)` |
-| `--am-collapse-content-padding` | Content padding | `var(--am-padding-sm) var(--am-padding)` |
+| `--am-collapse-header-bg` | Header background color | `var(--am-color-bg-container)` |
+| `--am-collapse-content-padding` | Content padding (`small` / `large` use `--am-collapse-content-padding-sm` / `--am-collapse-content-padding-lg`) | `var(--am-padding-sm) var(--am-padding)` |
 | `--am-collapse-content-font-size` | Content font size | `var(--am-font-size)` |
 | `--am-collapse-content-color` | Content color | `var(--am-color-text-secondary)` |
-| `--am-collapse-content-background` | Content background color | `var(--am-color-bg-container)` |
+| `--am-collapse-content-bg` | Content background color | `var(--am-color-bg-container)` |
 | `--am-collapse-icon-size` | Expand icon size | `14px` |
 | `--am-collapse-icon-color` | Expand icon color | `var(--am-color-text-tertiary)` |
 | `--am-collapse-border-color` | Hairline color | `var(--am-color-split)` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-collapse-header-background` | `--am-collapse-header-bg` |
+| `--am-collapse-content-background` | `--am-collapse-content-bg` |
 
 ## Differences from PC {#diff}
 
@@ -149,3 +156,4 @@ Customize through `theme.components.Collapse` of `ConfigProvider`, or override t
 - `items[]` does not support `headerClass` / `onItemClick` / `id` / `ref` / `role` leaked from rc-collapse: use `classes.header` and the `change` event.
 - A `CollapsePanel` used on its own (outside `Collapse`) maintains its own expanded state.
 - Added `items[].children` as an alias of `content`; the deprecated `expandIconPosition` is kept as an alias of `expandIconPlacement` (PC does not have it).
+- Design tokens: PC's `borderlessContentPadding` and `borderlessContentBg` are not provided (`bordered: false` only removes the hairlines, the content keeps `contentPadding` / `contentBg`); every other PC token is supported, and the other variables are mobile additions.

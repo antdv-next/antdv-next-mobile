@@ -140,7 +140,7 @@ interface RadioOptionType {
 
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--am-radio-size` | 单选框尺寸 | `20px` |
+| `--am-radio-radio-size` | 单选框尺寸 | `20px` |
 | `--am-radio-dot-size` | 选中圆点尺寸 | `8px` |
 | `--am-radio-gap` | 单选框与文字间距 | `var(--am-padding-xs)` |
 | `--am-radio-font-size` | 文字大小 | `var(--am-font-size-lg)` |
@@ -155,6 +155,18 @@ interface RadioOptionType {
 | `--am-radio-button-border-radius` | 按钮样式圆角 | `var(--am-border-radius)` |
 | `--am-radio-button-color` | 按钮样式选中颜色 | `var(--am-color-primary)` |
 | `--am-radio-button-checked-bg` | `outline` 风格选中背景 | `var(--am-color-primary-bg)` |
+| `--am-radio-button-bg` | 按钮样式背景色 | `var(--am-color-bg-container)` |
+| `--am-radio-button-checked-bg-disabled` | 按钮样式选中并禁用时的背景色 | `var(--am-color-bg-container-disabled)` |
+| `--am-radio-button-checked-color-disabled` | 按钮样式选中并禁用时的文字颜色 | `var(--am-color-text-disabled)` |
+| `--am-radio-button-solid-checked-color` | `solid` 风格选中时的文字颜色 | `var(--am-color-text-light-solid)` |
+| `--am-radio-button-solid-checked-bg` | `solid` 风格选中时的背景色 | `var(--am-radio-button-color)` |
+| `--am-radio-button-solid-checked-active-bg` | `solid` 风格选中项按压时的背景色 | `var(--am-radio-button-solid-checked-bg)` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-radio-size` | `--am-radio-radio-size` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -169,3 +181,4 @@ interface RadioOptionType {
 - 禁用的 `Radio.Group` 内，`options` 中显式设置 `disabled: false` 的选项仍可选中（PC 端 `options` 写法下整组禁用优先）；组内 `Radio` 自身的 `name` 优先于组的 `name`。
 - `classes` / `styles` 只支持对象形式，不支持函数形式，也不支持通过 `ConfigProvider` 全局配置（请使用主题变量）。
 - 不支持 `prefixCls` 以及 PC 端从 Checkbox 继承但未使用的 `type`、`skipGroup`、`checkedValue`、`unCheckedValue`。
+- 主题变量：不提供 PC 的 `buttonSolidCheckedHoverBg`（悬浮态）与内部变量 `radioColor` / `radioBgColor`；`dotColorDisabled` 由禁用态的整体透明度（`--am-opacity-disabled`）代替，`wrapperMarginInlineEnd` 由 `Radio.Group` 上的 `--am-radio-group-gap` 代替；`--am-radio-button-color` 是按钮样式的选中颜色，与 PC 的 `buttonColor`（未选中文字颜色）含义不同；其余变量为移动端新增。

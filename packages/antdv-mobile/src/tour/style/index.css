@@ -1,6 +1,6 @@
 .am-tour {
   /* component tokens */
-  --am-tour-z-index: calc(var(--am-z-index-popup-base) + 1);
+  --am-tour-z-index: var(--am-tour-z-index-popup, calc(var(--am-z-index-popup-base) + 1));
   --am-tour-width: min(300px, calc(100vw - 32px));
   --am-tour-bg: var(--am-color-bg-elevated);
   --am-tour-color: var(--am-color-text);
@@ -16,7 +16,7 @@
   --am-tour-indicator-size: 6px;
   --am-tour-indicator-color: var(--am-color-fill);
   --am-tour-indicator-active-color: var(--am-color-primary);
-  --am-tour-close-size: 24px;
+  --am-tour-close-size: var(--am-tour-close-btn-size, 24px);
   --am-tour-close-color: var(--am-color-icon);
   --am-tour-close-active-bg: var(--am-color-bg-text-active);
   --am-tour-motion-duration: var(--am-motion-duration-slow);

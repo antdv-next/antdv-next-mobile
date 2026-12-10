@@ -104,8 +104,18 @@ group:
 | `--am-tag-border-radius` | 圆角 | `var(--am-border-radius-sm)` |
 | `--am-tag-icon-gap` | 图标与文字的间距 | `4px` |
 | `--am-tag-c` | 标签的主色，文字、背景与边框颜色均由它派生 | `var(--am-color-text)` |
-| `--am-tag-bg` | `filled` 变体的背景色 | `var(--am-color-fill-secondary)` |
+| `--am-tag-default-bg` | `filled` 变体的背景色 | `var(--am-color-fill-secondary)` |
+| `--am-tag-default-color` | 未设置 `color` 时的文字颜色 | `var(--am-color-text)` |
+| `--am-tag-solid-text-color` | 未设置 `color` 时 `solid` 变体的文字颜色 | `var(--am-color-bg-container)` |
 | `--am-tag-border-color` | `outlined` 变体的边框色 | `var(--am-color-border)` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-tag-bg` | `--am-tag-default-bg` |
+| `--am-tag-color` | `--am-tag-default-color` |
+| `--am-tag-solid-color` | `--am-tag-solid-text-color` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -119,3 +129,4 @@ group:
 - `CheckableTag` 支持非受控用法（`defaultChecked`），PC 端为完全受控组件；默认高度为 28px 以保证点击区域；除空格外 Enter 也可切换选中。
 - 不提供 `CheckableTagGroup`，多选场景请使用 `Selector`（其 `value` 始终为数组）。
 - 没有 hover 态与点击波纹，按压反馈使用 `:active`。
+- 主题变量：已覆盖 PC 的全部组件变量（`defaultBg`、`defaultColor`、`solidTextColor`，仅作用于未设置 `color` 的标签），其余变量为移动端新增。

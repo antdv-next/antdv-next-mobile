@@ -78,10 +78,18 @@ API 与 Antdv Next 的 `Rate` 对齐，移动端除了点击之外，还可以�
 
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--am-rate-size` | 星星大小 | `24px`（small `18px` / large `32px`） |
+| `--am-rate-star-size` | 星星大小 | `24px`（`--am-rate-star-size-sm` `18px` / `--am-rate-star-size-lg` `32px`） |
 | `--am-rate-gap` | 星星间距 | `var(--am-margin-xs)` |
-| `--am-rate-color` | 选中颜色 | `var(--am-color-warning)` |
-| `--am-rate-color-inactive` | 未选中颜色 | `var(--am-color-fill)` |
+| `--am-rate-star-color` | 选中颜色 | `var(--am-color-warning)` |
+| `--am-rate-star-bg` | 未选中颜色 | `var(--am-color-fill)` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-rate-size` | `--am-rate-star-size` |
+| `--am-rate-color` | `--am-rate-star-color` |
+| `--am-rate-color-inactive` | `--am-rate-star-bg` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -93,3 +101,4 @@ API 与 Antdv Next 的 `Rate` 对齐，移动端除了点击之外，还可以�
 - `size` 的默认值写作 `'middle'`（与本库其他组件一致），同时接受 PC 端的 `'medium'`。
 - `keyboard` 仅处理左右方向键；星星本身不可聚焦，也不响应 Enter（PC 端每颗星可通过 Tab 聚焦并按 Enter 选择）。
 - 默认星星尺寸更大（24px），并扩大了每颗星的触摸热区。
+- 主题变量：`starSize`（含 `starSizeSM` / `starSizeLG`）、`starColor`、`starBg` 与 PC 端同名；不提供 `starHoverScale`（悬浮缩放为 PC 交互，按压反馈固定为缩小）；`--am-rate-gap` 为移动端新增。

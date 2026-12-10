@@ -145,3 +145,4 @@ API 与 Antdv Next 的 `Typography` 对齐：`Typography.Text`、`Typography.Tit
 - `disabled` 时复制按钮同时被禁用（PC 仅改变样式），`Typography.Link` 不再跳转。
 - 没有组件级的 `direction`、`prefixCls`：方向由 `ConfigProvider` / `dir` 决定；`title`、`id`、`data-*` 作为 attrs 透传到根节点。
 - 不支持通过 `ConfigProvider` 的 `typography` 做全局 `classes` / `styles` 配置，主题通过 `theme.components.Typography` 定制。
+- 主题变量：已覆盖 PC 的全部组件变量（`titleMarginTop`、`titleMarginBottom`），其余变量为移动端新增。

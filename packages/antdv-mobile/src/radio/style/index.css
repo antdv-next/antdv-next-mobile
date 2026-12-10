@@ -1,6 +1,6 @@
 .am-radio {
   /* component tokens */
-  --am-radio-size: 20px;
+  --am-radio-size: var(--am-radio-radio-size, 20px);
   --am-radio-dot-size: 8px;
   --am-radio-gap: var(--am-padding-xs);
   --am-radio-font-size: var(--am-font-size-lg);
@@ -149,6 +149,12 @@
   --am-radio-button-border-radius: var(--am-border-radius);
   --am-radio-button-color: var(--am-color-primary);
   --am-radio-button-checked-bg: var(--am-color-primary-bg);
+  --am-radio-button-bg: var(--am-color-bg-container);
+  --am-radio-button-checked-bg-disabled: var(--am-color-bg-container-disabled);
+  --am-radio-button-checked-color-disabled: var(--am-color-text-disabled);
+  --am-radio-button-solid-checked-color: var(--am-color-text-light-solid);
+  --am-radio-button-solid-checked-bg: var(--am-radio-button-color);
+  --am-radio-button-solid-checked-active-bg: var(--am-radio-button-solid-checked-bg);
 
   position: relative;
   display: inline-flex;
@@ -164,7 +170,7 @@
   line-height: 1.2;
   white-space: nowrap;
   text-align: center;
-  background: var(--am-color-bg-container);
+  background: var(--am-radio-button-bg);
   border: var(--am-line-width) solid var(--am-color-border);
   border-radius: var(--am-radio-button-border-radius);
   cursor: pointer;
@@ -203,10 +209,14 @@
   background: var(--am-radio-button-checked-bg);
 }
 
-.am-radio-button-solid.am-radio-button-checked,
+.am-radio-button-solid.am-radio-button-checked {
+  color: var(--am-radio-button-solid-checked-color);
+  background: var(--am-radio-button-solid-checked-bg);
+  border-color: var(--am-radio-button-solid-checked-bg);
+}
+
 .am-radio-button-solid.am-radio-button-checked:active {
-  color: var(--am-color-text-light-solid);
-  background: var(--am-radio-button-color);
+  background: var(--am-radio-button-solid-checked-active-bg);
 }
 
 .am-radio-button-sm {
@@ -237,13 +247,15 @@
 }
 
 .am-radio-button-disabled.am-radio-button-checked {
+  color: var(--am-radio-button-checked-color-disabled);
+  background: var(--am-radio-button-checked-bg-disabled);
   border-color: var(--am-color-border);
 }
 
 .am-radio-button-solid.am-radio-button-disabled.am-radio-button-checked {
-  color: var(--am-color-text-light-solid);
-  background: var(--am-radio-button-color);
-  border-color: var(--am-radio-button-color);
+  color: var(--am-radio-button-solid-checked-color);
+  background: var(--am-radio-button-solid-checked-bg);
+  border-color: var(--am-radio-button-solid-checked-bg);
   opacity: var(--am-opacity-disabled);
 }
 

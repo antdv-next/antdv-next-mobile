@@ -9,6 +9,7 @@
   --am-card-header-bg: transparent;
   --am-card-actions-bg: var(--am-color-bg-container);
   --am-card-actions-height: 44px;
+  --am-card-extra-color: var(--am-color-text-secondary);
 
   position: relative;
   display: flex;
@@ -32,8 +33,8 @@
 
 .am-card-small {
   --am-card-padding: var(--am-padding-sm);
-  --am-card-header-height: 40px;
-  --am-card-header-font-size: var(--am-font-size);
+  --am-card-header-height: var(--am-card-header-height-sm, 40px);
+  --am-card-header-font-size: var(--am-card-header-font-size-sm, var(--am-font-size));
   --am-card-actions-height: 38px;
 }
 
@@ -45,12 +46,17 @@
   align-items: center;
   box-sizing: border-box;
   min-height: var(--am-card-header-height);
-  padding: 0 var(--am-card-padding);
+  padding: 0 var(--am-card-header-padding, var(--am-card-padding));
   color: var(--am-color-text-heading);
   font-weight: var(--am-font-weight-strong);
   font-size: var(--am-card-header-font-size);
   background: var(--am-card-header-bg);
   border-bottom: var(--am-line-width) solid var(--am-card-border-color);
+}
+
+/* `:where()` keeps the specificity of `.am-card-header`, so `classes.header` still wins */
+:where(.am-card-small) > .am-card-header {
+  padding: 0 var(--am-card-header-padding-sm, var(--am-card-padding));
 }
 
 .am-card-title {
@@ -64,7 +70,7 @@
 .am-card-extra {
   flex: none;
   margin-inline-start: auto;
-  color: var(--am-color-text-secondary);
+  color: var(--am-card-extra-color);
   font-weight: normal;
   font-size: var(--am-font-size);
 }
@@ -92,7 +98,11 @@
   flex: 1 1 auto;
   box-sizing: border-box;
   min-height: 0;
-  padding: var(--am-card-padding);
+  padding: var(--am-card-body-padding, var(--am-card-padding));
+}
+
+:where(.am-card-small) > .am-card-body {
+  padding: var(--am-card-body-padding-sm, var(--am-card-padding));
 }
 
 .am-card-footer {

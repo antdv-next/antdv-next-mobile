@@ -148,15 +148,25 @@ API 与 Antdv Next 的 `Select` 对齐：`options`、`fieldNames`、`value`、`m
 | --- | --- | --- |
 | `--am-select-list-max-height` | 列表最大高度 | `360px` |
 | `--am-select-list-min-height` | 列表最小高度 | `160px` |
-| `--am-select-font-size` | 选项字号 | `var(--am-font-size-lg)` |
+| `--am-select-option-font-size` | 选项字号 | `var(--am-font-size-lg)` |
 | `--am-select-option-height` | 选项最小高度 | `48px` |
 | `--am-select-option-padding-inline` | 选项水平内边距 | `var(--am-padding)` |
+| `--am-select-option-padding` | 选项内边距 | `var(--am-padding-xs) var(--am-select-option-padding-inline)` |
 | `--am-select-active-color` | 选中项颜色 | `var(--am-color-primary)` |
+| `--am-select-option-selected-color` | 单选时选中项的文字颜色 | `var(--am-select-active-color)` |
+| `--am-select-option-selected-font-weight` | 单选时选中项的字重 | `var(--am-font-weight-strong)` |
+| `--am-select-option-active-bg` | 选项按压时的背景色 | `var(--am-color-fill-tertiary)` |
 | `--am-select-description-color` | 描述文字颜色 | `var(--am-color-text-tertiary)` |
 | `--am-select-disabled-color` | 禁用选项文字颜色 | `var(--am-color-text-disabled)` |
 | `--am-select-search-bg` | 搜索框背景色 | `var(--am-color-fill-tertiary)` |
 | `--am-select-search-height` | 搜索框高度 | `36px` |
 | `--am-select-check-size` | 多选勾选框尺寸 | `20px` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-select-font-size` | `--am-select-option-font-size` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -171,3 +181,4 @@ API 与 Antdv Next 的 `Select` 对齐：`options`、`fieldNames`、`value`、`m
 - 不支持键盘与鼠标相关的 API：`focus` / `blur` / `keydown` / `inputKeydown` / `active` 等事件，`defaultActiveFirstOption`、`autoFocus`、`tabIndex`、`showAction`、`backfill`、`optionLabelProp` 等属性；也不支持 ConfigProvider 的 `select` 组件级配置。
 - 不支持 `Select.Option` / `Select.OptGroup` 子组件写法（请使用 `options`），默认插槽是自定义触发器。
 - 移动端新增：选项的 `description` 字段，`title`、`okText`、`cancelText`、`trigger`、`zIndex`、`maskClosable`、`destroyOnHidden` 属性，`showSearch.placeholder` / `showSearch.autoFocus`，`update:searchValue`、`confirm`、`cancel` 事件，`default`、`title` 插槽与 `toggle()` 方法。
+- 主题变量：不提供 PC 的 `hoverBorderColor`、`activeOutlineColor`（悬浮 / 聚焦外发光）、`optionSelectedBg`（选中项以颜色与对勾标识）、`optionLineHeight`、`clearBg`、`singleItemHeightLG`、`showArrowPaddingInlineEnd` 以及全部 `multiple*` 标签变量（没有标签形态）；`selectorBg`、`activeBorderColor` 由 Picker 触发器的 `--am-picker-trigger-bg`、`--am-picker-trigger-active-border-color` 代替，`zIndexPopup` 由 `zIndex` 属性代替；`optionActiveBg` 对应按压态；其余变量为移动端新增。

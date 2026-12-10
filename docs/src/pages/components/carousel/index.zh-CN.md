@@ -107,3 +107,4 @@ API 与 Antdv Next 的 `Carousel` 对齐（`autoplay`、`autoplaySpeed`、`dots`
 - 新增 `stopPropagation` 属性、`classes` / `styles` 语义化结构与 `resize` 方法。
 - 自动播放在手指按住以及页面不可见时暂停；非循环模式播放到最后一页后回到第一页。
 - 纵向轮播需要为组件设置高度。
+- 主题变量：不提供 PC 的 `arrowSize`、`arrowOffset`（没有箭头）和已废弃的 `dotWidthActive`（请使用 `dotActiveWidth`）；其余 PC token 均支持，`--am-carousel-dot-color` 等为移动端新增。

@@ -4,7 +4,8 @@
   --am-drawer-max-height: 90%;
   --am-drawer-header-padding: var(--am-padding-sm) var(--am-padding);
   --am-drawer-body-padding: var(--am-padding);
-  --am-drawer-footer-padding: var(--am-padding-sm) var(--am-padding);
+  --am-drawer-footer-padding: var(--am-drawer-footer-padding-block, var(--am-padding-sm))
+    var(--am-drawer-footer-padding-inline, var(--am-padding));
   --am-drawer-title-font-size: var(--am-font-size-lg);
   --am-drawer-close-size: 18px;
   --am-drawer-handle-width: 36px;

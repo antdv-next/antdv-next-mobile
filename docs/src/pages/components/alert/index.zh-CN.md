@@ -79,10 +79,9 @@ API 与 Antdv Next 的 `Alert` 对齐：`title`（兼容已废弃的 `message`�
 
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--am-alert-padding-block` | 垂直内边距 | `var(--am-padding-xs)` |
-| `--am-alert-padding-inline` | 水平内边距 | `var(--am-padding-sm)` |
+| `--am-alert-default-padding` | 内边距 | `var(--am-padding-xs) var(--am-padding-sm)` |
 | `--am-alert-with-description-padding` | 带描述时的内边距 | `var(--am-padding-sm) var(--am-padding)` |
-| `--am-alert-border-radius` | 圆角 | `var(--am-border-radius)` |
+| `--am-alert-container-border-radius` | 圆角 | `var(--am-border-radius)` |
 | `--am-alert-font-size` | 文字大小 | `var(--am-font-size)` |
 | `--am-alert-icon-size` | 图标大小 | `16px` |
 | `--am-alert-with-description-icon-size` | 带描述时的图标大小 | `22px` |
@@ -91,6 +90,15 @@ API 与 Antdv Next 的 `Alert` 对齐：`title`（兼容已废弃的 `message`�
 | `--am-alert-color` | 图标主色（随 `type` 变化） | `var(--am-color-info)` |
 | `--am-alert-bg` | 背景色（随 `type` 变化） | `var(--am-color-info-bg)` |
 | `--am-alert-border-color` | 边框色（随 `type` 变化） | `var(--am-color-info-border)` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-alert-padding-block` / `--am-alert-padding-inline` | `--am-alert-default-padding` |
+| `--am-alert-border-radius` | `--am-alert-container-border-radius` |
+
+`--am-alert-default-padding` 是例外：它是完整的 `padding` 简写，设置后优先于 `--am-alert-padding-block` / `--am-alert-padding-inline`。
 
 ## 与 PC 端的差异 {#diff}
 
@@ -102,3 +110,4 @@ API 与 Antdv Next 的 `Alert` 对齐：`title`（兼容已废弃的 `message`�
 - `classes` / `styles` 仅支持对象形式，不支持函数形式。
 - 不支持 `prefixCls`，也没有 ConfigProvider 的 `alert` 全局配置（`successIcon` / `infoIcon` / `warningIcon` / `errorIcon` 等），请使用 `icon` / `closeIcon` 属性和 CSS 变量。
 - 需要轮播 / 滚动公告请使用移动端专属的 `NoticeBar`。
+- 主题变量：PC 的 `defaultPadding`、`containerBorderRadius`、`withDescriptionPadding`、`withDescriptionIconSize` 全部支持，其余变量为移动端新增。

@@ -65,11 +65,17 @@ API 与 Antdv Next 的 `Affix` 一致：`offsetTop`、`offsetBottom`、`target`�
 
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--am-affix-z-index` | 固定后的层级，`zIndex` 属性优先 | `10` |
+| `--am-affix-z-index-popup` | 固定后的层级，`zIndex` 属性优先 | `10` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-affix-z-index` | `--am-affix-z-index-popup` |
 
 ## 与 PC 端的差异 {#diff}
 
-- 新增 `zIndex` 属性（移动端常需要压住列表内容或让位于导航栏），对应 PC 的 `zIndexPopup` 组件 token；也可以通过 `--am-affix-z-index` 设置。
+- 新增 `zIndex` 属性（移动端常需要压住列表内容或让位于导航栏），对应 PC 的 `zIndexPopup` 组件 token；也可以通过 `theme.components.Affix.zIndexPopup` / `--am-affix-z-index-popup` 设置，主题变量与 PC 完全一致。
 - 新增语义化的 `classes` / `styles`（`root`、`affix`）。
 - `offsetTop` / `offsetBottom` 是设计稿上的长度，随 `--am-unit` / `theme.token.designWidth` 缩放，而不是固定的 css 像素（默认 375 设计稿下两者相同）。
 - `rootClass` 始终加在最外层节点上；PC 只在固定时把它加到被固定的节点上。需要给固定状态加样式请用 `classes.affix` 或 `.am-affix`。

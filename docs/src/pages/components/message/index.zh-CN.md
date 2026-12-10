@@ -146,17 +146,25 @@ const [messageApi, ContextHolder] = message.useMessage()
 
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--am-message-z-index` | 层级（未自动分配时） | `2010` |
+| `--am-message-z-index-popup` | 层级（未自动分配时） | `2010` |
 | `--am-message-top` | 距离顶部的位置 | `8px` |
 | `--am-message-gap` | 多条消息之间的间距 | `var(--am-margin-xs)` |
-| `--am-message-bg` | 背景色 | `var(--am-color-bg-elevated)` |
+| `--am-message-content-bg` | 背景色 | `var(--am-color-bg-elevated)` |
 | `--am-message-color` | 文字颜色 | `var(--am-color-text)` |
 | `--am-message-font-size` | 字号 | `var(--am-font-size)` |
-| `--am-message-padding` | 内边距 | `9px var(--am-padding)` |
+| `--am-message-content-padding` | 内边距 | `9px var(--am-padding)` |
 | `--am-message-border-radius` | 圆角 | `999px` |
 | `--am-message-shadow` | 阴影 | `var(--am-box-shadow)` |
 | `--am-message-max-width` | 最大宽度 | `calc(100% - 32px)` |
 | `--am-message-icon-size` | 图标大小 | `16px` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-message-z-index` | `--am-message-z-index-popup` |
+| `--am-message-bg` | `--am-message-content-bg` |
+| `--am-message-padding` | `--am-message-content-padding` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -168,3 +176,4 @@ const [messageApi, ContextHolder] = message.useMessage()
 - `getContainer` 只能返回 `HTMLElement`，不支持 `ShadowRoot`。
 - `ConfigProvider` 没有 `message` 组件配置，也没有 `ConfigProvider.config({ holderRender })`：静态方法的主题与语言跟随 `ConfigProvider.config({ theme, locale })`，需要应用上下文时使用 `message.config({ appContext })` 或 `useMessage`。
 - 关闭回调：自动关闭、调用返回的关闭函数、被 `maxCount` 挤掉时都会触发 `onClose` 并 resolve；`message.destroy()` / `message.destroy(key)` 立即移除消息，只 resolve，不触发 `onClose`。PC 端只有自动关闭才会触发 `onClose` 和 resolve。
+- 主题变量：已覆盖 PC 的全部组件变量（`zIndexPopup`、`contentBg`、`contentPadding`），其余变量为移动端新增。

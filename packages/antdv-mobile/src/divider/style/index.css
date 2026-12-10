@@ -3,10 +3,10 @@
   --am-divider-color: var(--am-color-split);
   --am-divider-line-width: var(--am-line-width);
   --am-divider-margin: var(--am-margin);
-  --am-divider-vertical-margin: var(--am-margin-xs);
+  --am-divider-vertical-margin: var(--am-divider-vertical-margin-inline, var(--am-margin-xs));
   --am-divider-text-color: var(--am-color-text);
   --am-divider-text-font-size: var(--am-font-size-lg);
-  --am-divider-text-padding: var(--am-padding-sm);
+  --am-divider-text-padding: var(--am-divider-text-padding-inline, var(--am-padding-sm));
   --am-divider-placement-rail-width: 5%;
   --am-divider-style: solid;
 

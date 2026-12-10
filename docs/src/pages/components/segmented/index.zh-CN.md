@@ -77,15 +77,26 @@ API 与 Antdv Next 的 `Segmented` 对齐，选中滑块带有平滑的滑动动
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
 | `--am-segmented-height` | 整体高度 | `var(--am-control-height-sm)` |
-| `--am-segmented-padding` | 轨道内边距 | `2px` |
+| `--am-segmented-track-padding` | 轨道内边距 | `2px` |
 | `--am-segmented-font-size` | 字号 | `var(--am-font-size)` |
 | `--am-segmented-item-padding-inline` | 选项水平内边距 | `var(--am-padding-sm)` |
-| `--am-segmented-background` | 轨道背景色 | `var(--am-color-fill-secondary)` |
-| `--am-segmented-color` | 选项文字颜色 | `var(--am-color-text-secondary)` |
-| `--am-segmented-selected-color` | 选中项文字颜色 | `var(--am-color-text)` |
-| `--am-segmented-selected-background` | 选中滑块背景色 | `var(--am-color-bg-elevated)` |
+| `--am-segmented-track-bg` | 轨道背景色 | `var(--am-color-fill-secondary)` |
+| `--am-segmented-item-color` | 选项文字颜色 | `var(--am-color-text-secondary)` |
+| `--am-segmented-item-selected-color` | 选中项文字颜色 | `var(--am-color-text)` |
+| `--am-segmented-item-selected-bg` | 选中滑块背景色 | `var(--am-color-bg-elevated)` |
+| `--am-segmented-item-active-bg` | 选项按压时的背景色 | `var(--am-color-fill-secondary)` |
 | `--am-segmented-border-radius` | 轨道圆角 | `var(--am-border-radius)` |
 | `--am-segmented-item-border-radius` | 选项与滑块圆角 | 轨道圆角减去内边距 |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-segmented-padding` | `--am-segmented-track-padding` |
+| `--am-segmented-background` | `--am-segmented-track-bg` |
+| `--am-segmented-color` | `--am-segmented-item-color` |
+| `--am-segmented-selected-color` | `--am-segmented-item-selected-color` |
+| `--am-segmented-selected-background` | `--am-segmented-item-selected-bg` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -98,3 +109,4 @@ API 与 Antdv Next 的 `Segmented` 对齐，选中滑块带有平滑的滑动动
 - `iconRender` / `labelRender` 收到的原始值选项会补全为 `{ label, value }`（PC 端只有 `value`）。
 - `iconRender` 优先于 `option.icon`（PC 端 `option.icon` 优先）。
 - 选项的 `className` 为早期版本的命名，已废弃，请使用与 PC 端一致的 `class`。
+- 主题变量：不提供 PC 的 `itemHoverColor`、`itemHoverBg`（悬浮态为 PC 交互）；`itemActiveBg` 对应按压态；其余变量为移动端新增。

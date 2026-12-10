@@ -147,15 +147,25 @@ For the trigger and popup variables, see [Picker](/components/picker#design-toke
 | --- | --- | --- |
 | `--am-select-list-max-height` | Maximum height of the list | `360px` |
 | `--am-select-list-min-height` | Minimum height of the list | `160px` |
-| `--am-select-font-size` | Option font size | `var(--am-font-size-lg)` |
+| `--am-select-option-font-size` | Option font size | `var(--am-font-size-lg)` |
 | `--am-select-option-height` | Minimum height of options | `48px` |
 | `--am-select-option-padding-inline` | Horizontal padding of options | `var(--am-padding)` |
+| `--am-select-option-padding` | Padding of options | `var(--am-padding-xs) var(--am-select-option-padding-inline)` |
 | `--am-select-active-color` | Color of the selected option | `var(--am-color-primary)` |
+| `--am-select-option-selected-color` | Text color of the selected option in single mode | `var(--am-select-active-color)` |
+| `--am-select-option-selected-font-weight` | Font weight of the selected option in single mode | `var(--am-font-weight-strong)` |
+| `--am-select-option-active-bg` | Background color of an option while pressed | `var(--am-color-fill-tertiary)` |
 | `--am-select-description-color` | Description text color | `var(--am-color-text-tertiary)` |
 | `--am-select-disabled-color` | Text color of disabled options | `var(--am-color-text-disabled)` |
 | `--am-select-search-bg` | Background color of the search box | `var(--am-color-fill-tertiary)` |
 | `--am-select-search-height` | Height of the search box | `36px` |
 | `--am-select-check-size` | Size of the checkbox in multiple mode | `20px` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-select-font-size` | `--am-select-option-font-size` |
 
 ## Differences from PC {#diff}
 
@@ -170,3 +180,4 @@ For the trigger and popup variables, see [Picker](/components/picker#design-toke
 - Keyboard and mouse APIs are not supported: the `focus` / `blur` / `keydown` / `inputKeydown` / `active` events, the `defaultActiveFirstOption`, `autoFocus`, `tabIndex`, `showAction`, `backfill` and `optionLabelProp` props; neither is the `select` component config of ConfigProvider.
 - The `Select.Option` / `Select.OptGroup` child component syntax is not supported (use `options`); the default slot is the custom trigger.
 - Mobile only: the option `description` field, the `title`, `okText`, `cancelText`, `trigger`, `zIndex`, `maskClosable` and `destroyOnHidden` props, `showSearch.placeholder` / `showSearch.autoFocus`, the `update:searchValue`, `confirm` and `cancel` events, the `default` and `title` slots and the `toggle()` method.
+- Design tokens: PC's `hoverBorderColor` and `activeOutlineColor` (hover / focus glow), `optionSelectedBg` (the selected option is marked by its color and a check), `optionLineHeight`, `clearBg`, `singleItemHeightLG`, `showArrowPaddingInlineEnd` and all `multiple*` tag tokens (there is no tag form) are not provided; `selectorBg` and `activeBorderColor` are replaced by `--am-picker-trigger-bg` and `--am-picker-trigger-active-border-color` of the Picker trigger, `zIndexPopup` by the `zIndex` prop; `optionActiveBg` drives the pressed state; the remaining variables are mobile additions.

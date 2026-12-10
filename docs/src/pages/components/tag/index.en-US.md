@@ -103,8 +103,18 @@ Use `<am-checkable-tag>` in templates; also available as `Tag.CheckableTag`.
 | `--am-tag-border-radius` | Border radius | `var(--am-border-radius-sm)` |
 | `--am-tag-icon-gap` | Gap between the icon and the text | `4px` |
 | `--am-tag-c` | Main color of the tag; the text, background and border colors are all derived from it | `var(--am-color-text)` |
-| `--am-tag-bg` | Background color of the `filled` variant | `var(--am-color-fill-secondary)` |
+| `--am-tag-default-bg` | Background color of the `filled` variant | `var(--am-color-fill-secondary)` |
+| `--am-tag-default-color` | Text color without `color` | `var(--am-color-text)` |
+| `--am-tag-solid-text-color` | Text color of the `solid` variant without `color` | `var(--am-color-bg-container)` |
 | `--am-tag-border-color` | Border color of the `outlined` variant | `var(--am-color-border)` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-tag-bg` | `--am-tag-default-bg` |
+| `--am-tag-color` | `--am-tag-default-color` |
+| `--am-tag-solid-color` | `--am-tag-solid-text-color` |
 
 ## Differences from PC {#diff}
 
@@ -118,3 +128,4 @@ Use `<am-checkable-tag>` in templates; also available as `Tag.CheckableTag`.
 - `CheckableTag` supports uncontrolled usage (`defaultChecked`), whereas it is a fully controlled component on PC; its default height is 28px to guarantee the tap area; Enter toggles it in addition to Space.
 - `CheckableTagGroup` is not provided; use `Selector` for multiple selection (its `value` is always an array).
 - No hover state or click wave; press feedback uses `:active`.
+- Design tokens: every PC component token is covered (`defaultBg`, `defaultColor`, `solidTextColor`, which only apply to tags without `color`); the remaining variables are mobile additions.

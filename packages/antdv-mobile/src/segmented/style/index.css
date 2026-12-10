@@ -1,13 +1,14 @@
 .am-segmented {
   /* component tokens */
   --am-segmented-height: var(--am-control-height-sm);
-  --am-segmented-padding: 2px;
+  --am-segmented-padding: var(--am-segmented-track-padding, 2px);
   --am-segmented-font-size: var(--am-font-size);
   --am-segmented-item-padding-inline: var(--am-padding-sm);
-  --am-segmented-background: var(--am-color-fill-secondary);
-  --am-segmented-color: var(--am-color-text-secondary);
-  --am-segmented-selected-color: var(--am-color-text);
-  --am-segmented-selected-background: var(--am-color-bg-elevated);
+  --am-segmented-background: var(--am-segmented-track-bg, var(--am-color-fill-secondary));
+  --am-segmented-color: var(--am-segmented-item-color, var(--am-color-text-secondary));
+  --am-segmented-selected-color: var(--am-segmented-item-selected-color, var(--am-color-text));
+  --am-segmented-selected-background: var(--am-segmented-item-selected-bg, var(--am-color-bg-elevated));
+  --am-segmented-item-active-bg: var(--am-color-fill-secondary);
   --am-segmented-border-radius: var(--am-border-radius);
   --am-segmented-item-border-radius: calc(var(--am-segmented-border-radius) - var(--am-segmented-padding));
 
@@ -72,7 +73,7 @@
 
 .am-segmented-item:not(.am-segmented-item-selected, .am-segmented-item-disabled):active {
   color: var(--am-segmented-selected-color);
-  background: var(--am-color-fill-secondary);
+  background: var(--am-segmented-item-active-bg);
 }
 
 .am-segmented-item:focus-visible {

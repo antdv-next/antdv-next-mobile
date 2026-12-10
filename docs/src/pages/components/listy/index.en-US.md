@@ -137,3 +137,4 @@ After changing the padding or font size, adjust `itemHeight` too (default `46` =
 - `classes` / `styles` only accept objects, not functions; the `listy` config of `ConfigProvider` is not supported; `prefixCls` is dropped.
 - The type `ScrollAlign` is renamed to `ListyScrollAlign` (every exported type of this library carries the component prefix); `ListyGroup` and `ListyRowKey` are new.
 - No "drag sorting" demo (PC builds it with the third-party `@dnd-kit/vue`).
+- Design tokens: every PC component token is covered (`itemPaddingBlock`, `itemPaddingInline`); the remaining variables are mobile additions.

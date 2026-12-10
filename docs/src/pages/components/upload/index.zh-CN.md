@@ -157,6 +157,7 @@ API 与 Antdv Next 的 `Upload` 对齐：`fileList`（`v-model:fileList`）、`a
 | `--am-upload-remove-size` | 删除角标大小 | `18px` |
 | `--am-upload-remove-bg` | 删除角标背景色 | `var(--am-color-bg-mask)` |
 | `--am-upload-remove-color` | 删除角标图标颜色 | `var(--am-color-white)` |
+| `--am-upload-actions-color` | `text` 列表中删除按钮的颜色 | `var(--am-color-text-description)` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -172,3 +173,4 @@ API 与 Antdv Next 的 `Upload` 对齐：`fileList`（`v-model:fileList`）、`a
 - 不支持拖拽上传（`Upload.Dragger`、`type`、`drop` 事件）、`directory`、`pastable` 与 `focus` 事件等桌面端交互。
 - `classes` / `styles` 只支持对象形式；不支持通过 `ConfigProvider` 全局配置 `accept` / `customRequest` 等属性。
 - 类型以组件名为前缀：`UploadRawFile`（PC `VcFile`）、`UploadShowUploadList`（PC `ShowUploadListInterface`）、`UploadAcceptConfig`（PC `AcceptConfig`）。`UploadFile` 没有 `fileName` / `linkProps` / `crossorigin` / `preview` 等字段。
+- 主题变量：PC 的 `pictureCardSize` 由 `--am-upload-columns` 与 `--am-upload-gap` 代替（宫格按列数等分宽度）；其余变量为移动端新增。

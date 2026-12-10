@@ -1,11 +1,15 @@
 .am-button {
   /* component tokens */
   --am-button-height: var(--am-control-height);
-  --am-button-font-size: var(--am-font-size-lg);
+  --am-button-font-size: var(--am-button-content-font-size, var(--am-font-size-lg));
   --am-button-padding-inline: var(--am-padding);
   --am-button-border-radius: var(--am-border-radius);
   --am-button-font-weight: 400;
   --am-button-icon-gap: 6px;
+  --am-button-default-border-color: var(--am-color-border);
+  --am-button-ghost-bg: transparent;
+  --am-button-default-ghost-color: var(--am-color-white);
+  --am-button-default-ghost-border-color: var(--am-color-white);
   /* resolved by color-* classes */
   --am-button-c: var(--am-color-primary);
   --am-button-c-active: var(--am-color-primary-active);
@@ -121,7 +125,7 @@
 
 .am-button-color-default.am-button-variant-outlined,
 .am-button-color-default.am-button-variant-dashed {
-  border-color: var(--am-color-border);
+  border-color: var(--am-button-default-border-color);
 }
 
 .am-button-variant-outlined:active,
@@ -160,7 +164,7 @@
 /* ---------- ghost: for complex backgrounds ---------- */
 .am-button-ghost,
 .am-button-ghost:active {
-  background: transparent;
+  background: var(--am-button-ghost-bg);
 }
 
 .am-button-ghost.am-button-variant-solid {
@@ -169,8 +173,8 @@
 }
 
 .am-button-ghost.am-button-color-default {
-  color: var(--am-color-white);
-  border-color: var(--am-color-white);
+  color: var(--am-button-default-ghost-color);
+  border-color: var(--am-button-default-ghost-border-color);
 }
 
 .am-button-ghost:active {
@@ -180,16 +184,16 @@
 /* ---------- sizes ---------- */
 .am-button-sm {
   --am-button-height: var(--am-control-height-sm);
-  --am-button-font-size: var(--am-font-size);
-  --am-button-padding-inline: var(--am-padding-sm);
+  --am-button-font-size: var(--am-button-content-font-size-sm, var(--am-font-size));
+  --am-button-padding-inline: var(--am-button-padding-inline-sm, var(--am-padding-sm));
   --am-button-border-radius: var(--am-border-radius-sm);
   --am-button-icon-gap: 4px;
 }
 
 .am-button-lg {
   --am-button-height: var(--am-control-height-lg);
-  --am-button-font-size: var(--am-font-size-xl);
-  --am-button-padding-inline: var(--am-padding-lg);
+  --am-button-font-size: var(--am-button-content-font-size-lg, var(--am-font-size-xl));
+  --am-button-padding-inline: var(--am-button-padding-inline-lg, var(--am-padding-lg));
   --am-button-border-radius: var(--am-border-radius-lg);
 }
 

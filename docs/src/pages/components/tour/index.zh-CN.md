@@ -121,7 +121,7 @@ type TourTarget = TourTargetElement | Ref<TourTargetElement> | (() => TourTarget
 
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--am-tour-z-index` | 层级（未自动分配时） | `calc(var(--am-z-index-popup-base) + 1)` |
+| `--am-tour-z-index-popup` | 层级（未自动分配时） | `calc(var(--am-z-index-popup-base) + 1)` |
 | `--am-tour-width` | 卡片宽度 | `min(300px, calc(100vw - 32px))` |
 | `--am-tour-bg` | 卡片背景色 | `var(--am-color-bg-elevated)` |
 | `--am-tour-color` | 文字颜色 | `var(--am-color-text)` |
@@ -136,10 +136,17 @@ type TourTarget = TourTargetElement | Ref<TourTargetElement> | (() => TourTarget
 | `--am-tour-indicator-size` | 指示器圆点尺寸 | `6px` |
 | `--am-tour-indicator-color` | 指示器颜色 | `var(--am-color-fill)` |
 | `--am-tour-indicator-active-color` | 当前步骤指示器颜色 | `var(--am-color-primary)` |
-| `--am-tour-close-size` | 关闭按钮尺寸（触控区域始终不小于 40px） | `24px` |
+| `--am-tour-close-btn-size` | 关闭按钮尺寸（触控区域始终不小于 40px） | `24px` |
 | `--am-tour-close-color` | 关闭图标颜色 | `var(--am-color-icon)` |
 | `--am-tour-close-active-bg` | 关闭按钮按下时的背景色 | `var(--am-color-bg-text-active)` |
 | `--am-tour-motion-duration` | 切换步骤时高亮区域与卡片的移动时长 | `var(--am-motion-duration-slow)` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-tour-z-index` | `--am-tour-z-index-popup` |
+| `--am-tour-close-size` | `--am-tour-close-btn-size` |
 
 `type="primary"` 的卡片（`.am-tour-primary`）会把背景、文字、指示器和关闭图标的变量切换为主色系。
 
@@ -158,3 +165,4 @@ type TourTarget = TourTargetElement | Ref<TourTargetElement> | (() => TourTarget
 - 不支持 `popupAlign` 事件、`builtinPlacements`、`animated`、`prefixCls`，`classes` / `styles` 仅支持对象形式；`closeIcon` / `classes` / `styles` 暂不支持通过 ConfigProvider 全局配置。
 - `target` 额外支持组件实例；`closable` 配置除 `aria-*` / `role` 外还会透传 `data-*`。
 - 语言包字段为 `Tour.next` / `Tour.prev` / `Tour.finish`（PC 为 `Next` / `Previous` / `Finish`）。
+- 主题变量：不提供 PC 的 `primaryNextBtnHoverBg`（悬浮态为 PC 交互）与内部使用的 `arrow*` 变量；`primaryPrevBtnBg` 由幽灵 `Button` 代替（见 Button 的 `--am-button-c` 系列变量）；其余变量为移动端新增。

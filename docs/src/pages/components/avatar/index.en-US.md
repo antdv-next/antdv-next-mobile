@@ -99,14 +99,24 @@ Also available as `Avatar.Group`; use `<am-avatar-group>` in templates.
 
 | Token | Description | Default |
 | --- | --- | --- |
-| `--am-avatar-size` | Avatar size | `40px` (`small` 28px / `large` 56px) |
-| `--am-avatar-font-size` | Character font size | `18px` |
-| `--am-avatar-icon-size` | Icon size | `20px` |
+| `--am-avatar-container-size` | Avatar size (`small` / `large` use `--am-avatar-container-size-sm` / `--am-avatar-container-size-lg`) | `40px` (`small` 28px / `large` 56px) |
+| `--am-avatar-text-font-size` | Character font size (`small` / `large` use `--am-avatar-text-font-size-sm` / `--am-avatar-text-font-size-lg`) | `18px` (`small` 14px / `large` 24px) |
+| `--am-avatar-icon-font-size` | Icon size (`small` / `large` use `--am-avatar-icon-font-size-sm` / `--am-avatar-icon-font-size-lg`) | `20px` (`small` 14px / `large` 28px) |
 | `--am-avatar-border-radius` | Border radius of a square avatar | `var(--am-border-radius)` |
 | `--am-avatar-bg` | Background color | `var(--am-color-text-placeholder)` |
 | `--am-avatar-color` | Text / icon color | `var(--am-color-text-light-solid)` |
-| `--am-avatar-group-overlap` | Overlap distance between adjacent avatars in a group | `-8px` |
+| `--am-avatar-group-overlapping` | Overlap distance between adjacent avatars in a group | `-8px` |
+| `--am-avatar-group-space` | Gap between the avatars in the overflow popover | `4px` |
 | `--am-avatar-group-border-color` | Outline color of the avatars in a group | `var(--am-color-bg-container)` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-avatar-size` | `--am-avatar-container-size` |
+| `--am-avatar-font-size` | `--am-avatar-text-font-size` |
+| `--am-avatar-icon-size` | `--am-avatar-icon-font-size` |
+| `--am-avatar-group-overlap` | `--am-avatar-group-overlapping` |
 
 ## Differences from PC {#diff}
 
@@ -118,3 +128,4 @@ Also available as `Avatar.Group`; use `<am-avatar-group>` in templates.
 - `prefixCls` is not supported; the class prefix is always `am-`.
 - Added the `fit` prop, the semantic `classes` / `styles` props, and the `overflow` slot of `AvatarGroup`.
 - Larger default sizes: `middle` 40px, `small` 28px, `large` 56px.
+- Design tokens: every PC component token is supported. `groupSpace` styles the avatar list inside the overflow popover (`.am-avatar-group-popover-content`).

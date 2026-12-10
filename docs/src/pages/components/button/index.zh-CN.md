@@ -73,11 +73,21 @@ API 与 Antdv Next 的 `Button` 对齐：`type` 是 `color` + `variant` 的语�
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
 | `--am-button-height` | 按钮高度 | `var(--am-control-height)` |
-| `--am-button-font-size` | 文字大小 | `var(--am-font-size-lg)` |
-| `--am-button-padding-inline` | 水平内边距 | `var(--am-padding)` |
+| `--am-button-content-font-size` | 文字大小（`small` / `large` 使用 `--am-button-content-font-size-sm` / `--am-button-content-font-size-lg`） | `var(--am-font-size-lg)`（`small` 为 `var(--am-font-size)`，`large` 为 `var(--am-font-size-xl)`） |
+| `--am-button-padding-inline` | 水平内边距（`small` / `large` 使用 `--am-button-padding-inline-sm` / `--am-button-padding-inline-lg`） | `var(--am-padding)`（`small` 为 `var(--am-padding-sm)`，`large` 为 `var(--am-padding-lg)`） |
 | `--am-button-border-radius` | 圆角 | `var(--am-border-radius)` |
 | `--am-button-font-weight` | 字重 | `400` |
 | `--am-button-icon-gap` | 图标与文字间距 | `6px` |
+| `--am-button-default-border-color` | 默认色描边 / 虚线按钮的边框颜色 | `var(--am-color-border)` |
+| `--am-button-ghost-bg` | 幽灵按钮背景色 | `transparent` |
+| `--am-button-default-ghost-color` | 默认色幽灵按钮的文字颜色 | `var(--am-color-white)` |
+| `--am-button-default-ghost-border-color` | 默认色幽灵按钮的边框颜色 | `var(--am-color-white)` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-button-font-size` | `--am-button-content-font-size` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -90,3 +100,5 @@ API 与 Antdv Next 的 `Button` 对齐：`type` 是 `color` + `variant` 的语�
 - 不支持 `prefixCls`，类名前缀固定为 `am-button`。
 - `size` 取值为 `'small' | 'middle' | 'large'`，不接受 PC 端的 `'medium'` 别名。
 - 没有 hover 态与波纹动效，按压反馈使用 `:active`。
+- 主题变量：不提供 PC 的悬浮态（`defaultHoverBg`、`defaultHoverColor`、`defaultHoverBorderColor`、`textTextHoverColor`、`textHoverBg`、`linkHoverBg`）、阴影（`defaultShadow`、`primaryShadow`、`dangerShadow`）以及已废弃的 `borderColorDisabled`、`paddingBlock*`、`contentLineHeight*`。
+- 主题变量：各颜色的文字 / 背景 / 按压色（`defaultColor`、`defaultBg`、`defaultActiveBg`、`defaultActiveColor`、`defaultActiveBorderColor`、`textTextColor`、`textTextActiveColor`）由 `--am-button-c` 系列变量驱动，实心按钮文字色（`primaryColor`、`dangerColor`、`solidTextColor`）由 `--am-button-solid-text` 代替；禁用态使用透明度而不是 `defaultBgDisabled` / `dashedBgDisabled`；纯图标按钮的图标随字号缩放，没有 `onlyIconSize*`。

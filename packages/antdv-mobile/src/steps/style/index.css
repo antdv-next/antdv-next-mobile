@@ -30,7 +30,7 @@
 }
 
 .am-steps-sm {
-  --am-steps-icon-size: 22px;
+  --am-steps-icon-size: var(--am-steps-icon-size-sm, 22px);
   --am-steps-icon-font-size: var(--am-font-size-sm);
   --am-steps-custom-icon-font-size: 18px;
   --am-steps-title-font-size: var(--am-font-size-sm);

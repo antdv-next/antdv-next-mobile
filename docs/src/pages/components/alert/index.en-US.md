@@ -78,10 +78,9 @@ Customize through `theme.components.Alert` of `ConfigProvider`, or override the 
 
 | Token | Description | Default |
 | --- | --- | --- |
-| `--am-alert-padding-block` | Vertical padding | `var(--am-padding-xs)` |
-| `--am-alert-padding-inline` | Horizontal padding | `var(--am-padding-sm)` |
+| `--am-alert-default-padding` | Padding | `var(--am-padding-xs) var(--am-padding-sm)` |
 | `--am-alert-with-description-padding` | Padding when there is a description | `var(--am-padding-sm) var(--am-padding)` |
-| `--am-alert-border-radius` | Border radius | `var(--am-border-radius)` |
+| `--am-alert-container-border-radius` | Border radius | `var(--am-border-radius)` |
 | `--am-alert-font-size` | Font size | `var(--am-font-size)` |
 | `--am-alert-icon-size` | Icon size | `16px` |
 | `--am-alert-with-description-icon-size` | Icon size when there is a description | `22px` |
@@ -90,6 +89,15 @@ Customize through `theme.components.Alert` of `ConfigProvider`, or override the 
 | `--am-alert-color` | Main color of the icon (varies with `type`) | `var(--am-color-info)` |
 | `--am-alert-bg` | Background color (varies with `type`) | `var(--am-color-info-bg)` |
 | `--am-alert-border-color` | Border color (varies with `type`) | `var(--am-color-info-border)` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-alert-padding-block` / `--am-alert-padding-inline` | `--am-alert-default-padding` |
+| `--am-alert-border-radius` | `--am-alert-container-border-radius` |
+
+`--am-alert-default-padding` is the exception: it is the whole `padding` shorthand and, once set, wins over `--am-alert-padding-block` / `--am-alert-padding-inline`.
 
 ## Differences from PC {#diff}
 
@@ -101,3 +109,4 @@ Customize through `theme.components.Alert` of `ConfigProvider`, or override the 
 - `classes` / `styles` accept objects only, not the function form.
 - `prefixCls` is not supported and there is no ConfigProvider `alert` config (`successIcon` / `infoIcon` / `warningIcon` / `errorIcon` ...); use the `icon` / `closeIcon` props and CSS variables.
 - Use the mobile-only `NoticeBar` for carousel / scrolling notices.
+- Design tokens: PC's `defaultPadding`, `containerBorderRadius`, `withDescriptionPadding` and `withDescriptionIconSize` are all supported; the remaining variables are mobile additions.

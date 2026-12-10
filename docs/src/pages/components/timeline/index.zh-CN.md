@@ -105,3 +105,4 @@ API 与 Antdv Next 的 `Timeline` 对齐：通过 `items` 配置节点，`title`
 - DOM 结构是扁平的（标题 / 时间轴 / 内容），因此语义化结构不提供 `itemWrapper` / `itemSection` / `itemHeader` / `itemSubtitle`（节点级为 `wrapper` / `section` / `header` / `subtitle`）。
 - `classes` / `styles` 只接受对象，不支持函数形式。
 - 不支持 `prefixCls`，也没有 ConfigProvider 的 `timeline` 组件级配置（`variant` / `classes` / `styles`）；请使用 `theme.components.Timeline` 或 CSS 变量。
+- 主题变量：已覆盖 PC 的全部组件变量（`tailColor`、`tailWidth`、`dotBorderWidth`、`dotSize`、`dotBg`、`itemPaddingBottom`），其余变量为移动端新增。

@@ -126,12 +126,19 @@ group:
 | `--am-dropdown-font-size` | 标题字号 | `var(--am-font-size)` |
 | `--am-dropdown-arrow-size` | 箭头大小 | `10px` |
 | `--am-dropdown-arrow-color` | 箭头颜色 | `var(--am-color-text-quaternary)` |
-| `--am-dropdown-z-index` | 面板层级（未自动分配时） | `var(--am-z-index-popup-base)` |
+| `--am-dropdown-z-index-popup` | 面板层级（未自动分配时） | `var(--am-z-index-popup-base)` |
 | `--am-dropdown-panel-bg` | 面板背景色 | `var(--am-color-bg-elevated)` |
 | `--am-dropdown-panel-max-height` | 面板最大高度（相对菜单栏下方的可用空间） | `70%` |
 | `--am-dropdown-panel-border-radius` | 面板底部圆角 | `var(--am-border-radius-lg)` |
 | `--am-dropdown-option-height` | 选项最小高度 | `48px` |
+| `--am-dropdown-padding-block` | 选项纵向内边距 | `var(--am-padding-xs)` |
 | `--am-dropdown-option-active-color` | 已选选项颜色 | `var(--am-color-primary)` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-dropdown-z-index` | `--am-dropdown-z-index-popup` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -143,3 +150,4 @@ group:
 - 挂载节点使用 `getContainer`（与 Popup 一致）而不是 `getPopupContainer`，面板没有可传入回调的触发节点。
 - `classes` / `styles` 的语义化节点与 PC 不同（`Dropdown`：`root` / `nav` / `item` / `title` / `arrow`；`DropdownItem`：`root` / `mask` / `panel` / `body` / `option` / `footer`），且只支持对象形式。
 - 移动端新增：`closeOnMaskClick`、`closeOnClickAway`、`arrowIcon`、`zIndex`、`close()` 方法，以及 `DropdownItem` 的 `highlight`、`closeOnSelect`、`showFooter`、`confirmText`、`resetText`、`confirm` / `reset` 事件。
+- 主题变量：`zIndexPopup`、`paddingBlock` 与 PC 同名（均作用于面板 `.am-dropdown-layer`）；不提供 PC 的 `arrowShadowWidth`、`arrowPath`、`arrowPolygon`、`arrowOffsetHorizontal`、`arrowOffsetVertical`（气泡箭头的内部变量）；其余变量为移动端新增。

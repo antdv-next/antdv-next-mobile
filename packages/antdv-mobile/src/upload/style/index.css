@@ -10,6 +10,7 @@
   --am-upload-remove-size: 18px;
   --am-upload-remove-bg: var(--am-color-bg-mask);
   --am-upload-remove-color: var(--am-color-white);
+  --am-upload-actions-color: var(--am-color-text-description);
 
   position: relative;
   box-sizing: border-box;
@@ -203,7 +204,7 @@
   flex: none;
   width: 28px;
   height: 28px;
-  color: var(--am-color-text-description);
+  color: var(--am-upload-actions-color);
   font-size: var(--am-font-size-sm);
   background: transparent;
   border-radius: 0;

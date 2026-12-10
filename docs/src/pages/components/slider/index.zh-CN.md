@@ -110,6 +110,7 @@ API 与 Antdv Next 的 `Slider` 对齐，针对触摸做了优化：更大的滑
 | `--am-slider-handle-bg` | 滑块背景色 | `var(--am-color-white)` |
 | `--am-slider-handle-shadow` | 滑块阴影 | `0 1px 4px 0 rgb(0 0 0 / 24%), 0 0 1px 0 rgb(0 0 0 / 16%)` |
 | `--am-slider-dot-border-color` | 刻度点边框颜色 | `var(--am-color-border)` |
+| `--am-slider-dot-active-border-color` | 已选范围内刻度点的边框颜色 | `var(--am-slider-track-bg)` |
 | `--am-slider-vertical-height` | 垂直模式下的高度 | `200px` |
 
 ## 与 PC 端的差异 {#diff}
@@ -121,3 +122,4 @@ API 与 Antdv Next 的 `Slider` 对齐，针对触摸做了优化：更大的滑
 - 不支持 `autoFocus`、`tabIndex`、`prefixCls`，以及已废弃的 `handleStyle` / `trackStyle` / `railStyle`（请使用 `styles`）。
 - 新增 `handle` 插槽用于自定义滑块内容；`focus` / `blur` 声明为正式事件（PC 端通过 attrs 透传）。
 - 点击轨道任意位置会让最近的滑块直接跳到该位置并可继续拖动；直接按住滑块时不会跳动。开启 `draggableTrack` 后，按住两个滑块之间的区域拖动的是整段轨道。
+- 主题变量：不提供 PC 的 `handleSizeHover`、`handleLineWidthHover`、`railHoverBg`、`trackHoverBg`（悬浮态）、`handleActiveOutlineColor`（聚焦外发光）以及 `handleActiveColor`、`handleColorDisabled`（滑块没有描边环）；`handleColor` / `handleLineWidth` 由 `--am-slider-handle-bg` / `--am-slider-handle-shadow` 代替，`controlSize` 由全局的 `--am-control-height`（触控区域高度）代替，`trackBgDisabled` 由禁用态透明度 `--am-opacity-disabled` 代替；其余变量为移动端新增。

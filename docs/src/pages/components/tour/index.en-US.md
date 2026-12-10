@@ -120,7 +120,7 @@ Customize through `theme.components.Tour` of `ConfigProvider`, or override the C
 
 | Variable | Description | Default |
 | --- | --- | --- |
-| `--am-tour-z-index` | z-index (when not assigned automatically) | `calc(var(--am-z-index-popup-base) + 1)` |
+| `--am-tour-z-index-popup` | z-index (when not assigned automatically) | `calc(var(--am-z-index-popup-base) + 1)` |
 | `--am-tour-width` | Panel width | `min(300px, calc(100vw - 32px))` |
 | `--am-tour-bg` | Panel background color | `var(--am-color-bg-elevated)` |
 | `--am-tour-color` | Text color | `var(--am-color-text)` |
@@ -135,10 +135,17 @@ Customize through `theme.components.Tour` of `ConfigProvider`, or override the C
 | `--am-tour-indicator-size` | Size of an indicator dot | `6px` |
 | `--am-tour-indicator-color` | Indicator color | `var(--am-color-fill)` |
 | `--am-tour-indicator-active-color` | Indicator color of the current step | `var(--am-color-primary)` |
-| `--am-tour-close-size` | Size of the close button (its touch target is never smaller than 40px) | `24px` |
+| `--am-tour-close-btn-size` | Size of the close button (its touch target is never smaller than 40px) | `24px` |
 | `--am-tour-close-color` | Color of the close icon | `var(--am-color-icon)` |
 | `--am-tour-close-active-bg` | Background of the close button while pressed | `var(--am-color-bg-text-active)` |
 | `--am-tour-motion-duration` | Duration of the move of the highlighted area and the panel when the step changes | `var(--am-motion-duration-slow)` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-tour-z-index` | `--am-tour-z-index-popup` |
+| `--am-tour-close-size` | `--am-tour-close-btn-size` |
 
 A panel with `type="primary"` (`.am-tour-primary`) switches the background, text, indicator and close icon variables to the primary color.
 
@@ -157,3 +164,4 @@ A panel with `type="primary"` (`.am-tour-primary`) switches the background, text
 - The `popupAlign` event, `builtinPlacements`, `animated` and `prefixCls` are not supported, `classes` / `styles` only support the object form; `closeIcon` / `classes` / `styles` cannot be configured globally through ConfigProvider yet.
 - `target` also accepts a component instance; the `closable` config forwards `data-*` in addition to `aria-*` / `role`.
 - The locale keys are `Tour.next` / `Tour.prev` / `Tour.finish` (`Next` / `Previous` / `Finish` on PC).
+- Design tokens: PC's `primaryNextBtnHoverBg` (hover is a PC interaction) and the internal `arrow*` tokens are not provided; `primaryPrevBtnBg` is replaced by a ghost `Button` (see the `--am-button-c*` variables of Button); the remaining variables are mobile additions.

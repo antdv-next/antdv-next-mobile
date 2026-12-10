@@ -76,15 +76,26 @@ Customize through `theme.components.Segmented` of `ConfigProvider`, or by overri
 | Token | Description | Default |
 | --- | --- | --- |
 | `--am-segmented-height` | Overall height | `var(--am-control-height-sm)` |
-| `--am-segmented-padding` | Track padding | `2px` |
+| `--am-segmented-track-padding` | Track padding | `2px` |
 | `--am-segmented-font-size` | Font size | `var(--am-font-size)` |
 | `--am-segmented-item-padding-inline` | Horizontal padding of an option | `var(--am-padding-sm)` |
-| `--am-segmented-background` | Track background color | `var(--am-color-fill-secondary)` |
-| `--am-segmented-color` | Option text color | `var(--am-color-text-secondary)` |
-| `--am-segmented-selected-color` | Text color of the selected option | `var(--am-color-text)` |
-| `--am-segmented-selected-background` | Background color of the selected thumb | `var(--am-color-bg-elevated)` |
+| `--am-segmented-track-bg` | Track background color | `var(--am-color-fill-secondary)` |
+| `--am-segmented-item-color` | Option text color | `var(--am-color-text-secondary)` |
+| `--am-segmented-item-selected-color` | Text color of the selected option | `var(--am-color-text)` |
+| `--am-segmented-item-selected-bg` | Background color of the selected thumb | `var(--am-color-bg-elevated)` |
+| `--am-segmented-item-active-bg` | Background color of an option while pressed | `var(--am-color-fill-secondary)` |
 | `--am-segmented-border-radius` | Track border radius | `var(--am-border-radius)` |
 | `--am-segmented-item-border-radius` | Border radius of the options and the thumb | Track border radius minus the padding |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-segmented-padding` | `--am-segmented-track-padding` |
+| `--am-segmented-background` | `--am-segmented-track-bg` |
+| `--am-segmented-color` | `--am-segmented-item-color` |
+| `--am-segmented-selected-color` | `--am-segmented-item-selected-color` |
+| `--am-segmented-selected-background` | `--am-segmented-item-selected-bg` |
 
 ## Differences from PC {#diff}
 
@@ -97,3 +108,4 @@ Customize through `theme.components.Segmented` of `ConfigProvider`, or by overri
 - For a raw option, `iconRender` / `labelRender` receive it completed as `{ label, value }` (PC passes `value` only).
 - `iconRender` takes precedence over `option.icon` (on PC `option.icon` wins).
 - `className` of an option is the name used by early versions and is deprecated; use `class`, the same as PC.
+- Design tokens: PC's `itemHoverColor` and `itemHoverBg` are not provided (hover is a PC interaction); `itemActiveBg` drives the pressed state; the remaining variables are mobile additions.

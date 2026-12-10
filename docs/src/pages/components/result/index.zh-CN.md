@@ -67,12 +67,19 @@ group:
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
 | `--am-result-padding` | 内边距 | `var(--am-padding-xl) var(--am-padding)` |
-| `--am-result-icon-size` | 图标大小 | `64px` |
+| `--am-result-icon-font-size` | 图标大小 | `64px` |
 | `--am-result-icon-color` | 图标颜色，随 `status` 变化 | `var(--am-color-info)` |
 | `--am-result-image-height` | 403 / 404 / 500 插图的高度 | `140px` |
 | `--am-result-title-font-size` | 标题字号 | `20px` |
 | `--am-result-subtitle-font-size` | 副标题字号 | `var(--am-font-size)` |
 | `--am-result-body-bg` | 补充内容区的背景色 | `var(--am-color-fill-alter)` |
+| `--am-result-extra-margin` | 操作区外边距 | `var(--am-margin-lg) 0 0 0` |
+
+以下旧变量名仍然有效（同时设置时旧变量优先），建议改用与 antdv-next 一致的新名称：
+
+| 旧变量 | 新变量 |
+| --- | --- |
+| `--am-result-icon-size` | `--am-result-icon-font-size` |
 
 ## 与 PC 端的差异 {#diff}
 
@@ -82,3 +89,4 @@ group:
 - 未知的 `status` 回退为 `info` 图标。
 - `classes` / `styles` 仅支持对象形式，不支持函数形式；不支持 `prefixCls`，也不支持通过 ConfigProvider 的 `result` 统一配置类名与样式，请使用主题变量。
 - 尺寸更紧凑：图标 64px、标题 20px。
+- 主题变量：已覆盖 PC 的全部变量（`titleFontSize`、`subtitleFontSize`、`iconFontSize`、`extraMargin`），其余变量为移动端新增。

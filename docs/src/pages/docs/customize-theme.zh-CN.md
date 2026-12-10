@@ -109,6 +109,34 @@ const revert = applyTheme({
 
 完整列表见源码 `style/tokens.css`。每个组件自己的变量列在对应文档的「主题变量」一节。
 
+## 与 antdv-next 全局 Token 的对照 {#pc-tokens}
+
+全局 Token 与 antdv-next 同名同义（`colorPrimary` ↔ `--am-color-primary`）。antdv-next 的 237 个全局 Token（不含预设色板）中，移动端提供 165 个；其余 72 个属于 PC 交互或 CSS-in-JS 内部实现，不提供：
+
+| 分类 | Token | 说明 |
+| --- | --- | --- |
+| 悬浮态（21） | `color*Hover`（`colorPrimaryHover`、`colorSuccessHover`、`colorWarningHover`、`colorErrorHover`、`colorErrorBgHover`、`colorPrimaryBgHover`、`colorPrimaryBorderHover`、`colorIconHover` 除外）、`controlItemBgHover`、`controlItemBgActiveHover`、`linkHoverDecoration` | 触屏没有悬浮态，按压反馈使用 `*Active` |
+| 聚焦描边（8） | `focusOutline`、`controlOutline`、`controlOutlineWidth`、`colorWarningOutline`、`colorErrorOutline`、`lineWidthFocus`、`linkFocusDecoration`、`controlTmpOutline` | 移动端输入框聚焦只改变边框色 |
+| 响应式断点（20） | `screenXS` ~ `screenXXXLMin` | 移动端按 375 设计稿整体缩放，见[设计稿适配](/docs/adaptation) |
+| 派生参数（4） | `sizeUnit`、`sizeStep`、`motionUnit`、`motionBase` | 由 `unit` / `designWidth` 与 `motionDuration*` 代替 |
+| 内部实现（19） | `wireframe`、`motion`、`sizePopupArrow`、`colorShadow`、`colorBgBlur`、`fontHeight*`、`boxShadowPopoverArrow`、`dropShadowPopover`、`boxShadowCard`、`boxShadowDrawer*`、`boxShadowTabsOverflow*` | antdv-next 标记为内部或仅用于 CSS-in-JS 计算 |
+
+除[常用变量](#tokens)外，还可以使用这些与 antdv-next 一致的 Token：
+
+| 分组 | Token |
+| --- | --- |
+| 按压 / 激活色 | `colorPrimaryTextActive`、`colorSuccessTextActive`、`colorWarningTextActive`、`colorErrorTextActive`、`colorErrorBgActive`、`colorInfoActive`、`colorInfoTextActive`、`colorLinkActive`、`colorBgSolid`、`colorBgSolidActive`、`controlItemBgActive`、`controlItemBgActiveDisabled` |
+| 其他颜色 | `colorHighlight`、`colorBorderDisabled`、`colorBorderBg`、`colorWarningAffix`、`colorErrorAffix` |
+| 尺寸梯度 | `sizeXXS` ~ `sizeXXL`（默认与 `padding*` 一致，随紧凑算法变化）、`marginXXL`、`paddingContentHorizontal(SM\|LG)`、`paddingContentVertical(SM\|LG)`、`controlPaddingHorizontal(SM)`、`controlInteractiveSize`、`fontSizeIcon` |
+| 线条与圆角 | `lineWidthBold`、`borderRadiusOuter` |
+| 排版 | `lineHeightHeading1` ~ `lineHeightHeading5`、`linkDecoration` |
+| 动画曲线 | `motionEaseInOutCirc`、`motionEaseOutBack`、`motionEaseInBack`、`motionEaseInQuint`、`motionEaseOutQuint` |
+| 其他 | `boxShadowTertiary`、`opacityLoading`、`opacityImage` |
+
+`--am-unit`、`--am-design-unit`、`--am-opacity-disabled`、`--am-opacity-active`、`--am-border-radius-xl`、`--am-color-black` 以及 `--am-alpha-*` / `--am-mix-*`（暗色算法使用的混色比例）是移动端独有的变量。
+
+组件 Token 同理：`theme.components.Button.paddingInline` 写入 `--am-button-padding-inline`。名称中带 `zIndex`、`fontWeight`、`opacity` 的数字 Token（如 `zIndexPopup`、`textFontWeight`）按无单位数值输出，其余数字按设计稿长度换算。各组件与 PC 的 Token 差异列在对应文档的「与 PC 端的差异」一节。
+
 ## 在 JS 中读取 {#use-token}
 
 ```ts

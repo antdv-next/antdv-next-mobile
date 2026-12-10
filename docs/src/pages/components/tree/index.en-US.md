@@ -60,7 +60,7 @@ The API is aligned with `Tree` of Antdv Next: `treeData`, `fieldNames`, `expande
 | expandAction | Whether a tap on the node content also expands / collapses it (a `DirectoryTree` prop on PC, only `click` on mobile) | `false \| 'click'` | `false` |
 | virtual | Virtual scrolling: only the rows near the visible area are mounted through [VirtualList](/components/virtual-list), needs `height`; `false` renders every row. Follows `virtual` of `ConfigProvider` when unset | `boolean` | `true` |
 | height | Height of the scroll container. Without it the tree grows with its content and does not scroll by itself | `number \| string` | - |
-| itemHeight | Min height of a row (px), also the estimate used before a row is measured | `number` | `44` (`--am-tree-item-height`) |
+| itemHeight | Min height of a row (px), also the estimate used before a row is measured | `number` | `44` (`--am-tree-title-height`) |
 | listHeight | Alias of `height`, the name used by Select / Cascader; `height` wins when both are set | `number \| string` | - |
 | listItemHeight | Alias of `itemHeight`, the name used by Select / Cascader; `itemHeight` wins when both are set | `number` | - |
 | rootClass | Class name of the root element | `string` | - |
@@ -144,7 +144,7 @@ const parentKeys = getPath(key).slice(0, -1).map(entity => entity.key)
 
 | Variable | Description | Default |
 | --- | --- | --- |
-| `--am-tree-item-height` | Min height of a row, written by the `itemHeight` prop | `44px` |
+| `--am-tree-title-height` | Min height of a row, the `itemHeight` prop wins when set | `44px` |
 | `--am-tree-indent-size` | Indentation of one level | `24px` |
 | `--am-tree-switcher-size` | Width of the touch area of the expand icon | `40px` |
 | `--am-tree-switcher-icon-size` | Size of the expand icon | `12px` |
@@ -157,12 +157,19 @@ const parentKeys = getPath(key).slice(0, -1).map(entity => entity.key)
 | `--am-tree-title-padding-inline` | Horizontal padding of the node content | `var(--am-padding-xs)` |
 | `--am-tree-node-radius` | Border radius of the node content | `var(--am-border-radius)` |
 | `--am-tree-node-active-background` | Background while pressed | `var(--am-color-fill-tertiary)` |
-| `--am-tree-node-selected-background` | Background of a selected node | `var(--am-color-primary-bg)` |
+| `--am-tree-node-selected-bg` | Background of a selected node | `var(--am-color-primary-bg)` |
 | `--am-tree-node-selected-color` | Text color of a selected node | `var(--am-color-text)` |
 | `--am-tree-line-color` | Color of the guide lines | `var(--am-color-border)` |
 | `--am-tree-highlight-color` | Color of the nodes matched by `filterTreeNode` and of the loading spinner | `var(--am-color-primary)` |
 | `--am-tree-disabled-color` | Text color of a disabled node | `var(--am-color-text-disabled)` |
 | `--am-tree-level` | Level of the row (from 0), written on every row by the component and used for the indentation | - |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-tree-item-height` | `--am-tree-title-height` |
+| `--am-tree-node-selected-background` | `--am-tree-node-selected-bg` |
 
 For the checkbox variables see [Checkbox](/components/checkbox#design-token).
 
@@ -183,3 +190,4 @@ For the checkbox variables see [Checkbox](/components/checkbox#design-token).
 - Node data accepts `class` (preferred) as well as `className` of PC.
 - The function form of `classes` / `styles`, the deprecated `rootStyle` and `prefixCls` (the class prefix is always `am-tree`) are not supported; ConfigProvider has no component-level config for `tree`, only `componentDisabled` is followed.
 - The type `TreeDataNode` of `treeData` allows any custom field; when re-assigning a `ref<TreeDataNode[]>` makes TypeScript report an excessively deep type instantiation, use `shallowRef` instead (it is also faster with large data).
+- Design tokens: PC's `nodeHoverBg` and `nodeHoverColor` (hover is a PC interaction, see `--am-tree-node-active-background` for the pressed background) and `directoryNodeSelectedColor` / `directoryNodeSelectedBg` (there is no `DirectoryTree`) are not provided; the remaining variables are mobile additions.

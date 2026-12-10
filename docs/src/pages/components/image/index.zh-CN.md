@@ -155,3 +155,4 @@ API 与 Antdv Next 的 `Image` 对齐：`src`、`alt`、`width`、`height`、`fa
 - 原生 `<img>` 属性需通过同名属性传入（`srcset`、`sizes`、`decoding`、`loading`、`fetchpriority`、`usemap`、`crossorigin`、`referrerpolicy`）；其余未声明的 attribute 会落在根节点上，而不是 `<img>`。
 - 不支持 `ConfigProvider` 的 `image` 全局配置，也没有 PC 已废弃的 `wrapperStyle`、`preview.visible` 等属性。
 - 新增 `fit`、`position`、`lazy`、`radius`、`round` 属性与 `load` 事件。
+- 主题变量：预览由 [ImagePreview](/components/image-preview#design-token) 负责，PC 的 `zIndexPopup` 由 `--am-image-preview-z-index` 代替，`previewOperationColor` 由 `--am-image-preview-color` 代替，`previewOperationSize` 由 `--am-image-preview-close-size` 代替；不提供 `previewOperationHoverColor`（悬浮态）、`previewOperationColorDisabled`（没有操作栏按钮）；其余变量为移动端新增。

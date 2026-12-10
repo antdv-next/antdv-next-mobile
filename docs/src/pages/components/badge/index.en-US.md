@@ -95,16 +95,28 @@ Available through `ref` (type `BadgeRibbonRef`).
 | --- | --- | --- |
 | `--am-badge-color` | Background color of the badge | `var(--am-color-error)` |
 | `--am-badge-text-color` | Text color of the badge | `var(--am-color-text-light-solid)` |
-| `--am-badge-size` | Height of the count badge | `18px` |
-| `--am-badge-size-sm` | Height of the small count badge | `14px` |
-| `--am-badge-font-size` | Font size of the count | `12px` |
-| `--am-badge-font-size-sm` | Font size of the small count | `10px` |
+| `--am-badge-indicator-height` | Height of the count badge | `18px` |
+| `--am-badge-indicator-height-sm` | Height of the small count badge | `14px` |
+| `--am-badge-text-font-size` | Font size of the count | `12px` |
+| `--am-badge-text-font-size-sm` | Font size of the small count | `10px` |
+| `--am-badge-text-font-weight` | Font weight of the count | inherited (`inherit`) |
+| `--am-badge-padding-inline` | Horizontal padding of the count badge (always 3px for the small one) | `5px` |
+| `--am-badge-indicator-z-index` | z-index of the badge | `1` |
 | `--am-badge-dot-size` | Diameter of the red dot | `8px` |
 | `--am-badge-status-size` | Diameter of the status dot | `6px` |
 | `--am-badge-border-color` | Outline color of the badge | `var(--am-color-bg-container)` |
 | `--am-ribbon-color` | Background color of the ribbon | `var(--am-color-primary)` |
 | `--am-ribbon-text-color` | Text color of the ribbon | `var(--am-color-text-light-solid)` |
 | `--am-ribbon-offset` | Distance the ribbon sticks out of the container | `8px` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-badge-size` | `--am-badge-indicator-height` |
+| `--am-badge-size-sm` | `--am-badge-indicator-height-sm` |
+| `--am-badge-font-size` | `--am-badge-text-font-size` |
+| `--am-badge-font-size-sm` | `--am-badge-text-font-size-sm` |
 
 ## Differences from PC {#diff}
 
@@ -117,3 +129,4 @@ Available through `ref` (type `BadgeRibbonRef`).
 - `classes` / `styles` of Badge and Badge.Ribbon only support the object form and cannot be set through ConfigProvider.
 - `prefixCls` and `scrollNumberPrefixCls` are not supported; the class prefix is always `am-`.
 - More compact default sizes: the count badge is 18px high and the red dot is 8px.
+- Design tokens: every PC component token is supported. `paddingInline` applies to every count badge (PC only uses it for multi-character badges) and the small badge always uses 3px; the remaining variables are mobile additions.

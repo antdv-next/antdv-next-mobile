@@ -239,6 +239,7 @@
 .am-space-addon {
   --am-space-addon-height: var(--am-compact-height, var(--am-control-height));
   --am-space-addon-padding-inline: var(--am-padding-sm);
+  --am-space-addon-padding-block: 0px;
   --am-space-addon-color: var(--am-color-text);
   --am-space-addon-bg: var(--am-color-fill-tertiary);
   --am-space-addon-border-color: var(--am-color-border);
@@ -251,7 +252,7 @@
   justify-content: center;
   box-sizing: border-box;
   min-height: var(--am-space-addon-height);
-  padding: 0 var(--am-space-addon-padding-inline);
+  padding: var(--am-space-addon-padding-block) var(--am-space-addon-padding-inline);
   color: var(--am-space-addon-color);
   font-size: var(--am-space-addon-font-size);
   font-family: var(--am-font-family);

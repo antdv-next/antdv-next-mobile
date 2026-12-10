@@ -2,7 +2,7 @@
   /* component tokens */
   --am-alert-padding-block: var(--am-padding-xs);
   --am-alert-padding-inline: var(--am-padding-sm);
-  --am-alert-border-radius: var(--am-border-radius);
+  --am-alert-border-radius: var(--am-alert-container-border-radius, var(--am-border-radius));
   --am-alert-font-size: var(--am-font-size);
   --am-alert-icon-size: 16px;
   --am-alert-with-description-padding: var(--am-padding-sm) var(--am-padding);
@@ -19,7 +19,7 @@
   gap: var(--am-margin-xs);
   align-items: center;
   box-sizing: border-box;
-  padding: var(--am-alert-padding-block) var(--am-alert-padding-inline);
+  padding: var(--am-alert-default-padding, var(--am-alert-padding-block) var(--am-alert-padding-inline));
   overflow: hidden;
   color: var(--am-alert-description-color);
   font-size: var(--am-alert-font-size);

@@ -226,7 +226,12 @@ formItem.id.value // 控件 id
 | `--am-form-font-size` | 文字大小 | `var(--am-font-size-lg)` |
 | `--am-form-label-width` | 水平布局下的标签宽度 | `5.6em` |
 | `--am-form-label-color` | 标签颜色 | `var(--am-color-text)` |
+| `--am-form-label-font-size` | 标签字号 | 继承 `--am-form-font-size`，垂直布局为 `var(--am-font-size)` |
 | `--am-form-label-gap` | 标签与控件的间距 | `var(--am-padding-sm)` |
+| `--am-form-label-required-mark-color` | 必填标记颜色 | `var(--am-color-error)` |
+| `--am-form-label-colon-margin-inline-start` | 冒号前间距 | `2px` |
+| `--am-form-label-colon-margin-inline-end` | 冒号后间距 | `0` |
+| `--am-form-vertical-label-margin` | 垂直布局下的标签外边距 | `0 0 var(--am-margin-xxs)` |
 | `--am-form-item-padding-block` | 表单项垂直内边距 | `9px` |
 | `--am-form-item-padding-inline` | 表单项水平内边距 | `var(--am-padding)` |
 | `--am-form-item-content-min-height` | 控件区域最小高度 | `30px` |
@@ -246,3 +251,4 @@ formItem.id.value // 控件 id
 - `validateTrigger` 只支持 `change` / `blur`（没有 `focus`）；`FormItem` 通过 `useFormItemInputContext` 与控件通信，而不是克隆子节点，因此没有 `getFieldInstance`，原生控件需自行处理 `id` 与 `blur`。
 - 通过 `setFieldValue` / `setFieldsValue` / `setFields` 写入时 `valuesChange` 每次调用只同步触发一次（即使写入的是父路径或子路径，涉及多个已注册字段）；`isFieldsTouched(true)` 表示「全部字段都变化过」。
 - `classes` / `styles` 只支持对象形式；不支持 `prefixCls`、`htmlFor`、`FormItem` 的 `trigger`，也没有 `ConfigProvider` 的 `form` 全局配置（校验模板可通过语言包全局设置）。
+- 主题变量：不提供 PC 的 `verticalLabelHeight`（内部变量）、`inlineItemMarginBottom`（没有行内布局）；`itemMarginBottom` 由 `--am-form-item-padding-block` 代替（表单项是带分割线的单元格），`labelHeight` 由 `--am-form-item-content-min-height` 代替，`verticalLabelPadding` 由 `--am-form-vertical-label-margin` 代替；其余变量为移动端新增。

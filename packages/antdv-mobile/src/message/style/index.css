@@ -1,11 +1,11 @@
 .am-message {
-  --am-message-z-index: 2010;
+  --am-message-z-index: var(--am-message-z-index-popup, 2010);
   --am-message-top: 8px;
   --am-message-gap: var(--am-margin-xs);
-  --am-message-bg: var(--am-color-bg-elevated);
+  --am-message-bg: var(--am-message-content-bg, var(--am-color-bg-elevated));
   --am-message-color: var(--am-color-text);
   --am-message-font-size: var(--am-font-size);
-  --am-message-padding: 9px var(--am-padding);
+  --am-message-padding: var(--am-message-content-padding, 9px var(--am-padding));
   --am-message-border-radius: 999px;
   --am-message-shadow: var(--am-box-shadow);
   --am-message-max-width: calc(100% - 32px);

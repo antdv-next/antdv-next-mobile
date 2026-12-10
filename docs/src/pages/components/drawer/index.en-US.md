@@ -96,12 +96,19 @@ Customize through `theme.components.Drawer` of `ConfigProvider`, or override the
 | `--am-drawer-max-height` | Maximum height of top / bottom drawers, also the height of `large` | `90%` |
 | `--am-drawer-header-padding` | Padding of the header | `var(--am-padding-sm) var(--am-padding)` |
 | `--am-drawer-body-padding` | Padding of the body | `var(--am-padding)` |
-| `--am-drawer-footer-padding` | Padding of the footer | `var(--am-padding-sm) var(--am-padding)` |
+| `--am-drawer-footer-padding-block` | Vertical padding of the footer | `var(--am-padding-sm)` |
+| `--am-drawer-footer-padding-inline` | Horizontal padding of the footer | `var(--am-padding)` |
 | `--am-drawer-title-font-size` | Font size of the title | `var(--am-font-size-lg)` |
 | `--am-drawer-close-size` | Size of the close icon | `18px` |
 | `--am-drawer-handle-width` | Width of the drag handle | `36px` |
 | `--am-drawer-handle-height` | Height of the drag handle | `4px` |
 | `--am-drawer-handle-color` | Color of the drag handle | `var(--am-color-fill)` |
+
+The following old names still work (the old one wins when both are set); prefer the names aligned with antdv-next:
+
+| Old | New |
+| --- | --- |
+| `--am-drawer-footer-padding` | `--am-drawer-footer-padding-block` `--am-drawer-footer-padding-inline` |
 
 The panel background and border radius reuse `--am-popup-bg` and `--am-popup-border-radius` of Popup.
 
@@ -119,3 +126,4 @@ The panel background and border radius reuse `--am-popup-bg` and `--am-popup-bor
 - Adds `round`, `safeArea`, `lockScroll` and `swipeToClose`, and exposes `nativeElement`.
 - `push` (pushing nested drawers), `resizable` (drag to resize), `focusable` (focus management), the `drawer` global config of ConfigProvider, the deprecated `destroyOnClose` and `*Style` props, and PC interaction events such as `keydown` and `mouseenter` are not supported.
 - `classes` / `styles` only support the object form, not the function form; `wrapper` and `dragger` are not included, and `handle` is added.
+- Design tokens: `footerPaddingBlock` and `footerPaddingInline` share the PC names; PC's `draggerSize` is not provided (there is no drag to resize, the swipe handle uses `--am-drawer-handle-*`); `zIndexPopup` is replaced by the `zIndex` prop and the automatically increasing stack order; the remaining variables are mobile additions.
