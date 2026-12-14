@@ -20,6 +20,8 @@ export interface TabBarSemanticClassNames {
   icon?: string
   title?: string
   badge?: string
+  /** The sliding pill behind the active item (`floating`) */
+  indicator?: string
 }
 
 export interface TabBarSemanticStyles {
@@ -29,6 +31,7 @@ export interface TabBarSemanticStyles {
   icon?: CSSProperties
   title?: CSSProperties
   badge?: CSSProperties
+  indicator?: CSSProperties
 }
 
 export interface TabBarProps {
@@ -38,11 +41,16 @@ export interface TabBarProps {
   defaultActiveKey?: Key
   /** Fix to the bottom of the viewport */
   fixed?: boolean
+  /**
+   * Detach the bar from the edges as a capsule: the active item sits on a sliding pill that can be
+   * dragged to another item. With `theme.token.glass` it is the glass tab bar of iOS.
+   */
+  floating?: boolean
   /** Reserve the height of the bar in the document flow when `fixed` */
   placeholder?: boolean
   /** Add the bottom safe-area inset (home indicator) */
   safeArea?: boolean
-  /** Show the top hairline */
+  /** Show the top hairline (not when `floating`) */
   bordered?: boolean
   zIndex?: number
   rootClass?: string

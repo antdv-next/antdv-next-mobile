@@ -1,7 +1,7 @@
 import type { TabBarItem } from '..'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import { h } from 'vue'
+import { h, nextTick } from 'vue'
 import TabBar from '..'
 
 const items: TabBarItem[] = [
@@ -93,5 +93,121 @@ describe('TabBar', () => {
     expect(wrapper.find('.am-tab-bar-item').classes()).toContain('item-cls')
     expect(wrapper.find('.am-tab-bar-item').attributes('style')).toContain('color: red')
     expect(wrapper.find('.am-tab-bar-badge').classes()).toContain('badge-cls')
+  })
+
+  describe('floating', () => {
+    const width = 100
+    /** jsdom has no layout: lay the items out in a row, from the right in rtl */
+    function layout(wrapper: ReturnType<typeof mount>, rtl = false) {
+      const tabs = wrapper.findAll('.am-tab-bar-item')
+      tabs.forEach((tab, index) => {
+        const left = (rtl ? tabs.length - 1 - index : index) * width
+        tab.element.getBoundingClientRect = () => ({ left, right: left + width, width, top: 0, bottom: 50, height: 50, x: left, y: 0 }) as DOMRect
+      })
+      return wrapper.find('.am-tab-bar-content')
+    }
+    const at = (clientX: number, clientY = 10) => ({ touches: [{ clientX, clientY }] })
+    const offset = (wrapper: ReturnType<typeof mount>) =>
+      (wrapper.find('.am-tab-bar-indicator').element as HTMLElement).style.getPropertyValue('--am-tab-bar-indicator-offset')
+
+    it('renders the indicator behind the active item and no hairline', async () => {
+      expect(mount(TabBar, { props: { items } }).find('.am-tab-bar-indicator').exists()).toBe(false)
+      const wrapper = mount(TabBar, { props: { items, floating: true, classes: { indicator: 'pill' }, styles: { indicator: { color: 'red' } } } })
+      expect(wrapper.classes()).toContain('am-tab-bar-floating')
+      expect(wrapper.classes()).not.toContain('am-tab-bar-bordered')
+      expect(wrapper.find('.am-tab-bar-indicator').classes()).toContain('pill')
+      expect(wrapper.find('.am-tab-bar-indicator').attributes('style')).toContain('color: red')
+      expect(offset(wrapper)).toBe('0')
+      await wrapper.findAll('.am-tab-bar-item')[2].trigger('click')
+      expect(offset(wrapper)).toBe('2')
+      // nothing to sit behind
+      await wrapper.setProps({ activeKey: 'unknown' })
+      expect(wrapper.find('.am-tab-bar-indicator').exists()).toBe(false)
+    })
+
+    it('follows the finger and selects on release', async () => {
+      const wrapper = mount(TabBar, { props: { items, floating: true } })
+      const content = layout(wrapper)
+      await content.trigger('touchstart', at(50))
+      await content.trigger('touchmove', at(170))
+      expect(wrapper.classes()).toContain('am-tab-bar-dragging')
+      expect(offset(wrapper)).toBe('1.2')
+      const tabs = wrapper.findAll('.am-tab-bar-item')
+      expect(tabs[1].classes()).toContain('am-tab-bar-item-active')
+      expect(tabs[0].attributes('aria-selected')).toBe('true')
+      expect(wrapper.emitted('change')).toBeUndefined()
+      await content.trigger('touchend')
+      expect(wrapper.emitted('change')).toEqual([['todo']])
+      expect(wrapper.classes()).not.toContain('am-tab-bar-dragging')
+      expect(offset(wrapper)).toBe('1')
+    })
+
+    it('keeps following when the touched icon is replaced by the drag', async () => {
+      const icon = (active: boolean) => (active ? h('b', { class: 'on' }) : h('i', { class: 'off' }))
+      const wrapper = mount(TabBar, { props: { items: [{ key: 'a', icon }, { key: 'b', icon }, { key: 'c', icon }], floating: true } })
+      layout(wrapper)
+      const touched = wrapper.find('.am-tab-bar-item .on')
+      await touched.trigger('touchstart', at(50))
+      await touched.trigger('touchmove', at(150))
+      expect(touched.element.isConnected).toBe(false)
+      // a detached node still receives the rest of the gesture
+      const send = async (type: string, touches: any[]) => {
+        touched.element.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), { touches }))
+        await nextTick()
+      }
+      await send('touchmove', at(250).touches)
+      expect(offset(wrapper)).toBe('2')
+      await send('touchend', [])
+      expect(wrapper.emitted('change')).toEqual([['c']])
+      expect(wrapper.classes()).not.toContain('am-tab-bar-dragging')
+    })
+
+    it('goes back when released on a disabled item, cancelled or not accepted', async () => {
+      const wrapper = mount(TabBar, { props: { items, floating: true, activeKey: 'home' } })
+      const content = layout(wrapper)
+      await content.trigger('touchstart', at(50))
+      await content.trigger('touchmove', at(999))
+      expect(offset(wrapper)).toBe('3')
+      await content.trigger('touchend')
+      expect(wrapper.emitted('change')).toBeUndefined()
+      expect(offset(wrapper)).toBe('0')
+
+      await content.trigger('touchstart', at(50))
+      await content.trigger('touchmove', at(150))
+      await content.trigger('touchcancel')
+      expect(wrapper.emitted('change')).toBeUndefined()
+
+      // controlled and the parent keeps the key
+      await content.trigger('touchstart', at(50))
+      await content.trigger('touchmove', at(150))
+      await content.trigger('touchend')
+      expect(wrapper.emitted('change')).toEqual([['todo']])
+      expect(offset(wrapper)).toBe('0')
+    })
+
+    it('ignores taps and vertical moves, and only drags when floating', async () => {
+      const wrapper = mount(TabBar, { props: { items, floating: true } })
+      const content = layout(wrapper)
+      await content.trigger('touchstart', at(50))
+      await content.trigger('touchmove', at(53))
+      expect(wrapper.classes()).not.toContain('am-tab-bar-dragging')
+      await content.trigger('touchend')
+      await content.trigger('touchstart', at(50))
+      await content.trigger('touchmove', at(60, 80))
+      expect(wrapper.classes()).not.toContain('am-tab-bar-dragging')
+      await wrapper.setProps({ floating: false })
+      await content.trigger('touchstart', at(50))
+      await content.trigger('touchmove', at(150))
+      await content.trigger('touchend')
+      expect(wrapper.emitted('change')).toBeUndefined()
+    })
+
+    it('counts from the right in rtl', async () => {
+      const wrapper = mount(TabBar, { props: { items, floating: true } })
+      const content = layout(wrapper, true)
+      await content.trigger('touchstart', at(350))
+      await content.trigger('touchmove', at(250))
+      expect(offset(wrapper)).toBe('1')
+    })
   })
 })

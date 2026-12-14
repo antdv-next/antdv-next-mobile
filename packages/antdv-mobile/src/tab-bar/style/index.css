@@ -145,3 +145,103 @@
 [dir='rtl'] .am-tab-bar-badge-dot {
   transform: translate(50%, 0);
 }
+
+/* ---------- floating: a capsule detached from the edges ---------- */
+.am-tab-bar-floating {
+  --am-tab-bar-height: 60px;
+  /* small labels on a see-through surface need the full text color */
+  --am-tab-bar-color: var(--am-color-text);
+  --am-tab-bar-active-color: color-mix(in srgb, var(--am-color-primary) 75%, var(--am-color-text-base));
+  --am-tab-bar-floating-margin: 16px;
+  --am-tab-bar-floating-padding: 4px;
+  --am-tab-bar-floating-item-width: 96px;
+  --am-tab-bar-floating-radius: calc(var(--am-tab-bar-height) / 2);
+  --am-tab-bar-floating-shadow: var(--am-box-shadow);
+  --am-tab-bar-indicator-bg: var(--am-color-fill-secondary);
+  /* may dip into the safe area a little, like the native one */
+  --am-tab-bar-floating-bottom: max(var(--am-tab-bar-floating-margin), calc(var(--am-tab-bar-safe-area-bottom) - 10px));
+
+  padding: 0 var(--am-tab-bar-floating-margin) var(--am-tab-bar-floating-bottom);
+}
+
+.am-tab-bar-floating > .am-tab-bar-content {
+  box-sizing: border-box;
+  max-width: calc(
+    var(--am-tab-bar-count) * var(--am-tab-bar-floating-item-width) + 2 * var(--am-tab-bar-floating-padding)
+  );
+  margin: 0 auto;
+  padding: var(--am-tab-bar-floating-padding);
+  border-radius: var(--am-tab-bar-floating-radius);
+  /* on glass: a rim, and light gathering inside the top and the bottom of it */
+  box-shadow:
+    var(--am-tab-bar-floating-shadow),
+    var(--am-glass-shadow),
+    inset 0 var(--am-glass-edge-width) calc(6 * var(--am-glass-edge-width)) var(--am-glass-edge-color),
+    inset 0 calc(-1 * var(--am-glass-edge-width)) calc(6 * var(--am-glass-edge-width)) var(--am-glass-edge-color);
+  /* horizontal moves drag the indicator */
+  touch-action: pan-y;
+}
+
+.am-tab-bar-floating.am-tab-bar-fixed {
+  padding: 0;
+}
+
+.am-tab-bar-floating.am-tab-bar-fixed > .am-tab-bar-content {
+  right: var(--am-tab-bar-floating-margin);
+  bottom: var(--am-tab-bar-floating-bottom);
+  left: var(--am-tab-bar-floating-margin);
+}
+
+.am-tab-bar-floating.am-tab-bar-placeholder {
+  height: calc(var(--am-tab-bar-height) + var(--am-tab-bar-floating-bottom));
+}
+
+.am-tab-bar-indicator {
+  position: absolute;
+  top: var(--am-tab-bar-floating-padding);
+  bottom: var(--am-tab-bar-floating-padding);
+  inset-inline-start: var(--am-tab-bar-floating-padding);
+  width: calc((100% - 2 * var(--am-tab-bar-floating-padding)) / var(--am-tab-bar-count));
+  background: var(--am-tab-bar-indicator-bg);
+  border-radius: calc(var(--am-tab-bar-floating-radius) - var(--am-tab-bar-floating-padding));
+  transform: translateX(calc(var(--am-tab-bar-indicator-offset) * 100%));
+  transition:
+    var(--am-theme-transition),
+    scale var(--am-motion-duration-slow) var(--am-motion-ease-out-back),
+    transform var(--am-motion-duration-slow) var(--am-motion-ease-out-circ);
+  pointer-events: none;
+}
+
+[dir='rtl'] .am-tab-bar-indicator {
+  transform: translateX(calc(var(--am-tab-bar-indicator-offset) * -100%));
+}
+
+/* above the indicator */
+.am-tab-bar-floating .am-tab-bar-item {
+  position: relative;
+  border-radius: calc(var(--am-tab-bar-floating-radius) - var(--am-tab-bar-floating-padding));
+}
+
+.am-tab-bar-floating .am-tab-bar-item-icon {
+  transition: transform var(--am-motion-duration-mid) var(--am-motion-ease-out-back);
+}
+
+/* held by a finger: the pill swells into a drop and follows with a short lag */
+.am-tab-bar-dragging .am-tab-bar-indicator {
+  box-shadow:
+    var(--am-box-shadow-secondary),
+    inset 0 0 0 1px var(--am-glass-edge-color);
+  scale: 1.16 1.26;
+  transition:
+    var(--am-theme-transition),
+    scale var(--am-motion-duration-mid) var(--am-motion-ease-out-back),
+    transform var(--am-motion-duration-fast) var(--am-motion-ease-out);
+}
+
+.am-tab-bar-dragging .am-tab-bar-item:not(.am-tab-bar-item-disabled) {
+  opacity: 1;
+}
+
+.am-tab-bar-dragging .am-tab-bar-item-active .am-tab-bar-item-icon {
+  transform: scale(1.12);
+}
