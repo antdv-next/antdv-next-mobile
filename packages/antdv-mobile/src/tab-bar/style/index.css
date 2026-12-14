@@ -1,7 +1,7 @@
 .am-tab-bar {
   /* component tokens */
   --am-tab-bar-height: 50px;
-  --am-tab-bar-background: var(--am-color-bg-container);
+  --am-tab-bar-background: color-mix(in srgb, var(--am-color-bg-container) var(--am-glass-alpha), transparent);
   --am-tab-bar-color: var(--am-color-text-secondary);
   --am-tab-bar-active-color: var(--am-color-primary);
   --am-tab-bar-icon-size: 24px;
@@ -30,6 +30,8 @@
   height: var(--am-tab-bar-height);
   padding-bottom: var(--am-tab-bar-safe-area-bottom);
   background: var(--am-tab-bar-background);
+  -webkit-backdrop-filter: var(--am-glass-filter);
+  backdrop-filter: var(--am-glass-filter);
   transition: var(--am-theme-transition);
   user-select: none;
 }

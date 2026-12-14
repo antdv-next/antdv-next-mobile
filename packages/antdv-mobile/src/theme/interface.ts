@@ -40,6 +40,19 @@ export interface SeedToken {
   motionEaseInBack?: string
   motionEaseOutQuint?: string
   motionEaseInQuint?: string
+  /**
+   * Frosted glass surfaces: bars, cards and popups turn translucent and blur what is behind them.
+   * Composes with every algorithm; `false` turns it off again below a provider that turned it on. Default `false`.
+   */
+  glass?: boolean
+  /** Blur radius of the glass. Default `20`. */
+  glassBlur?: number | string
+  /** Saturation of what shows through: `1.8` or `'180%'`. Default `'180%'`. */
+  glassSaturate?: number | string
+  /** Opacity of surfaces in the page (NavBar, TabBar, Card): `0.68` or `'68%'`. Default `'68%'`. */
+  glassOpacity?: number | string
+  /** Opacity of surfaces above the page (Popup, Modal, Popover ...): `0.76` or `'76%'`. Default `'76%'`. */
+  glassOpacityElevated?: number | string
 }
 
 export interface MapToken {

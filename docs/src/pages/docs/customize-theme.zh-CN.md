@@ -185,6 +185,42 @@ const revert = applyTheme({
 
 这些动画使用 CSS 过渡实现（Antdv Next 使用关键帧）：动画被打断时会从当前位置折返，拖拽等内联的 `transform` 也始终优先。
 
+## 玻璃效果 {#glass}
+
+`token.glass` 让组件表面变成毛玻璃：半透明并模糊背后的内容。默认关闭，可与 `dark`、`compact` 算法叠加，也可以在内层 `ConfigProvider` 上用 `glass: false` 关闭。
+
+```vue
+<template>
+  <am-config-provider :theme="{ token: { glass: true, glassBlur: 24 } }">
+    <App />
+  </am-config-provider>
+</template>
+```
+
+不使用 `ConfigProvider` 时，可以调用 `applyTheme({ token: { glass: true } })`，或写 `<html data-am-theme="glass">`（可与其他算法并列，如 `"dark glass"`）。
+
+| 变量 | Token | 说明 | 默认值 |
+| --- | --- | --- | --- |
+| - | glass | 是否开启 | `false` |
+| `--am-glass-blur` | glassBlur | 模糊半径 | `20px` |
+| `--am-glass-saturate` | glassSaturate | 透出内容的饱和度，`1.8` 或 `'180%'` | `180%` |
+| `--am-glass-opacity` | glassOpacity | 页面内表面的不透明度，`0.68` 或 `'68%'` | `68%` |
+| `--am-glass-opacity-elevated` | glassOpacityElevated | 浮层的不透明度，`0.76` 或 `'76%'` | `76%` |
+
+支持的组件：
+
+- 页面内：`NavBar`、`TabBar`、`Card`。
+- 浮层：`Popup`、`Modal`、`ActionSheet`、`Popover`，以及基于 `Popup` 的 `Drawer`、`ShareSheet`、`Picker`、`Select`、`Calendar` 等。
+
+使用时请注意：
+
+- 玻璃需要有内容可透。纯色页面上几乎看不出效果，建议搭配渐变或图片背景；导航栏、标签栏需要 `fixed`，让内容从它们背后滚过。
+- 通过 `theme.components` 或 CSS 设置了背景色的组件以你的背景色为准，想保留玻璃请使用半透明颜色。
+- 背景对比强烈时请调高 `glassOpacity`，保证次要文字可读。
+- 浏览器不支持 `backdrop-filter`，或系统开启「降低透明度」（`prefers-reduced-transparency`）时，会自动回到不透明的外观。
+- `backdrop-filter` 会让元素成为内部 `position: fixed` 节点的定位参照，`Card` 等组件内的固定定位节点请挂载到外层。
+- 模糊有渲染开销，长列表里的大量 `Card` 建议用 `glass: false` 关闭。
+
 ## 在 JS 中读取 {#use-token}
 
 ```ts

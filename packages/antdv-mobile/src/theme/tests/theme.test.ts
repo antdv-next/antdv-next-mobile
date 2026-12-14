@@ -51,6 +51,29 @@ describe('theme util', () => {
     expect(resolveTheme(config).css).toBe('')
   })
 
+  it('glass is a switch on the scope, composes with algorithms and can be turned off again', () => {
+    expect(resolveTheme({ token: { colorPrimary: 'red' } }).className.join(' ')).not.toContain('glass')
+    const on = resolveTheme({ algorithm: 'dark', token: { glass: true } })
+    expect(on.className).toEqual(['am-theme', 'am-theme-dark', 'am-theme-glass'])
+    expect(on.style).toEqual({})
+
+    const parent = { token: { glass: true } }
+    expect(resolveTheme(mergeTheme(parent, { algorithm: 'dark' })).className).toContain('am-theme-glass')
+    const off = resolveTheme(mergeTheme(parent, { token: { glass: false } })).className
+    expect(off).toContain('am-theme-glass-off')
+    expect(off).not.toContain('am-theme-glass')
+    expect(resolveTheme(mergeTheme(parent, { inherit: false })).className).not.toContain('am-theme-glass')
+  })
+
+  it('writes glass tokens with the unit css expects', () => {
+    expect(resolveTheme({ token: { glassBlur: 24, glassSaturate: 1.5, glassOpacity: 0.07, glassOpacityElevated: '80%' } }).style).toEqual({
+      '--am-glass-blur': 'calc(24 * var(--am-design-unit))',
+      '--am-glass-saturate': '1.5',
+      '--am-glass-opacity': '7%',
+      '--am-glass-opacity-elevated': '80%',
+    })
+  })
+
   it('keeps hairlines in px and treats the unit token as a real length', () => {
     const resolved = resolveTheme({ token: { lineWidth: 1, borderRadiusLG: 999, unit: 2 } })
     expect(resolved.style).toEqual({

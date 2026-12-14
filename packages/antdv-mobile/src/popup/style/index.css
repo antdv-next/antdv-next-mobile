@@ -1,6 +1,6 @@
 .am-popup-root {
   --am-popup-z-index: var(--am-z-index-popup-base);
-  --am-popup-bg: var(--am-color-bg-elevated);
+  --am-popup-bg: color-mix(in srgb, var(--am-color-bg-elevated) var(--am-glass-alpha-elevated), transparent);
   --am-popup-border-radius: var(--am-border-radius-xl);
   --am-popup-close-size: 18px;
 
@@ -29,6 +29,9 @@
   max-height: 100%;
   overflow-y: auto;
   background: var(--am-popup-bg);
+  -webkit-backdrop-filter: var(--am-glass-filter);
+  backdrop-filter: var(--am-glass-filter);
+  box-shadow: var(--am-glass-shadow);
   transition: var(--am-theme-transition);
   pointer-events: auto;
   -webkit-overflow-scrolling: touch;

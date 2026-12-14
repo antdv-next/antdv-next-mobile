@@ -6,6 +6,12 @@ group:
   order: 1
 ---
 
+## Unreleased {#unreleased}
+
+**✨ Features**
+
+* theme: Added glass, `theme.token.glass` (off by default): `NavBar`, `TabBar`, `Card`, `Popover` and the layers such as `Popup`, `Modal` and `ActionSheet` become translucent and blur what is behind them. It composes with the dark and compact algorithms and is tuned with `glassBlur`, `glassSaturate`, `glassOpacity` and `glassOpacityElevated`. See [Customize Theme · Glass](/docs/customize-theme#glass).
+
 ## 0.4.0
 
 Release date: 2026-12-10

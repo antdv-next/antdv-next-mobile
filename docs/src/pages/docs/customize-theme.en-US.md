@@ -185,6 +185,42 @@ The library ships enter / leave motions named like the ones of Antdv Next, ready
 
 They are CSS transitions (Antdv Next uses keyframes): an interrupted motion turns back from where it is, and an inline `transform` such as a drag offset keeps winning.
 
+## Glass {#glass}
+
+`token.glass` turns the surfaces of the components into frosted glass: translucent, with whatever is behind them blurred. It is off by default, composes with the `dark` and `compact` algorithms, and an inner `ConfigProvider` can turn it off again with `glass: false`.
+
+```vue
+<template>
+  <am-config-provider :theme="{ token: { glass: true, glassBlur: 24 } }">
+    <App />
+  </am-config-provider>
+</template>
+```
+
+Without a `ConfigProvider`, call `applyTheme({ token: { glass: true } })` or write `<html data-am-theme="glass">` (it can sit next to the algorithms, such as `"dark glass"`).
+
+| Variable | Token | Description | Default |
+| --- | --- | --- | --- |
+| - | glass | Turn glass on | `false` |
+| `--am-glass-blur` | glassBlur | Blur radius | `20px` |
+| `--am-glass-saturate` | glassSaturate | Saturation of what shows through, `1.8` or `'180%'` | `180%` |
+| `--am-glass-opacity` | glassOpacity | Opacity of the surfaces in the page, `0.68` or `'68%'` | `68%` |
+| `--am-glass-opacity-elevated` | glassOpacityElevated | Opacity of the layers above the page, `0.76` or `'76%'` | `76%` |
+
+Supported components:
+
+- In the page: `NavBar`, `TabBar`, `Card`.
+- Above the page: `Popup`, `Modal`, `ActionSheet`, `Popover`, and everything built on `Popup`, such as `Drawer`, `ShareSheet`, `Picker`, `Select` and `Calendar`.
+
+Keep in mind:
+
+- Glass needs something to show through. It is barely visible on a plain page, so pair it with a gradient or an image; `NavBar` and `TabBar` have to be `fixed` so that content scrolls behind them.
+- A background set through `theme.components` or CSS wins. Use a translucent color to keep the glass.
+- Raise `glassOpacity` on high-contrast backgrounds to keep secondary text readable.
+- Surfaces go back to opaque when the browser does not support `backdrop-filter` or the system asks for reduced transparency (`prefers-reduced-transparency`).
+- `backdrop-filter` makes an element the containing block of the `position: fixed` nodes inside it: mount fixed nodes outside of a `Card`.
+- Blurring costs rendering time. Turn it off with `glass: false` for long lists with many cards.
+
 ## Read in JS {#use-token}
 
 ```ts

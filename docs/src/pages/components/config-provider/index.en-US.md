@@ -19,6 +19,7 @@ group:
 <demo src="./demo/theme.vue">Customize theme</demo>
 <demo src="./demo/algorithm.vue">Theme algorithm</demo>
 <demo src="./demo/nested.vue">Nested theme</demo>
+<demo src="./demo/glass.vue" full>Glass</demo>
 <demo src="./demo/component-token.vue">Component token</demo>
 <demo src="./demo/locale.vue">Locale</demo>
 <demo src="./demo/size.vue">Component size and disabled</demo>

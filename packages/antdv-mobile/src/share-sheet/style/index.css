@@ -16,7 +16,11 @@
   --am-share-sheet-cancel-color: var(--am-color-text-secondary);
   --am-share-sheet-cancel-active-bg: var(--am-color-fill-tertiary);
   --am-share-sheet-gap-size: 8px;
-  --am-share-sheet-gap-color: var(--am-color-bg-layout);
+  --am-share-sheet-gap-color: color-mix(
+    in srgb,
+    var(--am-color-bg-layout) var(--am-glass-alpha-inner),
+    var(--am-color-fill-tertiary)
+  );
   --am-share-sheet-max-height: 80%;
 }
 

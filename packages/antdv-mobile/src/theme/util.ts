@@ -4,7 +4,7 @@ import { BASE_DESIGN_WIDTH, DESIGN_UNIT_VAR, toDesignUnit, UNIT_VAR } from '../_
 
 export const CSS_VAR_PREFIX = 'am'
 
-const unitlessReg = /^(?:lineHeight|opacity|zIndex|fontWeight|flex|order)/
+const unitlessReg = /^(?:lineHeight|opacity|zIndex|fontWeight|flex|order|glassSaturate)/
 
 /** `fontSizeSM` -> `font-size-sm`, `fontSizeHeading1` -> `font-size-heading-1`, `NavBar` -> `nav-bar` */
 export function toKebab(name: string) {
@@ -30,6 +30,9 @@ export function tokenValue(key: string, value: string | number) {
     return typeof value === 'number' ? `${value}px` : value
   if (typeof value === 'number' && key.startsWith('motionDuration'))
     return `${value}ms`
+  // `color-mix()` only takes percentages; rounded, `0.07 * 100` is not `7`
+  if (typeof value === 'number' && key.startsWith('glassOpacity'))
+    return `${Number((value * 100).toFixed(2))}%`
   if (typeof value === 'number' && !unitlessReg.test(key))
     return toDesignUnit(value)
   return String(value)
@@ -129,6 +132,11 @@ export function resolveTheme(theme?: ScopedTheme, scope?: string): ResolvedTheme
     className.push('am-theme-light')
   if (algorithms.includes('compact'))
     className.push('am-theme-compact')
+  // a switch like `motion`: the values it turns on live in tokens.css
+  if (theme?.token?.glass === true)
+    className.push('am-theme-glass')
+  else if (theme?.token?.glass === false)
+    className.push('am-theme-glass-off')
   // size tokens are derived from the unit, so a scope that changes it re-declares them
   if (theme?.token?.unit !== undefined && theme.token.unit !== null)
     className.unshift('am-theme-unit')

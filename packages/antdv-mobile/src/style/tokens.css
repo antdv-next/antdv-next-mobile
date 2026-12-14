@@ -42,6 +42,7 @@
   --am-color-bg-mask: rgb(0 0 0 / 45%);
   --am-box-shadow: 0 6px 16px 0 rgb(0 0 0 / 8%), 0 3px 6px -4px rgb(0 0 0 / 12%), 0 9px 28px 8px rgb(0 0 0 / 5%);
   --am-box-shadow-secondary: 0 2px 8px 0 rgb(0 0 0 / 10%);
+  --am-alpha-glass-edge: 60%;
 
   color-scheme: light;
 }
@@ -82,6 +83,11 @@
   --am-motion-ease-in-back: cubic-bezier(0.71, -0.46, 0.88, 0.6);
   --am-motion-ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
   --am-motion-ease-in-quint: cubic-bezier(0.755, 0.05, 0.855, 0.06);
+
+  /* ---------- glass: how it looks once `theme.token.glass` is on ---------- */
+  --am-glass-saturate: 180%;
+  --am-glass-opacity: 68%;
+  --am-glass-opacity-elevated: 76%;
 
   /* ---------- misc ---------- */
   --am-opacity-disabled: 0.4;
@@ -148,6 +154,8 @@
   --am-margin-md: 20px;
   --am-margin-lg: 24px;
   --am-margin-xl: 32px;
+
+  --am-glass-blur: 20px;
 }
 
 /* ---------- dark algorithm ---------- */
@@ -178,6 +186,7 @@
   --am-color-bg-mask: rgb(0 0 0 / 65%);
   --am-box-shadow: 0 6px 16px 0 rgb(0 0 0 / 32%), 0 3px 6px -4px rgb(0 0 0 / 48%), 0 9px 28px 8px rgb(0 0 0 / 20%);
   --am-box-shadow-secondary: 0 2px 8px 0 rgb(0 0 0 / 40%);
+  --am-alpha-glass-edge: 14%;
 
   color-scheme: dark;
 }
@@ -214,6 +223,54 @@
   --am-margin-md: 16px;
   --am-margin-lg: 20px;
   --am-margin-xl: 24px;
+}
+
+/*
+ * ---------- glass (`theme.token.glass`) ----------
+ * Surfaces always go through these variables, the classes only switch their values. Off is the exact
+ * opaque look and `backdrop-filter: none`, so nothing is composited unless glass is turned on.
+ *
+ * - `--am-glass`                 0 | 1, for geometry
+ * - `--am-glass-filter`          `backdrop-filter` of a surface
+ * - `--am-glass-alpha`           opacity of a surface in the page (bars, cards)
+ * - `--am-glass-alpha-elevated`  opacity of a surface above the page (popups, dialogs, bubbles)
+ * - `--am-glass-alpha-inner`     opacity of a block painted on top of a surface
+ */
+:root,
+.am-theme-isolated,
+.am-theme-glass-off {
+  --am-glass: 0;
+  --am-glass-filter: none;
+  --am-glass-alpha: 100%;
+  --am-glass-alpha-elevated: 100%;
+  --am-glass-alpha-inner: 100%;
+  --am-glass-edge-width: 0px;
+}
+
+/* stays opaque where blur is not supported: see-through without blur is not readable */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .am-theme-glass,
+  [data-am-theme~='glass'] {
+    --am-glass: 1;
+    --am-glass-filter: blur(var(--am-glass-blur)) saturate(var(--am-glass-saturate));
+    --am-glass-alpha: var(--am-glass-opacity);
+    --am-glass-alpha-elevated: var(--am-glass-opacity-elevated);
+    --am-glass-alpha-inner: 0%;
+    --am-glass-edge-width: 1px;
+  }
+}
+
+/* not `@media not (...)` around the rule above: that is false in browsers that do not know the feature */
+@media (prefers-reduced-transparency: reduce) {
+  .am-theme-glass,
+  [data-am-theme~='glass'] {
+    --am-glass: 0;
+    --am-glass-filter: none;
+    --am-glass-alpha: 100%;
+    --am-glass-alpha-elevated: 100%;
+    --am-glass-alpha-inner: 100%;
+    --am-glass-edge-width: 0px;
+  }
 }
 
 /* ---------- map tokens: derived from seeds on every theme scope ---------- */
@@ -320,6 +377,10 @@
   );
   --am-color-fill-content: var(--am-color-fill-secondary);
   --am-color-fill-alter: var(--am-color-fill-quaternary);
+
+  /* ---------- map: glass, the light caught by the edge of a surface ---------- */
+  --am-glass-edge-color: color-mix(in srgb, var(--am-color-white) var(--am-alpha-glass-edge), transparent);
+  --am-glass-shadow: inset 0 0 0 var(--am-glass-edge-width) var(--am-glass-edge-color);
 
   /* ---------- map: border ---------- */
   --am-color-border: color-mix(in srgb, var(--am-color-text-base) var(--am-mix-border), var(--am-color-bg-base));

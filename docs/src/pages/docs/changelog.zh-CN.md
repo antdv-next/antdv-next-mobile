@@ -6,6 +6,12 @@ group:
   order: 1
 ---
 
+## 未发布 {#unreleased}
+
+**✨ 新功能 Features**
+
+* theme：新增玻璃效果 `theme.token.glass`（默认关闭）：`NavBar`、`TabBar`、`Card`、`Popover` 以及 `Popup`、`Modal`、`ActionSheet` 等弹层变为半透明并模糊背后的内容，可与暗色、紧凑算法叠加；通过 `glassBlur`、`glassSaturate`、`glassOpacity`、`glassOpacityElevated` 调整。详见[定制主题 · 玻璃效果](/docs/customize-theme#glass)。
+
 ## 0.4.0
 
 发布日期：2026-12-10

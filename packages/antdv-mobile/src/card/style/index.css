@@ -1,13 +1,14 @@
 .am-card {
   /* component tokens */
-  --am-card-bg: var(--am-color-bg-container);
+  --am-card-bg: color-mix(in srgb, var(--am-color-bg-container) var(--am-glass-alpha), transparent);
   --am-card-border-color: var(--am-color-border-secondary);
   --am-card-border-radius: var(--am-border-radius-lg);
   --am-card-padding: var(--am-padding);
   --am-card-header-height: 48px;
   --am-card-header-font-size: var(--am-font-size-lg);
   --am-card-header-bg: transparent;
-  --am-card-actions-bg: var(--am-color-bg-container);
+  /* on glass the card itself shows through */
+  --am-card-actions-bg: color-mix(in srgb, var(--am-color-bg-container) var(--am-glass-alpha-inner), transparent);
   --am-card-actions-height: 44px;
 
   position: relative;
@@ -22,6 +23,8 @@
   font-family: var(--am-font-family);
   line-height: var(--am-line-height);
   background: var(--am-card-bg);
+  -webkit-backdrop-filter: var(--am-glass-filter);
+  backdrop-filter: var(--am-glass-filter);
   border-radius: var(--am-card-border-radius);
   transition: var(--am-theme-transition);
   -webkit-tap-highlight-color: transparent;
@@ -29,6 +32,11 @@
 
 .am-card-bordered {
   border: var(--am-line-width) solid var(--am-card-border-color);
+}
+
+/* a bordered card already has an edge */
+.am-card-borderless {
+  box-shadow: var(--am-glass-shadow);
 }
 
 .am-card-small {
