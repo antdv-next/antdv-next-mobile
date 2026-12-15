@@ -39,6 +39,7 @@ const props = withDefaults(defineProps<CascaderProps>(), {
   suffix: undefined,
   suffixIcon: undefined,
   getContainer: undefined,
+  glass: undefined,
   maskClosable: true,
   destroyOnHidden: false,
   virtual: undefined,
@@ -192,6 +193,7 @@ defineExpose(expose)
     :show-confirm="changeOnSelect"
     :confirm-disabled="loading || !pending.length"
     :get-container="getContainer"
+    :glass="glass"
     :z-index="zIndex"
     :mask-closable="maskClosable"
     :destroy-on-hidden="destroyOnHidden"

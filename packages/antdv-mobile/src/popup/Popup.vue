@@ -4,7 +4,7 @@ import { CloseOutlined } from '@antdv-next/icons'
 import { computed, ref, watch } from 'vue'
 import { Portal } from '../_base'
 import { useDialogLayer } from '../_base/useDialogLayer'
-import { addUnit } from '../_util'
+import { addUnit, withGlass } from '../_util'
 import { nextZIndex, useLockScroll } from '../_util/hooks'
 import RenderNode from '../_util/RenderNode'
 import { useLocale } from '../locale'
@@ -27,6 +27,7 @@ const props = withDefaults(defineProps<PopupProps>(), {
   forceRender: false,
   keyboard: true,
   getContainer: undefined,
+  glass: undefined,
 })
 const emit = defineEmits<PopupEmits>()
 defineSlots<PopupSlots>()
@@ -108,7 +109,7 @@ defineExpose({
       ref="rootRef"
       v-bind="$attrs"
       class="am-popup-root"
-      :class="[theme.class, rootClass, classes?.root]"
+      :class="[withGlass(theme.class, glass), rootClass, classes?.root]"
       :style="[theme.style, { zIndex }, styles?.root]"
       :dir="theme.dir"
     >

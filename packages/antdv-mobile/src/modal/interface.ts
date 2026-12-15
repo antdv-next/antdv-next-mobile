@@ -89,6 +89,8 @@ export interface ModalProps extends PopupAriaProps {
   destroyOnHidden?: boolean
   forceRender?: boolean
   getContainer?: GetContainer
+  /** Turn glass on (`true`) or off (`false`) for this component only; follows `theme.token.glass` when not set */
+  glass?: boolean
   zIndex?: number
   width?: Numeric
   /** Lock page scroll while open */
@@ -165,6 +167,8 @@ export interface ModalFuncProps extends PopupAriaProps {
   /** Lock page scroll while open. Default `true`. */
   scrollLock?: boolean
   getContainer?: GetContainer
+  /** Turn glass on (`true`) or off (`false`) for this component only; follows `theme.token.glass` when not set */
+  glass?: boolean
   zIndex?: number
   width?: Numeric
   class?: string

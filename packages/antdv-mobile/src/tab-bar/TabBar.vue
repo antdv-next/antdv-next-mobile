@@ -3,7 +3,7 @@ import type { Key } from '../_util/type'
 import type { TabBarEmits, TabBarItem, TabBarProps, TabBarSlots } from './interface'
 import { computed, ref, shallowRef } from 'vue'
 import { BaseBadge } from '../_base'
-import { isRenderable } from '../_util'
+import { glassClass, isRenderable } from '../_util'
 import { useControlled, useEventListener, useTouch } from '../_util/hooks'
 import RenderNode from '../_util/RenderNode'
 import '../style'
@@ -105,10 +105,8 @@ const classNames = computed(() => [
     'am-tab-bar-bordered': props.bordered && !props.floating,
     'am-tab-bar-floating': props.floating,
     'am-tab-bar-dragging': dragOffset.value !== undefined,
-    // the switch of `theme.token.glass`, scoped to this bar
-    'am-theme-glass': props.glass === true,
-    'am-theme-glass-off': props.glass === false,
   },
+  glassClass(props.glass),
   props.rootClass,
   props.classes?.root,
 ])

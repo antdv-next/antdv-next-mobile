@@ -61,6 +61,7 @@ API 与 Antdv Next 的 `Cascader` 对齐：`options`、`fieldNames`、`value`（
 | suffix | 触发器后缀，同名插槽优先，`null` / `false` 表示隐藏 | `VueNode \| ((info: { open: boolean, loading: boolean }) => VueNode)` | 箭头图标 |
 | ~~suffixIcon~~ | 已废弃，请使用 `suffix` | `VueNode` | - |
 | getContainer | 弹层挂载节点，`false` 表示原地渲染 | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
+| glass | 只为这个组件开启（`true`）或关闭（`false`）玻璃效果，不设置时跟随 [`theme.token.glass`](/docs/customize-theme#glass) | `boolean` | - |
 | zIndex | 弹层层级 | `number` | - |
 | maskClosable | 点击遮罩是否关闭（视为取消） | `boolean` | `true` |
 | destroyOnHidden | 关闭时销毁弹层内容 | `boolean` | `false` |

@@ -42,6 +42,7 @@ ShareSheet 是移动端特有的组件。组件库不内置任何社交平台的
 | destroyOnHidden | 关闭后销毁内容 | `boolean` | `false` |
 | forceRender | 首次打开前预渲染内容 | `boolean` | `false` |
 | getContainer | 挂载节点，`false` 为挂载在当前位置 | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
+| glass | 只为这个组件开启（`true`）或关闭（`false`）玻璃效果，不设置时跟随 [`theme.token.glass`](/docs/customize-theme#glass) | `boolean` | - |
 | zIndex | 层级 | `number` | 自动递增 |
 | rootClass | 根节点类名 | `string` | - |
 | classes | 语义化结构类名 | `Record<SemanticDOM, string>` | - |

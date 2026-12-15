@@ -10,8 +10,8 @@ group:
 
 **✨ 新功能 Features**
 
-* theme：新增玻璃效果 `theme.token.glass`（默认关闭）：`NavBar`、`TabBar`、`Card`、`Popover` 以及 `Popup`、`Modal`、`ActionSheet` 等弹层变为半透明并模糊背后的内容，可与暗色、紧凑算法叠加；通过 `glassBlur`、`glassSaturate`、`glassOpacity`、`glassOpacityElevated` 调整。详见[定制主题 · 玻璃效果](/docs/customize-theme#glass)。
-* tab-bar：新增 `floating`：标签栏变为悬浮胶囊，选中块滑动到新的标签，也可以按住左右拖动切换；配合新增的 `glass` 属性（只作用于这个标签栏）或 `theme.token.glass` 呈现 iOS 风格的液态玻璃效果。`classes` / `styles` 新增 `indicator`。
+* theme：新增玻璃效果 `theme.token.glass`（默认关闭）：`NavBar`、`TabBar`、`Card`、`Popover` 以及 `Popup`、`Modal`、`ActionSheet` 等弹层变为半透明并模糊背后的内容，可与暗色、紧凑算法叠加；通过 `glassBlur`、`glassSaturate`、`glassOpacity`、`glassOpacityElevated` 调整。这些组件以及基于弹层的 `Drawer`、`Picker`、`Select`、`Cascader`、`DatePicker`、`TimePicker`、`ColorPicker`、`Calendar` 等都新增了 `glass` 属性，可以只为单个组件开启或关闭。详见[定制主题 · 玻璃效果](/docs/customize-theme#glass)。
+* tab-bar：新增 `floating`：标签栏变为悬浮胶囊，选中块滑动到新的标签，也可以按住左右拖动切换；配合 `glass` 属性或 `theme.token.glass` 呈现 iOS 风格的液态玻璃效果。`classes` / `styles` 新增 `indicator`。
 
 **🐞 问题修复 Fixes**
 

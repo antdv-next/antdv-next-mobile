@@ -36,6 +36,7 @@ group:
 | left | 左侧内容，渲染在返回区域之后 | `VueNode` | - |
 | right | 右侧内容 | `VueNode` | - |
 | fixed | 是否固定在视口顶部 | `boolean` | `false` |
+| glass | 只为这个组件开启（`true`）或关闭（`false`）玻璃效果，不设置时跟随 [`theme.token.glass`](/docs/customize-theme#glass) | `boolean` | - |
 | placeholder | 固定时是否在文档流中保留等高占位 | `boolean` | `false` |
 | safeArea | 是否适配顶部安全区（状态栏、刘海） | `boolean` | `false` |
 | bordered | 是否显示底部细线 | `boolean` | `true` |

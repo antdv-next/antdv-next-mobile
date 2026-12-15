@@ -147,6 +147,7 @@ function createDialog(initial: ModalFuncProps, host: DialogHost): DialogHandle {
       'keyboard': c.keyboard ?? true,
       'scrollLock': c.scrollLock ?? true,
       'getContainer': c.getContainer,
+      'glass': c.glass,
       'zIndex': c.zIndex,
       'width': c.width,
       'rootClass': c.rootClass,

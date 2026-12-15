@@ -10,8 +10,8 @@ group:
 
 **✨ Features**
 
-* theme: Added glass, `theme.token.glass` (off by default): `NavBar`, `TabBar`, `Card`, `Popover` and the layers such as `Popup`, `Modal` and `ActionSheet` become translucent and blur what is behind them. It composes with the dark and compact algorithms and is tuned with `glassBlur`, `glassSaturate`, `glassOpacity` and `glassOpacityElevated`. See [Customize Theme · Glass](/docs/customize-theme#glass).
-* tab-bar: Added `floating`: the bar becomes a floating capsule whose pill slides to the new tab and can be dragged sideways to switch. Together with the new `glass` prop (this bar only) or `theme.token.glass` it looks like the liquid glass tab bar of iOS. `classes` / `styles` gained `indicator`.
+* theme: Added glass, `theme.token.glass` (off by default): `NavBar`, `TabBar`, `Card`, `Popover` and the layers such as `Popup`, `Modal` and `ActionSheet` become translucent and blur what is behind them. It composes with the dark and compact algorithms and is tuned with `glassBlur`, `glassSaturate`, `glassOpacity` and `glassOpacityElevated`. These components and the ones built on popups, such as `Drawer`, `Picker`, `Select`, `Cascader`, `DatePicker`, `TimePicker`, `ColorPicker` and `Calendar`, gained a `glass` prop to turn it on or off for a single component. See [Customize Theme · Glass](/docs/customize-theme#glass).
+* tab-bar: Added `floating`: the bar becomes a floating capsule whose pill slides to the new tab and can be dragged sideways to switch. Together with the `glass` prop or `theme.token.glass` it looks like the liquid glass tab bar of iOS. `classes` / `styles` gained `indicator`.
 
 **🐞 Fixes**
 

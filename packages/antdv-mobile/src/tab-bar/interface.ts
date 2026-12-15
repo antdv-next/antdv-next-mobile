@@ -46,10 +46,7 @@ export interface TabBarProps {
    * dragged to another item. With `glass` it is the glass tab bar of iOS.
    */
   floating?: boolean
-  /**
-   * Turn glass on (`true`) or off (`false`) for this bar only; follows `theme.token.glass` when not set.
-   * Like the token it stays opaque without `backdrop-filter` support or with reduced transparency.
-   */
+  /** Turn glass on (`true`) or off (`false`) for this component only; follows `theme.token.glass` when not set */
   glass?: boolean
   /** Reserve the height of the bar in the document flow when `fixed` */
   placeholder?: boolean

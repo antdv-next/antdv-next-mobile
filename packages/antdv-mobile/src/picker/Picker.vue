@@ -23,6 +23,7 @@ const props = withDefaults(defineProps<PickerProps>(), {
   suffix: undefined,
   suffixIcon: undefined,
   getContainer: undefined,
+  glass: undefined,
   maskClosable: true,
   destroyOnHidden: false,
   loading: false,
@@ -156,6 +157,7 @@ defineExpose(expose)
     :cancel-text="cancelText"
     :confirm-disabled="loading"
     :get-container="getContainer"
+    :glass="glass"
     :z-index="zIndex"
     :mask-closable="maskClosable"
     :destroy-on-hidden="destroyOnHidden"

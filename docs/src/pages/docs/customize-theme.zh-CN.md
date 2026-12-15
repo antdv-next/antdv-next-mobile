@@ -199,7 +199,15 @@ const revert = applyTheme({
 
 不使用 `ConfigProvider` 时，可以调用 `applyTheme({ token: { glass: true } })`，或写 `<html data-am-theme="glass">`（可与其他算法并列，如 `"dark glass"`）。
 
-只想让个别组件带玻璃时，`TabBar` 可以直接用 `glass` 属性；其他组件用一个开启 `glass` 的内层 `ConfigProvider` 包住即可。
+也可以只让个别组件带玻璃：下面列出的每个组件都有 `glass` 属性，`true` 只为它开启，`false` 在全局开启时让它保持不透明，不设置时跟随 `theme.token.glass`。弹层组件（如 `Modal`、`Select`）的 `glass` 作用于弹出的浮层，`Modal.confirm` 等静态方法同样接受 `glass`。
+
+```vue
+<template>
+  <!-- 只有标签栏和这个弹窗是玻璃 -->
+  <am-tab-bar :items="items" floating glass fixed />
+  <am-modal v-model:open="open" title="Glass" glass />
+</template>
+```
 
 | 变量 | Token | 说明 | 默认值 |
 | --- | --- | --- | --- |
@@ -209,10 +217,10 @@ const revert = applyTheme({
 | `--am-glass-opacity` | glassOpacity | 页面内表面的不透明度，`0.68` 或 `'68%'`，数字取值 0–1 | `68%` |
 | `--am-glass-opacity-elevated` | glassOpacityElevated | 浮层的不透明度，`0.76` 或 `'76%'`，数字取值 0–1 | `76%` |
 
-支持的组件：
+支持的组件（都可以用 `glass` 属性单独开关）：
 
 - 页面内：`NavBar`、`TabBar`、`Card`。
-- 浮层：`Popup`、`Modal`、`ActionSheet`、`Popover`，以及基于 `Popup` 的 `Drawer`、`ShareSheet`、`Picker`、`Select`、`Calendar` 等。
+- 浮层：`Popup`、`Modal`、`ActionSheet`、`Popover`，以及基于 `Popup` 的 `Drawer`、`ShareSheet`、`Calendar`，和 `Picker`、`Select`、`Cascader`、`DatePicker`、`TimePicker`、`ColorPicker` 的选择浮层。
 
 使用时请注意：
 

@@ -27,6 +27,7 @@ const props = withDefaults(defineProps<ShareSheetProps>(), {
   destroyOnHidden: false,
   forceRender: false,
   getContainer: undefined,
+  glass: undefined,
 })
 const emit = defineEmits<ShareSheetEmits>()
 const slots = defineSlots<ShareSheetSlots>()
@@ -84,6 +85,7 @@ function onCancel(event: MouseEvent) {
     :destroy-on-hidden="destroyOnHidden"
     :force-render="forceRender"
     :get-container="getContainer"
+    :glass="glass"
     :z-index="zIndex"
     :root-class="cls('am-share-sheet-root', rootClass)"
     :classes="{ root: classes?.root, mask: classes?.mask, body: cls('am-share-sheet', classes?.body) }"

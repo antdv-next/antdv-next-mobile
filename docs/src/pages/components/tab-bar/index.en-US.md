@@ -34,7 +34,7 @@ group:
 | defaultActiveKey | The `key` of the item active by default | `string \| number` | The `key` of the first item |
 | fixed | Whether to fix it at the bottom of the viewport | `boolean` | `false` |
 | floating | Whether to detach the bar from the edges as a capsule with a sliding, draggable pill; liquid glass together with `glass` | `boolean` | `false` |
-| glass | Turn glass on (`true`) or off (`false`) for this bar only; follows [`theme.token.glass`](/docs/customize-theme#glass) when not set | `boolean` | - |
+| glass | Turn glass on (`true`) or off (`false`) for this component only; follows [`theme.token.glass`](/docs/customize-theme#glass) when not set | `boolean` | - |
 | placeholder | Whether to keep a placeholder of the same height in the document flow when fixed | `boolean` | `false` |
 | safeArea | Whether to adapt to the bottom safe area | `boolean` | `true` |
 | bordered | Whether to show the top hairline; never shown when `floating` | `boolean` | `true` |

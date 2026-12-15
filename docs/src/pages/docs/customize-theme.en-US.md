@@ -199,7 +199,15 @@ They are CSS transitions (Antdv Next uses keyframes): an interrupted motion turn
 
 Without a `ConfigProvider`, call `applyTheme({ token: { glass: true } })` or write `<html data-am-theme="glass">` (it can sit next to the algorithms, such as `"dark glass"`).
 
-For glass on a few components only, `TabBar` takes a `glass` prop; wrap the others in an inner `ConfigProvider` with `glass` turned on.
+Glass can also be turned on for a few components only: every component listed below takes a `glass` prop. `true` turns it on for that component, `false` keeps it opaque while glass is on globally, and leaving it unset follows `theme.token.glass`. On popup components (such as `Modal` and `Select`) `glass` applies to the popup, and static methods such as `Modal.confirm` take `glass` too.
+
+```vue
+<template>
+  <!-- only the tab bar and this dialog are glass -->
+  <am-tab-bar :items="items" floating glass fixed />
+  <am-modal v-model:open="open" title="Glass" glass />
+</template>
+```
 
 | Variable | Token | Description | Default |
 | --- | --- | --- | --- |
@@ -209,10 +217,10 @@ For glass on a few components only, `TabBar` takes a `glass` prop; wrap the othe
 | `--am-glass-opacity` | glassOpacity | Opacity of the surfaces in the page, `0.68` or `'68%'`, numbers from 0 to 1 | `68%` |
 | `--am-glass-opacity-elevated` | glassOpacityElevated | Opacity of the layers above the page, `0.76` or `'76%'`, numbers from 0 to 1 | `76%` |
 
-Supported components:
+Supported components (each can be switched on its own with the `glass` prop):
 
 - In the page: `NavBar`, `TabBar`, `Card`.
-- Above the page: `Popup`, `Modal`, `ActionSheet`, `Popover`, and everything built on `Popup`, such as `Drawer`, `ShareSheet`, `Picker`, `Select` and `Calendar`.
+- Above the page: `Popup`, `Modal`, `ActionSheet`, `Popover`, the ones built on `Popup`: `Drawer`, `ShareSheet` and `Calendar`, and the popups of `Picker`, `Select`, `Cascader`, `DatePicker`, `TimePicker` and `ColorPicker`.
 
 Keep in mind:
 

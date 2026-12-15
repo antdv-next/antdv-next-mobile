@@ -35,7 +35,7 @@ group:
 | defaultActiveKey | 默认激活项的 `key` | `string \| number` | 第一项的 `key` |
 | fixed | 是否固定在视口底部 | `boolean` | `false` |
 | floating | 是否脱离屏幕边缘显示为悬浮胶囊，选中块可滑动、可拖动切换；配合 `glass` 为液态玻璃效果 | `boolean` | `false` |
-| glass | 只为这个标签栏开启（`true`）或关闭（`false`）玻璃效果，不设置时跟随 [`theme.token.glass`](/docs/customize-theme#glass) | `boolean` | - |
+| glass | 只为这个组件开启（`true`）或关闭（`false`）玻璃效果，不设置时跟随 [`theme.token.glass`](/docs/customize-theme#glass) | `boolean` | - |
 | placeholder | 固定时是否在文档流中保留等高占位 | `boolean` | `false` |
 | safeArea | 是否适配底部安全区 | `boolean` | `true` |
 | bordered | 是否显示顶部细线，`floating` 时不显示 | `boolean` | `true` |

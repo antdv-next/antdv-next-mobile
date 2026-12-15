@@ -25,6 +25,7 @@ const props = withDefaults(defineProps<ActionSheetProps>(), {
   destroyOnHidden: false,
   forceRender: false,
   getContainer: undefined,
+  glass: undefined,
 })
 const emit = defineEmits<ActionSheetEmits>()
 const slots = defineSlots<ActionSheetSlots>()
@@ -67,6 +68,7 @@ function onCancel(event: MouseEvent) {
     :destroy-on-hidden="destroyOnHidden"
     :force-render="forceRender"
     :get-container="getContainer"
+    :glass="glass"
     :z-index="zIndex"
     :root-class="cls('am-action-sheet-root', rootClass)"
     :classes="{ root: classes?.root, mask: classes?.mask, body: cls('am-action-sheet', classes?.body) }"

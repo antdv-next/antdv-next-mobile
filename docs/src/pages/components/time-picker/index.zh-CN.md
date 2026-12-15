@@ -65,6 +65,7 @@ API 与 Antdv Next 的 `TimePicker` 对齐：`value` 默认收发 dayjs 对象�
 | visibleItemCount | 可见选项个数 | `number` | `5` |
 | virtual | 虚拟滚动：每列只渲染可视区域附近的选项，上万个选项也只挂载几十个节点；`false` 时渲染全部选项。未设置时跟随 `ConfigProvider` 的 `virtual` | `boolean` | `true` |
 | getContainer | 弹层挂载节点，`false` 表示原地渲染 | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
+| glass | 只为这个组件开启（`true`）或关闭（`false`）玻璃效果，不设置时跟随 [`theme.token.glass`](/docs/customize-theme#glass) | `boolean` | - |
 | zIndex | 弹层层级 | `number` | - |
 | maskClosable | 点击遮罩是否关闭（视为取消） | `boolean` | `true` |
 | destroyOnHidden | 关闭时销毁弹层内容 | `boolean` | `false` |

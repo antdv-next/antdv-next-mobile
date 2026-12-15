@@ -44,6 +44,8 @@ export interface PopoverSemanticStyles {
 }
 
 export interface PopoverProps {
+  /** Turn glass on (`true`) or off (`false`) for this component only; follows `theme.token.glass` when not set */
+  glass?: boolean
   /** Whether the popover is visible. Supports `v-model:open`. */
   open?: boolean
   defaultOpen?: boolean

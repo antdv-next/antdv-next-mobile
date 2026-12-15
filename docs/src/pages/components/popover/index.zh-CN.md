@@ -42,6 +42,7 @@ API 与 Antdv Next 的 `Popover` 对齐，并针对触屏做了适配：点击�
 | closeOnClickAway | 触摸气泡以外的区域时是否关闭 | `boolean` | `true` |
 | destroyOnHidden | 关闭后销毁内容 | `boolean` | `false` |
 | getPopupContainer | 浮层渲染的父节点。未设置时使用 `ConfigProvider` 的 `getPopupContainer`，再回退到 `body` | `(triggerNode: HTMLElement) => HTMLElement` | - |
+| glass | 只为这个组件开启（`true`）或关闭（`false`）玻璃效果，不设置时跟随 [`theme.token.glass`](/docs/customize-theme#glass) | `boolean` | - |
 | zIndex | 层级 | `number` | 自动递增 |
 | actions | 菜单模式：渲染一组操作项，代替 `title` / `content` | [PopoverAction](#popoveraction)[] | - |
 | closeOnAction | 点击操作项后是否关闭 | `boolean` | `true` |

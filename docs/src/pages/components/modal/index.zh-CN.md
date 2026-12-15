@@ -51,6 +51,7 @@ API 与 Antdv Next 的 `Modal` 对齐，外观为移动端常见的 iOS 风格�
 | destroyOnHidden | 关闭时销毁对话框里的子元素 | `boolean` | `false` |
 | forceRender | 强制渲染对话框 | `boolean` | `false` |
 | getContainer | 指定挂载的节点，`false` 为挂载在当前位置 | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
+| glass | 只为这个组件开启（`true`）或关闭（`false`）玻璃效果，不设置时跟随 [`theme.token.glass`](/docs/customize-theme#glass) | `boolean` | - |
 | zIndex | 层级 | `number` | 自动递增 |
 | width | 宽度，最大不超过屏幕宽度减 `48px` | `number \| string` | `300` |
 | scrollLock | 打开时是否锁定页面滚动 | `boolean` | `true` |
@@ -168,6 +169,7 @@ modal.destroy()
 | centered | 移动端始终居中，仅为与 PC 端保持一致而保留 | `boolean` | `true` |
 | scrollLock | 打开时是否锁定页面滚动 | `boolean` | `true` |
 | getContainer | 指定挂载的节点 | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
+| glass | 只为这个组件开启（`true`）或关闭（`false`）玻璃效果，不设置时跟随 [`theme.token.glass`](/docs/customize-theme#glass) | `boolean` | - |
 | zIndex | 层级 | `number` | 自动递增 |
 | width | 宽度 | `number \| string` | `300` |
 | class | 根节点类名 | `string` | - |

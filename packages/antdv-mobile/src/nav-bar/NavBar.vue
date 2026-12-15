@@ -2,7 +2,7 @@
 import type { NavBarEmits, NavBarProps, NavBarSlots } from './interface'
 import { LeftOutlined } from '@antdv-next/icons'
 import { computed } from 'vue'
-import { isRenderable } from '../_util'
+import { glassClass, isRenderable } from '../_util'
 import RenderNode from '../_util/RenderNode'
 import { useLocale } from '../locale'
 import '../style'
@@ -11,6 +11,7 @@ import './style/index.css'
 defineOptions({ name: 'AmNavBar', inheritAttrs: false })
 
 const props = withDefaults(defineProps<NavBarProps>(), {
+  glass: undefined,
   title: undefined,
   subTitle: undefined,
   back: undefined,
@@ -43,6 +44,7 @@ const classNames = computed(() => [
     'am-nav-bar-safe-area': props.safeArea,
     'am-nav-bar-bordered': props.bordered,
   },
+  glassClass(props.glass),
   props.rootClass,
   props.classes?.root,
 ])
