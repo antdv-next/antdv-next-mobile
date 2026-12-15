@@ -204,8 +204,8 @@ Without a `ConfigProvider`, call `applyTheme({ token: { glass: true } })` or wri
 | - | glass | Turn glass on | `false` |
 | `--am-glass-blur` | glassBlur | Blur radius | `20px` |
 | `--am-glass-saturate` | glassSaturate | Saturation of what shows through, `1.8` or `'180%'` | `180%` |
-| `--am-glass-opacity` | glassOpacity | Opacity of the surfaces in the page, `0.68` or `'68%'` | `68%` |
-| `--am-glass-opacity-elevated` | glassOpacityElevated | Opacity of the layers above the page, `0.76` or `'76%'` | `76%` |
+| `--am-glass-opacity` | glassOpacity | Opacity of the surfaces in the page, `0.68` or `'68%'`, numbers from 0 to 1 | `68%` |
+| `--am-glass-opacity-elevated` | glassOpacityElevated | Opacity of the layers above the page, `0.76` or `'76%'`, numbers from 0 to 1 | `76%` |
 
 Supported components:
 

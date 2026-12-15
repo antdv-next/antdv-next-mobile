@@ -49,9 +49,9 @@ export interface SeedToken {
   glassBlur?: number | string
   /** Saturation of what shows through: `1.8` or `'180%'`. Default `'180%'`. */
   glassSaturate?: number | string
-  /** Opacity of surfaces in the page (NavBar, TabBar, Card): `0.68` or `'68%'`. Default `'68%'`. */
+  /** Opacity of surfaces in the page (NavBar, TabBar, Card): `0.68` or `'68%'`, numbers are clamped to 0 to 1. Default `'68%'`. */
   glassOpacity?: number | string
-  /** Opacity of surfaces above the page (Popup, Modal, Popover ...): `0.76` or `'76%'`. Default `'76%'`. */
+  /** Opacity of surfaces above the page (Popup, Modal, Popover ...): `0.76` or `'76%'`, numbers are clamped to 0 to 1. Default `'76%'`. */
   glassOpacityElevated?: number | string
 }
 

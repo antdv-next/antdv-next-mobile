@@ -30,9 +30,10 @@ export function tokenValue(key: string, value: string | number) {
     return typeof value === 'number' ? `${value}px` : value
   if (typeof value === 'number' && key.startsWith('motionDuration'))
     return `${value}ms`
-  // `color-mix()` only takes percentages; rounded, `0.07 * 100` is not `7`
+  // `color-mix()` only takes 0% to 100%, outside it the background drops out: `68` means `1`, not `6800%`.
+  // Rounded, `0.07 * 100` is not `7`.
   if (typeof value === 'number' && key.startsWith('glassOpacity'))
-    return `${Number((value * 100).toFixed(2))}%`
+    return `${Number((Math.min(Math.max(value, 0), 1) * 100).toFixed(2))}%`
   if (typeof value === 'number' && !unitlessReg.test(key))
     return toDesignUnit(value)
   return String(value)

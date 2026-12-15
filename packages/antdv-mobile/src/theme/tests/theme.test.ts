@@ -74,6 +74,13 @@ describe('theme util', () => {
     })
   })
 
+  it('clamps numeric glass opacities to 0 to 1', () => {
+    expect(resolveTheme({ token: { glassOpacity: 68, glassOpacityElevated: -0.5 } }).style).toEqual({
+      '--am-glass-opacity': '100%',
+      '--am-glass-opacity-elevated': '0%',
+    })
+  })
+
   it('keeps hairlines in px and treats the unit token as a real length', () => {
     const resolved = resolveTheme({ token: { lineWidth: 1, borderRadiusLG: 999, unit: 2 } })
     expect(resolved.style).toEqual({

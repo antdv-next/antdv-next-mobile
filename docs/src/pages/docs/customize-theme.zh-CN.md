@@ -204,8 +204,8 @@ const revert = applyTheme({
 | - | glass | 是否开启 | `false` |
 | `--am-glass-blur` | glassBlur | 模糊半径 | `20px` |
 | `--am-glass-saturate` | glassSaturate | 透出内容的饱和度，`1.8` 或 `'180%'` | `180%` |
-| `--am-glass-opacity` | glassOpacity | 页面内表面的不透明度，`0.68` 或 `'68%'` | `68%` |
-| `--am-glass-opacity-elevated` | glassOpacityElevated | 浮层的不透明度，`0.76` 或 `'76%'` | `76%` |
+| `--am-glass-opacity` | glassOpacity | 页面内表面的不透明度，`0.68` 或 `'68%'`，数字取值 0–1 | `68%` |
+| `--am-glass-opacity-elevated` | glassOpacityElevated | 浮层的不透明度，`0.76` 或 `'76%'`，数字取值 0–1 | `76%` |
 
 支持的组件：
 
