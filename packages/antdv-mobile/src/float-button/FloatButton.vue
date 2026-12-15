@@ -3,7 +3,7 @@ import type { FloatButtonElement, FloatButtonEmits, FloatButtonProps, FloatButto
 import { FileTextOutlined } from '@antdv-next/icons'
 import { computed, inject, ref } from 'vue'
 import { BaseBadge } from '../_base'
-import { isRenderable } from '../_util'
+import { glassClass, isRenderable } from '../_util'
 import { useDraggable } from '../_util/hooks'
 import RenderNode from '../_util/RenderNode'
 import { useDisabled } from '../config-provider/context'
@@ -14,6 +14,7 @@ import './style/index.css'
 defineOptions({ name: 'AmFloatButton', inheritAttrs: false })
 
 const props = withDefaults(defineProps<FloatButtonProps>(), {
+  glass: undefined,
   icon: undefined,
   content: undefined,
   description: undefined,
@@ -92,6 +93,7 @@ defineExpose({
         'am-float-button-dragging': dragging,
         'am-float-button-disabled': mergedDisabled,
       },
+      glassClass(glass),
       rootClass,
       groupClasses?.root,
       classes?.root,

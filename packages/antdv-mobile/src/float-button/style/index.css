@@ -4,9 +4,10 @@
   --am-float-button-inset-inline-end: 24px;
   --am-float-button-inset-block-end: 48px;
   --am-float-button-z-index: 99;
-  --am-float-button-bg: var(--am-color-bg-elevated);
+  /* translucent once glass is on (`theme.token.glass`, `glass`), a color set here wins over the glass */
+  --am-float-button-bg: color-mix(in srgb, var(--am-color-bg-elevated) var(--am-glass-alpha-elevated), transparent);
   --am-float-button-color: var(--am-color-text);
-  --am-float-button-primary-bg: var(--am-color-primary);
+  --am-float-button-primary-bg: color-mix(in srgb, var(--am-color-primary) var(--am-glass-alpha-elevated), transparent);
   --am-float-button-primary-color: var(--am-color-text-light-solid);
   --am-float-button-icon-size: 20px;
   --am-float-button-content-font-size: 10px;
@@ -27,6 +28,16 @@
   z-index: var(--am-float-button-z-index);
 }
 
+/*
+ * A button in a group with a `glass` of its own: a variable is resolved where it is declared, so the colors
+ * inherited from the group would keep the switch of the group
+ */
+.am-float-button-in-group.am-theme-glass,
+.am-float-button-in-group.am-theme-glass-off {
+  --am-float-button-bg: color-mix(in srgb, var(--am-color-bg-elevated) var(--am-glass-alpha-elevated), transparent);
+  --am-float-button-primary-bg: color-mix(in srgb, var(--am-color-primary) var(--am-glass-alpha-elevated), transparent);
+}
+
 .am-float-button {
   display: inline-flex;
   box-sizing: border-box;
@@ -42,10 +53,12 @@
   line-height: 1;
   text-decoration: none;
   background: var(--am-float-button-bg);
+  -webkit-backdrop-filter: var(--am-glass-filter);
+  backdrop-filter: var(--am-glass-filter);
   border: 0;
   border-radius: var(--am-float-button-border-radius);
   outline: none;
-  box-shadow: var(--am-float-button-shadow);
+  box-shadow: var(--am-float-button-shadow), var(--am-glass-shadow);
   cursor: pointer;
   transition:
     var(--am-theme-transition),
@@ -76,29 +89,39 @@
   opacity: var(--am-opacity-disabled);
 }
 
-/* BackTop `showProgress`: the ring is the border box, the button background covers the padding box */
+/*
+ * BackTop `showProgress`: the ring is a layer cut out of the padding, the background covers the content box only,
+ * so a translucent (glass) button does not show the ring through it
+ */
 .am-float-button-progress {
-  background-image:
-    linear-gradient(var(--am-float-button-bg), var(--am-float-button-bg)),
-    conic-gradient(
-      var(--am-float-button-progress-color) var(--am-float-button-progress, 0turn),
-      var(--am-float-button-progress-rail-color) 0
-    );
-  background-clip: padding-box, border-box;
-  background-origin: border-box;
-  border: var(--am-float-button-progress-width) solid transparent;
+  padding: var(--am-float-button-progress-width);
+  background-clip: content-box;
+}
+
+.am-float-button-progress::after {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: var(--am-float-button-progress-width);
+  background: conic-gradient(
+    var(--am-float-button-progress-color) var(--am-float-button-progress, 0turn),
+    var(--am-float-button-progress-rail-color) 0
+  );
+  border-radius: inherit;
+  content: '';
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
 }
 
 .am-float-button-progress.am-float-button-primary {
   --am-float-button-progress-color: var(--am-float-button-primary-color);
   --am-float-button-progress-rail-color: var(--am-float-button-primary-bg);
-
-  background-image:
-    linear-gradient(var(--am-float-button-primary-bg), var(--am-float-button-primary-bg)),
-    conic-gradient(
-      var(--am-float-button-progress-color) var(--am-float-button-progress, 0turn),
-      var(--am-float-button-progress-rail-color) 0
-    );
 }
 
 .am-float-button-draggable {
@@ -190,14 +213,27 @@
   align-items: center;
 }
 
-/* a square group without trigger is rendered as one card */
+/*
+ * a square group without trigger is rendered as one card. On glass every button blurs its own part of the page
+ * (a filter on the card would only show the card to the buttons), the card adds the edge on top of them.
+ */
 .am-float-button-group-square:not(.am-float-button-group-menu) .am-float-button-group-list {
+  position: relative;
   gap: 0;
   overflow: hidden;
-  background: var(--am-float-button-bg);
+  background: color-mix(in srgb, var(--am-float-button-bg) var(--am-glass-alpha-inner), transparent);
   border-radius: var(--am-float-button-border-radius);
   box-shadow: var(--am-float-button-shadow);
   transition: var(--am-theme-transition);
+}
+
+.am-float-button-group-square:not(.am-float-button-group-menu) .am-float-button-group-list::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--am-glass-shadow);
+  content: '';
+  pointer-events: none;
 }
 
 .am-float-button-group-square:not(.am-float-button-group-menu) .am-float-button {
@@ -221,6 +257,20 @@
 /* menu mode: the list pops out of the trigger */
 .am-float-button-group-menu .am-float-button-group-list {
   position: absolute;
+}
+
+/*
+ * the buttons fade instead of the list: under an ancestor with opacity < 1 the glass of a button only blurs that
+ * ancestor, not the page, until the transition ends
+ */
+.am-float-button-group-menu .am-float-button-group-list.am-zoom-big-enter-from,
+.am-float-button-group-menu .am-float-button-group-list.am-zoom-big-leave-to {
+  opacity: 1;
+}
+
+.am-float-button-group-menu .am-zoom-big-enter-from > .am-float-button,
+.am-float-button-group-menu .am-zoom-big-leave-to > .am-float-button {
+  opacity: 0;
 }
 
 .am-float-button-group-top .am-float-button-group-list {

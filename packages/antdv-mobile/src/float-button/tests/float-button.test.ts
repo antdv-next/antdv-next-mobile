@@ -517,3 +517,27 @@ describe('BackTop', () => {
     expect(wrapper.attributes('style')).toContain('--am-float-button-progress: 0.5turn')
   })
 })
+
+describe('FloatButton glass', () => {
+  it('turns glass on or off for a button and for BackTop', () => {
+    expect(mount(FloatButton).classes()).not.toContain('am-theme-glass')
+    expect(mount(FloatButton, { props: { glass: true } }).classes()).toContain('am-theme-glass')
+    expect(mount(FloatButton, { props: { glass: false } }).classes()).toContain('am-theme-glass-off')
+    const backTop = mount(BackTop, { props: { glass: true, visibilityHeight: 0 } })
+    expect(backTop.find('.am-float-button').classes()).toContain('am-theme-glass')
+  })
+
+  it('the switch of a group sits on its root, a button inside can override it', () => {
+    const wrapper = mount(FloatButtonGroup, {
+      props: { glass: true, trigger: 'click' },
+      slots: { default: () => [h(FloatButton), h(FloatButton, { glass: false })] },
+    })
+    // the buttons and the trigger inherit the switch from the root
+    expect(wrapper.classes()).toContain('am-theme-glass')
+    const [inherits, optOut] = wrapper.findAll('.am-float-button-group-list .am-float-button')
+    expect(inherits!.classes()).not.toContain('am-theme-glass')
+    expect(inherits!.classes()).not.toContain('am-theme-glass-off')
+    expect(optOut!.classes()).toContain('am-theme-glass-off')
+    expect(wrapper.find('.am-float-button-group-trigger').classes()).not.toContain('am-theme-glass-off')
+  })
+})

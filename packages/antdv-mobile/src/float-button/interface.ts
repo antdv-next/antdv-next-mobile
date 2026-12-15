@@ -63,6 +63,8 @@ export interface FloatButtonProps {
   offset?: FloatButtonOffset
   /** Minimal distance to the edges while dragging */
   gap?: number
+  /** Turn glass on (`true`) or off (`false`) for this component only; follows `theme.token.glass` when not set */
+  glass?: boolean
   rootClass?: string
   classes?: FloatButtonSemanticClassNames
   styles?: FloatButtonSemanticStyles
@@ -132,6 +134,8 @@ export interface FloatButtonGroupProps {
   ariaLabel?: string
   /** Disable the trigger button (menu mode). Falls back to the `disabled` of the form / ConfigProvider */
   disabled?: boolean
+  /** Turn glass on (`true`) or off (`false`) for the group and every button in it; follows `theme.token.glass` when not set */
+  glass?: boolean
   rootClass?: string
   classes?: FloatButtonGroupSemanticClassNames
   styles?: FloatButtonGroupSemanticStyles
@@ -171,6 +175,8 @@ export interface BackTopProps {
   badge?: FloatButtonBadgeProps
   ariaLabel?: string
   disabled?: boolean
+  /** Turn glass on (`true`) or off (`false`) for this component only; follows `theme.token.glass` when not set */
+  glass?: boolean
   rootClass?: string
   classes?: FloatButtonSemanticClassNames
   styles?: FloatButtonSemanticStyles

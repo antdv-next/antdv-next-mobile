@@ -12,6 +12,7 @@ import './style/index.css'
 defineOptions({ name: 'AmBackTop', inheritAttrs: false })
 
 const props = withDefaults(defineProps<BackTopProps>(), {
+  glass: undefined,
   visibilityHeight: 400,
   duration: 450,
   icon: undefined,
@@ -110,6 +111,7 @@ defineExpose({
       :shape="shape"
       :html-type="htmlType"
       :disabled="disabled"
+      :glass="glass"
       :badge="badge"
       :content="content"
       :aria-label="ariaLabel"

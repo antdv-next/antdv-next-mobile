@@ -221,6 +221,16 @@ Supported components (each can be switched on its own with the `glass` prop):
 
 - In the page: `NavBar`, `TabBar`, `Card`.
 - Above the page: `Popup`, `Modal`, `ActionSheet`, `Popover`, the ones built on `Popup`: `Drawer`, `ShareSheet` and `Calendar`, and the popups of `Picker`, `Select`, `Cascader`, `DatePicker`, `TimePicker` and `ColorPicker`.
+- Floating: `FloatButton` (with `FloatButton.Group` and `BackTop`).
+
+Add the `.am-glass` class to an element of your own to make it follow the glass switch like the components; while glass is off it is an opaque `colorBgContainer` surface. Add `.am-glass-elevated` as well for an element above the page (a custom layer, say), which then uses `colorBgElevated` and `glassOpacityElevated`. Radius and padding are up to you. To give glass to that element only, put `data-am-theme="glass"` on it or on a parent:
+
+```html
+<!-- follows theme.token.glass -->
+<div class="am-glass" style="padding: 16px; border-radius: 16px">Panel</div>
+<!-- always glass -->
+<div class="am-glass am-glass-elevated" data-am-theme="glass" style="padding: 16px; border-radius: 16px">Sheet</div>
+```
 
 Keep in mind:
 

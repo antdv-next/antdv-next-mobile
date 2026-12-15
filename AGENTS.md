@@ -168,7 +168,8 @@ defineSlots<FooSlots>()
   - Enter / leave: use the shared `<Transition name="am-fade | am-zoom | am-zoom-big | am-zoom-big-fast | am-move-up |
     am-move-down | am-move-left | am-move-right | am-slide-up | am-slide-down | am-slide-top | am-slide-bottom |
     am-slide-left | am-slide-right">` instead of a component-local copy; only write a local motion when none fits.
-- Helpers: `.am-hairline-top`, `.am-hairline-bottom`, `.am-safe-area-bottom`, `.am-spin-icon`.
+- Helpers: `.am-hairline-top`, `.am-hairline-bottom`, `.am-safe-area-bottom`, `.am-spin-icon`, `.am-glass`
+  (a surface of your own that follows the glass switch; `.am-glass-elevated` for one above the page).
 
 ## Tests (Vitest + @vue/test-utils, jsdom)
 

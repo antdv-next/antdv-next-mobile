@@ -5,6 +5,7 @@ import { h, nextTick } from 'vue'
 import { glassClass, withGlass } from '../../_util'
 import {
   ActionSheet,
+  BackTop,
   Calendar,
   Card,
   Cascader,
@@ -13,6 +14,8 @@ import {
   DatePicker,
   DateRangePicker,
   Drawer,
+  FloatButton,
+  FloatButtonGroup,
   Modal,
   NavBar,
   Picker,
@@ -59,6 +62,9 @@ const inPage: [string, Component, Record<string, unknown>, string][] = [
   ['NavBar', NavBar, { title: 'Title' }, '.am-nav-bar'],
   ['TabBar', TabBar, { items: [{ key: 'a', title: 'A' }] }, '.am-tab-bar'],
   ['Card', Card, { title: 'Title' }, '.am-card'],
+  ['FloatButton', FloatButton, {}, '.am-float-button'],
+  ['FloatButtonGroup', FloatButtonGroup, {}, '.am-float-button-group'],
+  ['BackTop', BackTop, { visibilityHeight: 0 }, '.am-back-top'],
 ]
 
 const layers: [string, Component, Record<string, unknown>, string][] = [

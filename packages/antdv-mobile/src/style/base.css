@@ -68,6 +68,27 @@
   transform-origin: bottom;
 }
 
+/*
+ * A glass surface of your own: follows the glass switch like the components (`theme.token.glass`, or
+ * `am-theme-glass` / `am-theme-glass-off` on the element or a parent), opaque while it is off.
+ * `.am-glass-elevated` is a surface above the page (a sheet, a bubble), as for popups.
+ */
+.am-glass {
+  --am-glass-surface: var(--am-color-bg-container);
+  --am-glass-surface-alpha: var(--am-glass-alpha);
+
+  background: color-mix(in srgb, var(--am-glass-surface) var(--am-glass-surface-alpha), transparent);
+  -webkit-backdrop-filter: var(--am-glass-filter);
+  backdrop-filter: var(--am-glass-filter);
+  box-shadow: var(--am-glass-shadow);
+  transition: var(--am-theme-transition);
+}
+
+.am-glass-elevated {
+  --am-glass-surface: var(--am-color-bg-elevated);
+  --am-glass-surface-alpha: var(--am-glass-alpha-elevated);
+}
+
 .am-overflow-hidden {
   overflow: hidden !important;
 }
