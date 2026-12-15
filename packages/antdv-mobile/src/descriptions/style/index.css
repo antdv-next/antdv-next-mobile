@@ -125,6 +125,8 @@
   gap: var(--am-line-width);
   overflow: hidden;
   background: var(--am-descriptions-border-color);
+  /* the gaps show the background: a see-through line (glass) would be painted twice under the border */
+  background-clip: padding-box;
   border: var(--am-line-width) var(--am-line-type) var(--am-descriptions-border-color);
   border-radius: var(--am-descriptions-border-radius);
 }

@@ -79,7 +79,7 @@ group:
 | `--am-tab-bar-height` | 标签栏高度（不含安全区） | `50px` |
 | `--am-tab-bar-background` | 背景色 | `var(--am-color-bg-container)` |
 | `--am-tab-bar-color` | 未激活颜色 | `var(--am-color-text-secondary)` |
-| `--am-tab-bar-active-color` | 激活颜色 | `var(--am-color-primary)` |
+| `--am-tab-bar-active-color` | 激活颜色，玻璃效果下混入少量文字颜色 | `var(--am-color-primary)` |
 | `--am-tab-bar-icon-size` | 图标尺寸 | `24px` |
 | `--am-tab-bar-font-size` | 标题字号 | `10px` |
 | `--am-tab-bar-badge-color` | 徽标背景色 | `var(--am-color-error)` |

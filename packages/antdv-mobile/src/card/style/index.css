@@ -10,6 +10,12 @@
   /* on glass the card itself shows through */
   --am-card-actions-bg: color-mix(in srgb, var(--am-color-bg-container) var(--am-glass-alpha-inner), transparent);
   --am-card-actions-height: 44px;
+  /* a tertiary label turns into a grey tint of the backdrop on glass: there it is a secondary one */
+  --am-card-action-color: color-mix(
+    in srgb,
+    var(--am-color-icon) var(--am-glass-alpha-inner),
+    var(--am-color-text-secondary)
+  );
 
   position: relative;
   display: flex;
@@ -136,7 +142,7 @@
   box-sizing: border-box;
   min-width: 0;
   min-height: var(--am-card-actions-height);
-  color: var(--am-color-icon);
+  color: var(--am-card-action-color);
   font-size: var(--am-font-size);
   text-align: center;
   cursor: pointer;

@@ -64,6 +64,20 @@ describe('theme util', () => {
     expect(off).not.toContain('am-theme-glass')
     expect(resolveTheme(mergeTheme(parent, { inherit: false })).className).not.toContain('am-theme-glass')
   })
+  it('carries a user line color past the glass switches', () => {
+    const resolved = resolveTheme({ token: { colorBorder: '#f00', colorBorderSecondary: '#0f0', colorSplit: '#00f' } })
+    expect(resolved.style).toMatchObject({
+      '--am-color-border': '#f00',
+      '--am-color-border-user': '#f00',
+      '--am-color-border-secondary': '#0f0',
+      '--am-color-border-secondary-user': '#0f0',
+    })
+    expect(resolved.style['--am-color-split-user']).toBeUndefined()
+    // an isolated scope clears the carrier with the token
+    const isolated = resolveTheme(mergeTheme({ token: { colorBorder: '#f00' } }, { inherit: false }), 'am-scope-y')
+    expect(isolated.css).toContain('--am-color-border:initial;')
+    expect(isolated.css).toContain('--am-color-border-user:initial;')
+  })
 
   it('writes glass tokens with the unit css expects', () => {
     expect(resolveTheme({ token: { glassBlur: 24, glassSaturate: 1.5, glassOpacity: 0.07, glassOpacityElevated: '80%' } }).style).toEqual({

@@ -9,9 +9,20 @@
   /* resolved by color-* classes */
   --am-button-c: var(--am-color-primary);
   --am-button-c-active: var(--am-color-primary-active);
-  --am-button-c-bg: var(--am-color-primary-bg);
-  --am-button-c-bg-active: var(--am-color-primary-bg-hover);
+  /* the tints are mixed into the page color: on glass a tint of the color itself, see-through like the surface */
+  --am-button-c-bg: color-mix(
+    in srgb,
+    var(--am-color-primary-bg) var(--am-glass-alpha-inner),
+    color-mix(in srgb, var(--am-color-primary) 8%, transparent)
+  );
+  --am-button-c-bg-active: color-mix(
+    in srgb,
+    var(--am-color-primary-bg-hover) var(--am-glass-alpha-inner),
+    color-mix(in srgb, var(--am-color-primary) 16%, transparent)
+  );
   --am-button-solid-text: var(--am-color-text-light-solid);
+  /* label of the colored variants: inked on glass (tokens.css), declared here so it follows the color class */
+  --am-button-c-text: color-mix(in srgb, var(--am-button-c), var(--am-color-text-base) var(--am-glass-ink));
 
   position: relative;
   display: inline-flex;
@@ -81,22 +92,46 @@
 .am-button-color-danger {
   --am-button-c: var(--am-color-error);
   --am-button-c-active: var(--am-color-error-active);
-  --am-button-c-bg: var(--am-color-error-bg);
-  --am-button-c-bg-active: var(--am-color-error-bg-hover);
+  --am-button-c-bg: color-mix(
+    in srgb,
+    var(--am-color-error-bg) var(--am-glass-alpha-inner),
+    color-mix(in srgb, var(--am-color-error) 8%, transparent)
+  );
+  --am-button-c-bg-active: color-mix(
+    in srgb,
+    var(--am-color-error-bg-hover) var(--am-glass-alpha-inner),
+    color-mix(in srgb, var(--am-color-error) 16%, transparent)
+  );
 }
 
 .am-button-color-success {
   --am-button-c: var(--am-color-success);
   --am-button-c-active: var(--am-color-success-active);
-  --am-button-c-bg: var(--am-color-success-bg);
-  --am-button-c-bg-active: var(--am-color-success-border);
+  --am-button-c-bg: color-mix(
+    in srgb,
+    var(--am-color-success-bg) var(--am-glass-alpha-inner),
+    color-mix(in srgb, var(--am-color-success) 10%, transparent)
+  );
+  --am-button-c-bg-active: color-mix(
+    in srgb,
+    var(--am-color-success-border) var(--am-glass-alpha-inner),
+    color-mix(in srgb, var(--am-color-success) 45%, transparent)
+  );
 }
 
 .am-button-color-warning {
   --am-button-c: var(--am-color-warning);
   --am-button-c-active: var(--am-color-warning-active);
-  --am-button-c-bg: var(--am-color-warning-bg);
-  --am-button-c-bg-active: var(--am-color-warning-border);
+  --am-button-c-bg: color-mix(
+    in srgb,
+    var(--am-color-warning-bg) var(--am-glass-alpha-inner),
+    color-mix(in srgb, var(--am-color-warning) 10%, transparent)
+  );
+  --am-button-c-bg-active: color-mix(
+    in srgb,
+    var(--am-color-warning-border) var(--am-glass-alpha-inner),
+    color-mix(in srgb, var(--am-color-warning) 45%, transparent)
+  );
 }
 
 /* ---------- variants ---------- */
@@ -111,8 +146,9 @@
 
 .am-button-variant-outlined,
 .am-button-variant-dashed {
-  color: var(--am-button-c);
-  background: var(--am-color-bg-container);
+  color: var(--am-button-c-text);
+  /* on glass a frosted chip on the surface instead of an opaque white block */
+  background: color-mix(in srgb, var(--am-color-bg-container) var(--am-glass-alpha), transparent);
   border-color: var(--am-button-c);
 }
 
@@ -125,13 +161,14 @@
   border-color: var(--am-color-border);
 }
 
+/* over the chip, not instead of it: on glass the tint is translucent */
 .am-button-variant-outlined:active,
 .am-button-variant-dashed:active {
-  background: var(--am-button-c-bg);
+  background-image: linear-gradient(var(--am-button-c-bg) 0 0);
 }
 
 .am-button-variant-filled {
-  color: var(--am-button-c);
+  color: var(--am-button-c-text);
   background: var(--am-button-c-bg);
 }
 
@@ -140,7 +177,7 @@
 }
 
 .am-button-variant-text {
-  color: var(--am-button-c);
+  color: var(--am-button-c-text);
 }
 
 .am-button-variant-text:active {
@@ -150,7 +187,7 @@
 .am-button-variant-link {
   height: auto;
   padding: 0;
-  color: var(--am-button-c);
+  color: var(--am-button-c-text);
   border: 0;
 }
 
@@ -235,7 +272,7 @@
 
 .am-button-disabled.am-button-variant-outlined:active,
 .am-button-disabled.am-button-variant-dashed:active {
-  background: var(--am-color-bg-container);
+  background: color-mix(in srgb, var(--am-color-bg-container) var(--am-glass-alpha), transparent);
 }
 
 .am-button-disabled.am-button-variant-filled:active {

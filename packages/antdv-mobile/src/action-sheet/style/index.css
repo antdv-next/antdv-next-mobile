@@ -12,6 +12,12 @@
     var(--am-color-fill-tertiary)
   );
   --am-action-sheet-max-height: 80%;
+  /* inked on glass (tokens.css) */
+  --am-action-sheet-danger-color: color-mix(
+    in srgb,
+    var(--am-color-error),
+    var(--am-color-text-base) var(--am-glass-ink)
+  );
 }
 
 .am-popup.am-action-sheet {
@@ -135,7 +141,7 @@
 }
 
 .am-action-sheet-item-danger {
-  color: var(--am-color-error);
+  color: var(--am-action-sheet-danger-color);
 }
 
 .am-action-sheet-item-bold {

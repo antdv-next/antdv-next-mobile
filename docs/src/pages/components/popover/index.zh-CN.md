@@ -112,6 +112,7 @@ API 与 Antdv Next 的 `Popover` 对齐，并针对触屏做了适配：点击�
 | `--am-popover-menu-item-height` | 菜单项最小高度 | `44px` |
 | `--am-popover-menu-min-width` | 菜单最小宽度 | `120px` |
 | `--am-popover-split-color` | 菜单项分割线颜色 | `var(--am-color-split)` |
+| `--am-popover-danger-color` | 危险菜单项的文字颜色，玻璃效果下混入少量气泡文字颜色 | `var(--am-color-error)` |
 
 ## 与 PC 端的差异 {#diff}
 

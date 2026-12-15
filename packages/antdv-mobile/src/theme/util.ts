@@ -14,6 +14,16 @@ export function toKebab(name: string) {
     .toLowerCase()
 }
 
+/**
+ * The lines are derived again on every glass switch (tokens.css), also on the root of a component with a `glass`
+ * prop, which has no inline style: a value given by the user reaches them through `--am-color-border-user` ...
+ */
+const LINE_TOKENS = new Set(['colorBorder', 'colorBorderSecondary'])
+
+function lineTokenCarrier(token: string) {
+  return `${tokenToCssVarName(token)}-user`
+}
+
 /** `colorPrimary` -> `--am-color-primary`; with component: (`borderRadius`, `Button`) -> `--am-button-border-radius` */
 export function tokenToCssVarName(token: string, component?: string) {
   return `--${CSS_VAR_PREFIX}-${component ? `${toKebab(component)}-` : ''}${toKebab(token)}`
@@ -97,7 +107,11 @@ export function mergeTheme(parent: ScopedTheme | undefined, theme: ScopedTheme |
     return theme
   if (theme.inherit === false) {
     const variables = new Set(parent[isolatedVariables])
-    Object.keys(parent.token ?? {}).forEach(key => variables.add(tokenToCssVarName(key)))
+    Object.keys(parent.token ?? {}).forEach((key) => {
+      variables.add(tokenToCssVarName(key))
+      if (LINE_TOKENS.has(key))
+        variables.add(lineTokenCarrier(key))
+    })
     for (const [name, tokens] of Object.entries(parent.components ?? {}))
       Object.keys(tokens ?? {}).forEach(key => variables.add(tokenToCssVarName(key, name)))
     return { ...theme, [isolatedVariables]: [...variables] }
@@ -158,6 +172,8 @@ export function resolveTheme(theme?: ScopedTheme, scope?: string): ResolvedTheme
     if (MOTION_SEEDS.has(key) || typeof value === 'boolean')
       return
     style[tokenToCssVarName(key)] = tokenValue(key, value)
+    if (LINE_TOKENS.has(key))
+      style[lineTokenCarrier(key)] = style[tokenToCssVarName(key)]
   })
   resolveMotion(token, style, className)
 

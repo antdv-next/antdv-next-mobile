@@ -120,6 +120,7 @@ handler.close()
 | `--am-action-sheet-item-font-size` | 动作项字号 | `var(--am-font-size-lg)` |
 | `--am-action-sheet-item-color` | 动作项文字颜色 | `var(--am-color-text)` |
 | `--am-action-sheet-item-active-bg` | 动作项按压背景色 | `var(--am-color-fill-tertiary)` |
+| `--am-action-sheet-danger-color` | 危险动作项的文字颜色，玻璃效果下混入少量文字颜色 | `var(--am-color-error)` |
 | `--am-action-sheet-description-color` | 动作描述颜色 | `var(--am-color-text-description)` |
 | `--am-action-sheet-header-color` | 头部文字颜色 | `var(--am-color-text-description)` |
 | `--am-action-sheet-gap-size` | 取消按钮上方间隔的高度 | `8px` |

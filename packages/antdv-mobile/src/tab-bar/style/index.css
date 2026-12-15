@@ -3,7 +3,8 @@
   --am-tab-bar-height: 50px;
   --am-tab-bar-background: color-mix(in srgb, var(--am-color-bg-container) var(--am-glass-alpha), transparent);
   --am-tab-bar-color: var(--am-color-text-secondary);
-  --am-tab-bar-active-color: var(--am-color-primary);
+  /* inked on glass (tokens.css), as the floating bar always is */
+  --am-tab-bar-active-color: color-mix(in srgb, var(--am-color-primary), var(--am-color-text-base) var(--am-glass-ink));
   --am-tab-bar-icon-size: 24px;
   --am-tab-bar-font-size: 10px;
   --am-tab-bar-badge-color: var(--am-color-error);
@@ -176,8 +177,8 @@
   box-shadow:
     var(--am-tab-bar-floating-shadow),
     var(--am-glass-shadow),
-    inset 0 var(--am-glass-edge-width) calc(6 * var(--am-glass-edge-width)) var(--am-glass-edge-color),
-    inset 0 calc(-1 * var(--am-glass-edge-width)) calc(6 * var(--am-glass-edge-width)) var(--am-glass-edge-color);
+    inset 0 var(--am-glass-edge-width) calc(6 * var(--am-glass-edge-width)) var(--am-glass-highlight),
+    inset 0 calc(-1 * var(--am-glass-edge-width)) calc(6 * var(--am-glass-edge-width)) var(--am-glass-highlight);
   /* horizontal moves drag the indicator */
   touch-action: pan-y;
 }
@@ -230,7 +231,7 @@
 .am-tab-bar-dragging .am-tab-bar-indicator {
   box-shadow:
     var(--am-box-shadow-secondary),
-    inset 0 0 0 1px var(--am-glass-edge-color);
+    inset 0 0 0 1px var(--am-glass-rim);
   scale: 1.16 1.26;
   transition:
     var(--am-theme-transition),
