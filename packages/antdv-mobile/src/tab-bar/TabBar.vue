@@ -15,6 +15,7 @@ const props = withDefaults(defineProps<TabBarProps>(), {
   items: () => [],
   fixed: false,
   floating: false,
+  glass: undefined,
   placeholder: false,
   safeArea: true,
   bordered: true,
@@ -104,6 +105,9 @@ const classNames = computed(() => [
     'am-tab-bar-bordered': props.bordered && !props.floating,
     'am-tab-bar-floating': props.floating,
     'am-tab-bar-dragging': dragOffset.value !== undefined,
+    // the switch of `theme.token.glass`, scoped to this bar
+    'am-theme-glass': props.glass === true,
+    'am-theme-glass-off': props.glass === false,
   },
   props.rootClass,
   props.classes?.root,

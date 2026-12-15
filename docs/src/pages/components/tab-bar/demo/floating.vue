@@ -1,9 +1,9 @@
 <docs lang="zh-CN">
-`floating` 让标签栏脱离屏幕边缘，成为悬浮的胶囊：选中块会滑动到新的标签，也可以按住左右拖动来切换。配合 `theme.token.glass` 就是 iOS 风格的液态玻璃标签栏，内容从它背后滚过时会被模糊。
+`floating` 让标签栏脱离屏幕边缘，成为悬浮的胶囊：选中块会滑动到新的标签，也可以按住左右拖动来切换。加上 `glass` 就是 iOS 风格的液态玻璃标签栏，内容从它背后滚过时会被模糊。`glass` 只作用于这个标签栏，全局开启请用 `theme.token.glass`。
 </docs>
 
 <docs lang="en-US">
-`floating` detaches the tab bar from the edges as a capsule: the pill slides to the new tab, and can be dragged sideways to switch. Together with `theme.token.glass` it becomes an iOS-style liquid glass tab bar that blurs the content scrolling behind it.
+`floating` detaches the tab bar from the edges as a capsule: the pill slides to the new tab, and can be dragged sideways to switch. Add `glass` and it becomes an iOS-style liquid glass tab bar that blurs the content scrolling behind it. `glass` only applies to this bar; `theme.token.glass` turns glass on everywhere.
 </docs>
 
 <script setup lang="ts">
@@ -22,10 +22,7 @@ const colors = ['#ff7a45', '#9254de', '#36cfc9', '#f759ab', '#4096ff', '#73d13d'
 const activeKey = ref('home')
 const glass = ref(true)
 const dark = ref(false)
-const theme = computed(() => ({
-  algorithm: dark.value ? 'dark' as const : 'default' as const,
-  token: { glass: glass.value },
-}))
+const theme = computed(() => ({ algorithm: dark.value ? 'dark' as const : 'default' as const }))
 </script>
 
 <template>
@@ -41,7 +38,7 @@ const theme = computed(() => ({
         <div v-for="i in 14" :key="i" class="tile" :style="{ background: colors[i % colors.length] }">
           {{ activeKey }} {{ i }}
         </div>
-        <am-tab-bar v-model:active-key="activeKey" :items="items" floating fixed placeholder />
+        <am-tab-bar v-model:active-key="activeKey" :items="items" floating :glass="glass" fixed placeholder />
       </div>
     </div>
   </am-config-provider>

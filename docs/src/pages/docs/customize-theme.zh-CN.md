@@ -199,6 +199,8 @@ const revert = applyTheme({
 
 不使用 `ConfigProvider` 时，可以调用 `applyTheme({ token: { glass: true } })`，或写 `<html data-am-theme="glass">`（可与其他算法并列，如 `"dark glass"`）。
 
+只想让个别组件带玻璃时，`TabBar` 可以直接用 `glass` 属性；其他组件用一个开启 `glass` 的内层 `ConfigProvider` 包住即可。
+
 | 变量 | Token | 说明 | 默认值 |
 | --- | --- | --- | --- |
 | - | glass | 是否开启 | `false` |

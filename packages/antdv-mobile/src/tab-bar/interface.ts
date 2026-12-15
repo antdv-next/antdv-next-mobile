@@ -43,9 +43,14 @@ export interface TabBarProps {
   fixed?: boolean
   /**
    * Detach the bar from the edges as a capsule: the active item sits on a sliding pill that can be
-   * dragged to another item. With `theme.token.glass` it is the glass tab bar of iOS.
+   * dragged to another item. With `glass` it is the glass tab bar of iOS.
    */
   floating?: boolean
+  /**
+   * Turn glass on (`true`) or off (`false`) for this bar only; follows `theme.token.glass` when not set.
+   * Like the token it stays opaque without `backdrop-filter` support or with reduced transparency.
+   */
+  glass?: boolean
   /** Reserve the height of the bar in the document flow when `fixed` */
   placeholder?: boolean
   /** Add the bottom safe-area inset (home indicator) */

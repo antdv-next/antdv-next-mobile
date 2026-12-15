@@ -95,6 +95,15 @@ describe('TabBar', () => {
     expect(wrapper.find('.am-tab-bar-badge').classes()).toContain('badge-cls')
   })
 
+  it('glass turns the theme switch on or off for this bar only', () => {
+    const cls = (glass?: boolean) => mount(TabBar, { props: { items, glass } }).classes()
+    expect(cls()).not.toContain('am-theme-glass')
+    expect(cls()).not.toContain('am-theme-glass-off')
+    expect(cls(true)).toContain('am-theme-glass')
+    expect(cls(false)).toContain('am-theme-glass-off')
+    expect(cls(false)).not.toContain('am-theme-glass')
+  })
+
   describe('floating', () => {
     const width = 100
     /** jsdom has no layout: lay the items out in a row, from the right in rtl */

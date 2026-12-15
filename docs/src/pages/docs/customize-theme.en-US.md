@@ -199,6 +199,8 @@ They are CSS transitions (Antdv Next uses keyframes): an interrupted motion turn
 
 Without a `ConfigProvider`, call `applyTheme({ token: { glass: true } })` or write `<html data-am-theme="glass">` (it can sit next to the algorithms, such as `"dark glass"`).
 
+For glass on a few components only, `TabBar` takes a `glass` prop; wrap the others in an inner `ConfigProvider` with `glass` turned on.
+
 | Variable | Token | Description | Default |
 | --- | --- | --- | --- |
 | - | glass | Turn glass on | `false` |

@@ -33,7 +33,8 @@ group:
 | activeKey(v-model) | The `key` of the active item | `string \| number` | - |
 | defaultActiveKey | The `key` of the item active by default | `string \| number` | The `key` of the first item |
 | fixed | Whether to fix it at the bottom of the viewport | `boolean` | `false` |
-| floating | Whether to detach the bar from the edges as a capsule with a sliding, draggable pill; liquid glass together with `theme.token.glass` | `boolean` | `false` |
+| floating | Whether to detach the bar from the edges as a capsule with a sliding, draggable pill; liquid glass together with `glass` | `boolean` | `false` |
+| glass | Turn glass on (`true`) or off (`false`) for this bar only; follows [`theme.token.glass`](/docs/customize-theme#glass) when not set | `boolean` | - |
 | placeholder | Whether to keep a placeholder of the same height in the document flow when fixed | `boolean` | `false` |
 | safeArea | Whether to adapt to the bottom safe area | `boolean` | `true` |
 | bordered | Whether to show the top hairline; never shown when `floating` | `boolean` | `true` |
@@ -96,7 +97,7 @@ The variables below only apply when `floating`; `--am-tab-bar-height` then defau
 
 ## Floating Glass Tab Bar {#floating}
 
-- `floating` only sets the shape. The glass comes from [`theme.token.glass`](/docs/customize-theme#glass); without it the capsule is opaque.
+- `floating` only sets the shape. The glass comes from the `glass` prop or the global [`theme.token.glass`](/docs/customize-theme#glass); with neither the capsule is opaque. For glass on the tab bar alone, write `<am-tab-bar floating glass />`: the rest of the page is left as it is.
 - While dragging, the highlight is a preview (the active state of `icon` and the `active` slot param follow the finger) and `change` fires on release. Releasing on a disabled item goes back to the current tab.
 - The pill assumes items of equal width: do not give a single item another width.
 - With `fixed` and `placeholder`, the placeholder includes the gap below the capsule.
