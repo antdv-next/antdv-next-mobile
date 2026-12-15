@@ -38,6 +38,11 @@
   overscroll-behavior: contain;
 }
 
+/* focused on open to move focus into the dialog: not a control, no focus ring (Safari draws one) */
+.am-popup:focus {
+  outline: none;
+}
+
 .am-popup-bottom {
   right: 0;
   bottom: 0;
