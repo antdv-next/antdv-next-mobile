@@ -20,6 +20,7 @@ group:
 <demo src="./demo/theme.vue">定制主题</demo>
 <demo src="./demo/algorithm.vue">主题算法</demo>
 <demo src="./demo/nested.vue">嵌套主题</demo>
+<demo src="./demo/glass.vue" full>玻璃效果</demo>
 <demo src="./demo/component-token.vue">组件变量</demo>
 <demo src="./demo/locale.vue">国际化</demo>
 <demo src="./demo/size.vue">组件尺寸与禁用</demo>

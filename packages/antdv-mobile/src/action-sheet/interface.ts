@@ -57,6 +57,8 @@ export interface ActionSheetProps {
   destroyOnHidden?: boolean
   forceRender?: boolean
   getContainer?: GetContainer
+  /** Turn glass on (`true`) or off (`false`) for this component only; follows `theme.token.glass` when not set */
+  glass?: boolean
   zIndex?: number
   rootClass?: string
   classes?: ActionSheetSemanticClassNames
@@ -96,6 +98,8 @@ export interface ActionSheetShowConfig {
   round?: boolean
   safeArea?: boolean
   getContainer?: GetContainer
+  /** Turn glass on (`true`) or off (`false`) for this component only; follows `theme.token.glass` when not set */
+  glass?: boolean
   zIndex?: number
   class?: string
   style?: CSSProperties

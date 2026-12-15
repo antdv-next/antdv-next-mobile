@@ -39,6 +39,7 @@ const props = withDefaults(defineProps<DatePickerProps>(), {
   suffixIcon: undefined,
   renderExtraFooter: undefined,
   getContainer: undefined,
+  glass: undefined,
   maskClosable: true,
   destroyOnHidden: false,
   virtual: undefined,
@@ -176,6 +177,7 @@ defineExpose(expose)
     :ok-text="okText"
     :cancel-text="cancelText"
     :get-container="getContainer"
+    :glass="glass"
     :z-index="zIndex"
     :mask-closable="maskClosable"
     :destroy-on-hidden="destroyOnHidden"

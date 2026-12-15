@@ -53,6 +53,7 @@ const props = withDefaults(defineProps<SelectProps>(), {
   suffix: undefined,
   suffixIcon: undefined,
   getContainer: undefined,
+  glass: undefined,
   maskClosable: true,
   destroyOnHidden: false,
   virtual: undefined,
@@ -437,6 +438,7 @@ defineExpose<SelectExpose>(Object.assign(expose, { scrollTo }))
     :show-confirm="multiple"
     :confirm-disabled="loading"
     :get-container="getContainer"
+    :glass="glass"
     :z-index="zIndex"
     :mask-closable="maskClosable"
     :destroy-on-hidden="destroyOnHidden"

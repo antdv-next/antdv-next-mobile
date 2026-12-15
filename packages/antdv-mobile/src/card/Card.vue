@@ -2,7 +2,7 @@
 import type { VueNode } from '../_util/type'
 import type { CardProps, CardRef, CardSlots } from './interface'
 import { computed, shallowRef } from 'vue'
-import { isRenderable } from '../_util'
+import { glassClass, isRenderable } from '../_util'
 import RenderNode from '../_util/RenderNode'
 import { flattenChildren } from '../_util/vnode'
 import { useSize } from '../config-provider/context'
@@ -13,6 +13,7 @@ import './style/index.css'
 defineOptions({ name: 'AmCard', inheritAttrs: false })
 
 const props = withDefaults(defineProps<CardProps>(), {
+  glass: undefined,
   bordered: undefined,
   loading: false,
   clickable: false,
@@ -37,6 +38,7 @@ const classNames = computed(() => [
     'am-card-type-inner': props.type === 'inner',
     'am-card-contain-cover': hasCover.value,
   },
+  glassClass(props.glass),
   props.rootClass,
   props.classes?.root,
 ])

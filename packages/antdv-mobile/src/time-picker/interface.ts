@@ -201,6 +201,8 @@ export interface TimeRangePickerProps {
   cancelText?: string
   /** Teleport target of the popup. Default `document.body`; `false` renders in place. */
   getContainer?: GetContainer
+  /** Turn glass on (`true`) or off (`false`) for this component only; follows `theme.token.glass` when not set */
+  glass?: boolean
   zIndex?: number
   /** Close (cancel) when the mask is clicked */
   maskClosable?: boolean

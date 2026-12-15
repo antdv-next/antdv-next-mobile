@@ -28,6 +28,7 @@ const props = withDefaults(defineProps<DrawerProps>(), {
   destroyOnHidden: false,
   forceRender: false,
   getContainer: undefined,
+  glass: undefined,
   loading: false,
   round: true,
   safeArea: true,
@@ -231,6 +232,7 @@ defineExpose({
     :destroy-on-hidden="destroyOnHidden"
     :force-render="forceRender"
     :get-container="getContainer"
+    :glass="glass"
     :z-index="zIndex"
     :width="sizeProps.width"
     :height="sizeProps.height"

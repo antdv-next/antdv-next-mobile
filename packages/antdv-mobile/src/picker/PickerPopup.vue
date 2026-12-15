@@ -25,6 +25,7 @@ const props = withDefaults(defineProps<{
   showCancel?: boolean
   confirmDisabled?: boolean
   getContainer?: GetContainer
+  glass?: boolean
   zIndex?: number
   maskClosable?: boolean
   destroyOnHidden?: boolean
@@ -41,6 +42,7 @@ const props = withDefaults(defineProps<{
   showCancel: true,
   confirmDisabled: false,
   getContainer: undefined,
+  glass: undefined,
   maskClosable: true,
   destroyOnHidden: false,
 })
@@ -58,6 +60,7 @@ const popupStyles = computed(() => normalizePopupStyles(props.popupStyle))
     placement="bottom"
     round
     :get-container="getContainer"
+    :glass="glass"
     :z-index="zIndex"
     :mask-closable="maskClosable"
     :destroy-on-hidden="destroyOnHidden"

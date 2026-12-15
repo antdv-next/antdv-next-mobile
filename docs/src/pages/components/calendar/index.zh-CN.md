@@ -69,6 +69,7 @@ group:
 | closable | 弹层是否显示关闭图标 | `boolean` | `true` |
 | maskClosable | 点击遮罩是否关闭（视为取消） | `boolean` | `true` |
 | getContainer | 弹层挂载节点，`false` 表示原地渲染 | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
+| glass | 只为这个组件开启（`true`）或关闭（`false`）玻璃效果，不设置时跟随 [`theme.token.glass`](/docs/customize-theme#glass) | `boolean` | - |
 | zIndex | 弹层层级 | `number` | - |
 | destroyOnHidden | 关闭时销毁弹层内容 | `boolean` | `false` |
 | id | 触发器的 id，表单内默认取字段 id | `string` | - |

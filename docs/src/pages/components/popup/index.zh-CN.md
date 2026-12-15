@@ -45,6 +45,7 @@ group:
 | destroyOnHidden | 关闭后销毁内容 | `boolean` | `false` |
 | forceRender | 首次打开前预渲染内容 | `boolean` | `false` |
 | getContainer | 挂载节点，`false` 为挂载在当前位置 | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
+| glass | 只为这个组件开启（`true`）或关闭（`false`）玻璃效果，不设置时跟随 [`theme.token.glass`](/docs/customize-theme#glass) | `boolean` | - |
 | zIndex | 层级，默认自动递增，保证后打开的在最上层 | `number` | - |
 | width | 面板宽度 | `number \| string` | - |
 | height | 面板高度 | `number \| string` | - |

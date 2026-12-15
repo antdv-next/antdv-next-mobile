@@ -36,6 +36,7 @@ group:
 | footer | 内容下方的自由页脚（移动端特有），同名插槽优先 | `VueNode` | - |
 | loading | 加载中时以骨架屏占位 | `boolean` | `false` |
 | variant | 形态变体 | `'outlined' \| 'borderless'` | `'outlined'` |
+| glass | 只为这个组件开启（`true`）或关闭（`false`）玻璃效果，不设置时跟随 [`theme.token.glass`](/docs/customize-theme#glass) | `boolean` | - |
 | bordered | 已废弃，请使用 `variant`。`false` 等价于 `variant="borderless"` | `boolean` | - |
 | size | 卡片尺寸，未设置时跟随 `ConfigProvider` 的 `componentSize`。`'default'` 为已废弃别名，等价于 `'middle'` | `'middle' \| 'small'` | `'middle'` |
 | type | 卡片类型，`inner` 用于嵌套在卡片内 | `'inner'` | - |

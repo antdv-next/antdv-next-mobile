@@ -172,6 +172,8 @@ export interface CalendarProps {
   id?: string
   /** Teleport target of the popup. Default `document.body`; `false` renders in place. */
   getContainer?: GetContainer
+  /** Turn glass on (`true`) or off (`false`) for this component only; follows `theme.token.glass` when not set */
+  glass?: boolean
   zIndex?: number
   maskClosable?: boolean
   /** Show the close icon of the popup */

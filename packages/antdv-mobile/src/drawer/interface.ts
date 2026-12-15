@@ -74,6 +74,8 @@ export interface DrawerProps extends PopupAriaProps {
   destroyOnHidden?: boolean
   forceRender?: boolean
   getContainer?: GetContainer
+  /** Turn glass on (`true`) or off (`false`) for this component only; follows `theme.token.glass` when not set */
+  glass?: boolean
   zIndex?: number
   /** Show a loading indicator instead of the content */
   loading?: boolean

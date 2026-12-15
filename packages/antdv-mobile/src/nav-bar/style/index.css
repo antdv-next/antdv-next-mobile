@@ -1,7 +1,7 @@
 .am-nav-bar {
   /* component tokens */
   --am-nav-bar-height: 46px;
-  --am-nav-bar-background: var(--am-color-bg-container);
+  --am-nav-bar-background: color-mix(in srgb, var(--am-color-bg-container) var(--am-glass-alpha), transparent);
   --am-nav-bar-color: var(--am-color-text);
   --am-nav-bar-title-font-size: var(--am-font-size-lg);
   --am-nav-bar-title-font-weight: var(--am-font-weight-strong);
@@ -33,6 +33,8 @@
   height: var(--am-nav-bar-height);
   padding: var(--am-nav-bar-safe-area-top) var(--am-nav-bar-padding-inline) 0;
   background: var(--am-nav-bar-background);
+  -webkit-backdrop-filter: var(--am-glass-filter);
+  backdrop-filter: var(--am-glass-filter);
   transition: var(--am-theme-transition);
   user-select: none;
 }

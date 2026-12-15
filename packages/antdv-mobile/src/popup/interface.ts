@@ -46,6 +46,8 @@ export interface PopupProps extends PopupAriaProps {
   keyboard?: boolean
   /** Teleport target. Default `document.body`; `false` renders in place. */
   getContainer?: GetContainer
+  /** Turn glass on (`true`) or off (`false`) for this component only; follows `theme.token.glass` when not set */
+  glass?: boolean
   zIndex?: number
   width?: Numeric
   height?: Numeric

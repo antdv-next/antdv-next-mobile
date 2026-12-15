@@ -33,6 +33,7 @@ const props = withDefaults(defineProps<ModalProps>(), {
   destroyOnHidden: false,
   forceRender: false,
   getContainer: undefined,
+  glass: undefined,
   scrollLock: true,
   loading: false,
   closeOnAction: false,
@@ -164,6 +165,7 @@ function onAfterOpenChange(open: boolean) {
     :destroy-on-hidden="destroyOnHidden"
     :force-render="forceRender"
     :get-container="getContainer"
+    :glass="glass"
     :z-index="zIndex"
     :width="width"
     :root-class="cls('am-modal-root', rootClass)"

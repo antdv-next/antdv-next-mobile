@@ -35,6 +35,8 @@ export interface NavBarProps {
   right?: VueNode
   /** Fix to the top of the viewport */
   fixed?: boolean
+  /** Turn glass on (`true`) or off (`false`) for this component only; follows `theme.token.glass` when not set */
+  glass?: boolean
   /** Reserve the height of the bar in the document flow when `fixed` */
   placeholder?: boolean
   /** Add the top safe-area inset (status bar / notch) */

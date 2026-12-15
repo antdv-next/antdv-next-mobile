@@ -2,7 +2,7 @@
 import type { PopoverAction, PopoverEmits, PopoverExpose, PopoverPlacement, PopoverProps, PopoverSlots } from './interface'
 import { computed, nextTick, onBeforeUpdate, onMounted, ref, shallowRef, watch } from 'vue'
 import { Portal } from '../_base'
-import { isRenderable } from '../_util'
+import { isRenderable, withGlass } from '../_util'
 import { nextZIndex, useClickAway, useControlled, useEventListener } from '../_util/hooks'
 import RenderNode from '../_util/RenderNode'
 import { useConfig } from '../config-provider/context'
@@ -14,6 +14,7 @@ import './style/index.css'
 defineOptions({ name: 'AmPopover', inheritAttrs: false })
 
 const props = withDefaults(defineProps<PopoverProps>(), {
+  glass: undefined,
   open: undefined,
   defaultOpen: false,
   title: undefined,
@@ -229,7 +230,7 @@ defineExpose<PopoverExpose>({
       ref="popupRef"
       class="am-popover"
       :class="[
-        theme.class,
+        withGlass(theme.class, glass),
         `am-popover-${mode}`,
         `am-popover-placement-${position.placement}`,
         `am-popover-side-${side}`,

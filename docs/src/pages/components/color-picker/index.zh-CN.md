@@ -51,6 +51,7 @@ API 与 Antdv Next 的 `ColorPicker` 对齐：`value` 可以是颜色字符串�
 | okText | 确认按钮文字 | `string` | `'确定'` |
 | cancelText | 取消按钮文字 | `string` | `'取消'` |
 | getContainer | 弹层挂载节点，`false` 时原地渲染 | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
+| glass | 只为这个组件开启（`true`）或关闭（`false`）玻璃效果，不设置时跟随 [`theme.token.glass`](/docs/customize-theme#glass) | `boolean` | - |
 | zIndex | 弹层层级 | `number` | - |
 | maskClosable | 点击遮罩是否关闭（等同取消） | `boolean` | `true` |
 | id | 触发器的 id，默认使用 FormItem 生成的 id | `string` | - |

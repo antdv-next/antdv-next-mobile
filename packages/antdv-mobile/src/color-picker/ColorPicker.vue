@@ -34,6 +34,7 @@ const props = withDefaults(defineProps<ColorPickerProps>(), {
   showText: false,
   destroyOnHidden: false,
   getContainer: undefined,
+  glass: undefined,
   maskClosable: true,
 })
 const emit = defineEmits<ColorPickerEmits>()
@@ -172,6 +173,7 @@ defineExpose<ColorPickerExpose>({ toggle })
     :ok-text="okText"
     :cancel-text="cancelText"
     :get-container="getContainer"
+    :glass="glass"
     :z-index="zIndex"
     :mask-closable="maskClosable"
     :destroy-on-hidden="destroyOnHidden"

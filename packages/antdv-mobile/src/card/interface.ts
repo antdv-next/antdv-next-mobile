@@ -43,6 +43,8 @@ export interface CardProps {
   variant?: CardVariant
   /** @deprecated Please use `variant` instead (`false` equals `borderless`) */
   bordered?: boolean
+  /** Turn glass on (`true`) or off (`false`) for this component only; follows `theme.token.glass` when not set */
+  glass?: boolean
   size?: CardSize
   /** `inner`: a card nested in another card */
   type?: CardType

@@ -6,7 +6,11 @@
   --am-action-sheet-description-color: var(--am-color-text-description);
   --am-action-sheet-header-color: var(--am-color-text-description);
   --am-action-sheet-gap-size: 8px;
-  --am-action-sheet-gap-color: var(--am-color-bg-layout);
+  --am-action-sheet-gap-color: color-mix(
+    in srgb,
+    var(--am-color-bg-layout) var(--am-glass-alpha-inner),
+    var(--am-color-fill-tertiary)
+  );
   --am-action-sheet-max-height: 80%;
 }
 

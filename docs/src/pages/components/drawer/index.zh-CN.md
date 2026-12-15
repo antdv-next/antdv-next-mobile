@@ -50,6 +50,7 @@ API 与 Antdv Next 的 `Drawer` 对齐，基于 [Popup](/components/popup) 实�
 | destroyOnHidden | 关闭后销毁内容 | `boolean` | `false` |
 | forceRender | 首次打开前预渲染内容 | `boolean` | `false` |
 | getContainer | 挂载节点，`false` 为挂载在当前位置 | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
+| glass | 只为这个组件开启（`true`）或关闭（`false`）玻璃效果，不设置时跟随 [`theme.token.glass`](/docs/customize-theme#glass) | `boolean` | - |
 | zIndex | 层级 | `number` | 自动递增 |
 | round | 朝向页面一侧使用圆角 | `boolean` | `true` |
 | safeArea | 底部弹出时预留底部安全区 | `boolean` | `true` |
