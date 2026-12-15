@@ -23,6 +23,7 @@ The API is aligned with `FloatButton` of Antdv Next, with dragging and magnetic 
 <demo src="./demo/menu.vue">Menu mode</demo>
 <demo src="./demo/draggable.vue">Dragging and magnetic snapping</demo>
 <demo src="./demo/back-top.vue">Back to top</demo>
+<demo src="./demo/glass.vue">Glass</demo>
 
 > The float button uses `position: fixed` by default and is fixed at the bottom right corner of the screen. To keep the button inside the demo area, the examples above all place it in a relatively positioned container through `:style="{ position: 'absolute' }"`.
 
@@ -43,6 +44,7 @@ The API is aligned with `FloatButton` of Antdv Next, with dragging and magnetic 
 | badge | Float button with a badge | `{ count?: number \| string, dot?: boolean, overflowCount?: number, showZero?: boolean, color?: string }` | - |
 | ariaLabel | Accessibility label | `string` | - |
 | disabled | Whether the button is disabled, follows the form / `componentDisabled` of `ConfigProvider` by default. A disabled button cannot be tapped or dragged and its `href` is dropped | `boolean` | - |
+| glass | Turn glass on (`true`) or off (`false`) for this component only; follows the `glass` of its group or [`theme.token.glass`](/docs/customize-theme#glass) when not set | `boolean` | - |
 | draggable | Whether the button is draggable | `boolean` | `false` |
 | axis | The direction in which the button can be dragged | `'x' \| 'y' \| 'xy'` | `'xy'` |
 | magnetic | Snap to the nearest edge in this direction after release | `'x' \| 'y'` | - |
@@ -93,6 +95,7 @@ Used through `<am-float-button-group>`.
 | badge | Badge of the trigger button | `FloatButtonBadgeProps` | - |
 | ariaLabel | Accessibility label of the trigger button; applied to the root when there is no trigger (`trigger` unset) | `string` | - |
 | disabled | Whether the trigger button is disabled (neither the trigger nor an outside tap toggles the menu, the buttons in the group are not affected), follows the form / `componentDisabled` of `ConfigProvider` by default | `boolean` | - |
+| glass | Turn glass on (`true`) or off (`false`) for the group and every button in it (the trigger included); a button can override it with its own `glass`. A square group without trigger becomes one glass card that follows the group, where a button can only stay opaque with `glass: false`. Follows [`theme.token.glass`](/docs/customize-theme#glass) when not set | `boolean` | - |
 | rootClass | Class name of the root element | `string` | - |
 | classes | Semantic class names. `item*` applies to every button in the group, `trigger*` to the trigger button | `Record<'root' \| 'list' \| 'item' \| 'itemIcon' \| 'itemContent' \| 'trigger' \| 'triggerIcon' \| 'triggerContent', string>` | - |
 | styles | Semantic styles, same keys as `classes` | `Record<'root' \| 'list' \| 'item' \| 'itemIcon' \| 'itemContent' \| 'trigger' \| 'triggerIcon' \| 'triggerContent', CSSProperties>` | - |
@@ -131,6 +134,7 @@ Used through `<am-back-top>`.
 | badge | Badge | `FloatButtonBadgeProps` | - |
 | ariaLabel | Accessibility label | `string` | - |
 | disabled | Whether the button is disabled, same as FloatButton | `boolean` | - |
+| glass | Glass, same as FloatButton | `boolean` | - |
 | rootClass | Class name of the root element | `string` | - |
 | classes | Semantic class names | Same as FloatButton | - |
 | styles | Semantic styles | Same as FloatButton | - |
@@ -181,4 +185,5 @@ Customize through `theme.components.FloatButton` of `ConfigProvider`, or by over
 - `FloatButton.Group` only declares the props that concern its trigger button; it does not inherit `href`, `target`, `htmlType` or `description`.
 - The list of a closed menu and a hidden `BackTop` stay in the DOM (`v-show`), PC unmounts them.
 - The tag of `BackTop` is `<am-back-top>` (`<a-float-back-top>` on PC), and it is also accessible through `FloatButton.BackTop`; `target` defaults to `window`. It only declares the common FloatButton props, the others (such as `href`) work through attribute fallthrough.
+- Adds `glass`: glass surfaces, see [Customize Theme · Glass](/docs/customize-theme#glass); set on `FloatButton.Group` it reaches every button inside.
 - Global configuration of `backTopIcon`, `closeIcon`, `classes` and `styles` through `floatButton` / `floatButtonGroup` of `ConfigProvider` is not supported.

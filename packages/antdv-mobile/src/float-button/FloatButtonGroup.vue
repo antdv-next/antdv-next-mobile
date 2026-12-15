@@ -3,7 +3,7 @@ import type { FloatButtonGroupContext } from './context'
 import type { FloatButtonGroupEmits, FloatButtonGroupProps, FloatButtonGroupSlots } from './interface'
 import { CloseOutlined, FileTextOutlined } from '@antdv-next/icons'
 import { computed, provide, ref } from 'vue'
-import { isRenderable } from '../_util'
+import { glassClass, isRenderable } from '../_util'
 import { useClickAway, useControlled } from '../_util/hooks'
 import RenderNode from '../_util/RenderNode'
 import { useDisabled } from '../config-provider/context'
@@ -16,6 +16,7 @@ import './style/index.css'
 defineOptions({ name: 'AmFloatButtonGroup', inheritAttrs: false })
 
 const props = withDefaults(defineProps<FloatButtonGroupProps>(), {
+  glass: undefined,
   shape: 'circle',
   open: undefined,
   defaultOpen: false,
@@ -101,6 +102,8 @@ defineExpose({
         'am-float-button-group-menu': isMenu,
         'am-float-button-group-open': isMenu && open,
       },
+      // the switch on the root reaches the list, its buttons and the trigger
+      glassClass(glass),
       rootClass,
       classes?.root,
     ]"

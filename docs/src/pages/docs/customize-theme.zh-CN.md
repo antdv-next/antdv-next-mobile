@@ -221,6 +221,16 @@ const revert = applyTheme({
 
 - 页面内：`NavBar`、`TabBar`、`Card`。
 - 浮层：`Popup`、`Modal`、`ActionSheet`、`Popover`，以及基于 `Popup` 的 `Drawer`、`ShareSheet`、`Calendar`，和 `Picker`、`Select`、`Cascader`、`DatePicker`、`TimePicker`、`ColorPicker` 的选择浮层。
+- 悬浮：`FloatButton`（含 `FloatButton.Group`、`BackTop`）。
+
+自己的元素加上 `.am-glass` 类即可与组件一样跟随玻璃开关，关闭时是不透明的 `colorBgContainer` 背景；浮在页面之上的元素（如自定义浮层）再加 `.am-glass-elevated`，使用 `colorBgElevated` 与 `glassOpacityElevated`。圆角、内边距等由你决定。只让这个元素带玻璃时，在它或外层写上 `data-am-theme="glass"`：
+
+```html
+<!-- 跟随 theme.token.glass -->
+<div class="am-glass" style="padding: 16px; border-radius: 16px">Panel</div>
+<!-- 始终是玻璃 -->
+<div class="am-glass am-glass-elevated" data-am-theme="glass" style="padding: 16px; border-radius: 16px">Sheet</div>
+```
 
 使用时请注意：
 

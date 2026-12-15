@@ -24,6 +24,7 @@ API 与 Antdv Next 的 `FloatButton` 对齐，并新增了移动端常见的拖�
 <demo src="./demo/menu.vue">菜单模式</demo>
 <demo src="./demo/draggable.vue">拖拽与磁吸</demo>
 <demo src="./demo/back-top.vue">回到顶部</demo>
+<demo src="./demo/glass.vue">玻璃效果</demo>
 
 > 悬浮按钮默认使用 `position: fixed` 固定在屏幕右下角。为了把按钮限制在演示区域内，上面的示例都通过 `:style="{ position: 'absolute' }"` 把它放在了一个相对定位的容器中。
 
@@ -44,6 +45,7 @@ API 与 Antdv Next 的 `FloatButton` 对齐，并新增了移动端常见的拖�
 | badge | 带徽标的悬浮按钮 | `{ count?: number \| string, dot?: boolean, overflowCount?: number, showZero?: boolean, color?: string }` | - |
 | ariaLabel | 无障碍标签 | `string` | - |
 | disabled | 是否禁用，默认跟随表单 / `ConfigProvider` 的 `componentDisabled`。禁用后不可点击、不可拖拽，`href` 也不再生效 | `boolean` | - |
+| glass | 只为这个组件开启（`true`）或关闭（`false`）玻璃效果，不设置时跟随所在按钮组的 `glass` 或 [`theme.token.glass`](/docs/customize-theme#glass) | `boolean` | - |
 | draggable | 是否可拖拽 | `boolean` | `false` |
 | axis | 可拖拽的方向 | `'x' \| 'y' \| 'xy'` | `'xy'` |
 | magnetic | 松手后自动吸附到该方向上最近的边缘 | `'x' \| 'y'` | - |
@@ -94,6 +96,7 @@ API 与 Antdv Next 的 `FloatButton` 对齐，并新增了移动端常见的拖�
 | badge | 触发按钮的徽标 | `FloatButtonBadgeProps` | - |
 | ariaLabel | 触发按钮的无障碍标签；没有触发按钮（未设置 `trigger`）时作用于根节点 | `string` | - |
 | disabled | 是否禁用触发按钮（禁用后点击按钮或外部区域都不会切换菜单，组内按钮不受影响），默认跟随表单 / `ConfigProvider` 的 `componentDisabled` | `boolean` | - |
+| glass | 为按钮组及组内所有按钮（含触发按钮）开启（`true`）或关闭（`false`）玻璃效果，组内按钮可以用自己的 `glass` 覆盖；无触发按钮的方形按钮组整体是一张玻璃卡片，卡片跟随按钮组，组内按钮只能用 `glass: false` 让自己保持不透明。不设置时跟随 [`theme.token.glass`](/docs/customize-theme#glass) | `boolean` | - |
 | rootClass | 根节点类名 | `string` | - |
 | classes | 语义化结构类名。`item*` 作用于组内的每个按钮，`trigger*` 作用于触发按钮 | `Record<'root' \| 'list' \| 'item' \| 'itemIcon' \| 'itemContent' \| 'trigger' \| 'triggerIcon' \| 'triggerContent', string>` | - |
 | styles | 语义化结构样式，键同 `classes` | `Record<'root' \| 'list' \| 'item' \| 'itemIcon' \| 'itemContent' \| 'trigger' \| 'triggerIcon' \| 'triggerContent', CSSProperties>` | - |
@@ -132,6 +135,7 @@ API 与 Antdv Next 的 `FloatButton` 对齐，并新增了移动端常见的拖�
 | badge | 徽标 | `FloatButtonBadgeProps` | - |
 | ariaLabel | 无障碍标签 | `string` | - |
 | disabled | 是否禁用，同 FloatButton | `boolean` | - |
+| glass | 玻璃效果，同 FloatButton | `boolean` | - |
 | rootClass | 根节点类名 | `string` | - |
 | classes | 语义化结构类名 | 同 FloatButton | - |
 | styles | 语义化结构样式 | 同 FloatButton | - |
@@ -182,4 +186,5 @@ API 与 Antdv Next 的 `FloatButton` 对齐，并新增了移动端常见的拖�
 - `FloatButton.Group` 只声明与触发按钮相关的属性，不继承 `href`、`target`、`htmlType`、`description`。
 - 菜单收起时列表、`BackTop` 隐藏时按钮都保留在 DOM 中（`v-show`），PC 端会卸载。
 - `BackTop` 对应的标签为 `<am-back-top>`（PC 为 `<a-float-back-top>`），同时也可通过 `FloatButton.BackTop` 访问；`target` 默认为 `window`。它只声明常用的 FloatButton 属性，其余属性（如 `href`）通过透传生效。
+- 新增 `glass`：玻璃效果，见[定制主题 · 玻璃效果](/docs/customize-theme#glass)；设置在 `FloatButton.Group` 上时作用于组内所有按钮。
 - 不支持通过 `ConfigProvider` 的 `floatButton` / `floatButtonGroup` 全局配置 `backTopIcon`、`closeIcon`、`classes`、`styles`。
