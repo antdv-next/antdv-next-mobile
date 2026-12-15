@@ -6,7 +6,11 @@ group:
   order: 1
 ---
 
-## 未发布 {#unreleased}
+## 0.5.0
+
+发布日期：2026-12-14
+
+本次新增玻璃效果：开启 `theme.token.glass` 后，导航栏、标签栏、卡片、浮动按钮和各类弹层变为半透明并模糊背后的内容，也可以用各组件的 `glass` 属性单独开关；标签栏新增 iOS 风格的悬浮胶囊。详见[定制主题 · 玻璃效果](/docs/customize-theme#glass)。
 
 **✨ 新功能 Features**
 
