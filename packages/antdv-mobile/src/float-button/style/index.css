@@ -7,7 +7,7 @@
   /* translucent once glass is on (`theme.token.glass`, `glass`), a color set here wins over the glass */
   --am-float-button-bg: color-mix(in srgb, var(--am-color-bg-elevated) var(--am-glass-alpha-elevated), transparent);
   --am-float-button-color: var(--am-color-text);
-  --am-float-button-primary-bg: color-mix(in srgb, var(--am-color-primary) var(--am-glass-alpha-elevated), transparent);
+  --am-float-button-primary-bg: color-mix(in srgb, var(--am-color-primary) var(--am-glass-alpha-tint), transparent);
   --am-float-button-primary-color: var(--am-color-text-light-solid);
   --am-float-button-icon-size: 20px;
   --am-float-button-content-font-size: 10px;
@@ -35,7 +35,7 @@
 .am-float-button-in-group.am-theme-glass,
 .am-float-button-in-group.am-theme-glass-off {
   --am-float-button-bg: color-mix(in srgb, var(--am-color-bg-elevated) var(--am-glass-alpha-elevated), transparent);
-  --am-float-button-primary-bg: color-mix(in srgb, var(--am-color-primary) var(--am-glass-alpha-elevated), transparent);
+  --am-float-button-primary-bg: color-mix(in srgb, var(--am-color-primary) var(--am-glass-alpha-tint), transparent);
 }
 
 .am-float-button {
@@ -70,8 +70,15 @@
   appearance: none;
 }
 
+/*
+ * Off glass the press fades the button. On glass that would fade the blurred backdrop with it and let the sharp
+ * page through: the glass darkens instead, the label stays.
+ */
 .am-float-button:active {
-  opacity: var(--am-opacity-active);
+  opacity: calc(1 - (1 - var(--am-opacity-active)) * (1 - var(--am-glass)));
+  background-image: linear-gradient(
+    color-mix(in srgb, transparent var(--am-glass-alpha-inner), var(--am-color-fill)) 0 0
+  );
 }
 
 .am-float-button-circle {
@@ -87,6 +94,7 @@
 .am-float-button-disabled:active {
   cursor: not-allowed;
   opacity: var(--am-opacity-disabled);
+  background-image: none;
 }
 
 /*

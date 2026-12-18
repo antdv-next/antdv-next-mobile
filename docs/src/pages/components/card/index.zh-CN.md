@@ -108,6 +108,7 @@ group:
 | `--am-card-header-bg` | 标题栏背景色 | `transparent` |
 | `--am-card-actions-bg` | 操作栏背景色 | `var(--am-color-bg-container)` |
 | `--am-card-actions-height` | 操作栏最小高度 | `44px` |
+| `--am-card-action-color` | 操作按钮的文字颜色，玻璃效果下为 `var(--am-color-text-secondary)` | `var(--am-color-icon)` |
 
 ## 与 PC 端的差异 {#diff}
 

@@ -42,7 +42,9 @@
   --am-color-bg-mask: rgb(0 0 0 / 45%);
   --am-box-shadow: 0 6px 16px 0 rgb(0 0 0 / 8%), 0 3px 6px -4px rgb(0 0 0 / 12%), 0 9px 28px 8px rgb(0 0 0 / 5%);
   --am-box-shadow-secondary: 0 2px 8px 0 rgb(0 0 0 / 10%);
-  --am-alpha-glass-edge: 60%;
+  --am-alpha-glass-edge: 8%;
+  --am-alpha-glass-highlight: 30%;
+  --am-alpha-glass-rim: 60%;
 
   color-scheme: light;
 }
@@ -187,6 +189,8 @@
   --am-box-shadow: 0 6px 16px 0 rgb(0 0 0 / 32%), 0 3px 6px -4px rgb(0 0 0 / 48%), 0 9px 28px 8px rgb(0 0 0 / 20%);
   --am-box-shadow-secondary: 0 2px 8px 0 rgb(0 0 0 / 40%);
   --am-alpha-glass-edge: 14%;
+  --am-alpha-glass-highlight: 14%;
+  --am-alpha-glass-rim: 14%;
 
   color-scheme: dark;
 }
@@ -235,6 +239,10 @@
  * - `--am-glass-alpha`           opacity of a surface in the page (bars, cards)
  * - `--am-glass-alpha-elevated`  opacity of a surface above the page (popups, dialogs, bubbles)
  * - `--am-glass-alpha-inner`     opacity of a block painted on top of a surface
+ * - `--am-glass-alpha-tint`      opacity of a control filled with a color (the tint stays close to solid)
+ * - `--am-glass-ink`             share of the text color mixed into a colored label (`color-mix(in srgb, X,
+ *                                var(--am-color-text-base) var(--am-glass-ink))`): the backdrop tints the surface
+ *                                with a hue close to the label, the ink keeps the label apart from it
  */
 :root,
 .am-theme-isolated,
@@ -244,6 +252,8 @@
   --am-glass-alpha: 100%;
   --am-glass-alpha-elevated: 100%;
   --am-glass-alpha-inner: 100%;
+  --am-glass-alpha-tint: 100%;
+  --am-glass-ink: 0%;
   --am-glass-edge-width: 0px;
 }
 
@@ -256,6 +266,8 @@
     --am-glass-alpha: var(--am-glass-opacity);
     --am-glass-alpha-elevated: var(--am-glass-opacity-elevated);
     --am-glass-alpha-inner: 0%;
+    --am-glass-alpha-tint: 90%;
+    --am-glass-ink: 25%;
     --am-glass-edge-width: 1px;
   }
 }
@@ -269,13 +281,16 @@
     --am-glass-alpha: 100%;
     --am-glass-alpha-elevated: 100%;
     --am-glass-alpha-inner: 100%;
+    --am-glass-alpha-tint: 100%;
+    --am-glass-ink: 0%;
     --am-glass-edge-width: 0px;
   }
 }
 
 /*
- * A variable is resolved where it is declared: derived from the switch, the edge is derived again wherever the
- * switch is, so a component can turn glass on or off on its own root (TabBar `glass`) without a theme scope.
+ * A variable is resolved where it is declared: derived from the switch, the edge and the lines are derived again
+ * wherever the switch is, so a component can turn glass on or off on its own root (TabBar `glass`) without a
+ * theme scope.
  */
 :root,
 .am-theme,
@@ -283,6 +298,30 @@
 .am-theme-glass-off,
 [data-am-theme~='glass'] {
   --am-glass-shadow: inset 0 0 0 var(--am-glass-edge-width) var(--am-glass-edge-color);
+
+  /*
+   * ---------- map: border ----------
+   * Off glass a line is the text mixed into the page background. On glass the page is not behind it: the line
+   * is the text alone, see-through like the surface it is drawn on, so it tints with what shows through instead
+   * of standing out as a light stripe.
+   */
+  /* `-user`: `colorBorder` / `colorBorderSecondary` of the theme (theme/util.ts), kept on a component `glass` root */
+  --am-color-border: var(
+    --am-color-border-user,
+    color-mix(
+      in srgb,
+      var(--am-color-text-base) var(--am-mix-border),
+      color-mix(in srgb, var(--am-color-bg-base) var(--am-glass-alpha-inner), transparent)
+    )
+  );
+  --am-color-border-secondary: var(
+    --am-color-border-secondary-user,
+    color-mix(
+      in srgb,
+      var(--am-color-text-base) var(--am-mix-border-secondary),
+      color-mix(in srgb, var(--am-color-bg-base) var(--am-glass-alpha-inner), transparent)
+    )
+  );
 }
 
 /* ---------- map tokens: derived from seeds on every theme scope ---------- */
@@ -390,15 +429,12 @@
   --am-color-fill-content: var(--am-color-fill-secondary);
   --am-color-fill-alter: var(--am-color-fill-quaternary);
 
-  /* ---------- map: glass, the light caught by the edge of a surface ---------- */
-  --am-glass-edge-color: color-mix(in srgb, var(--am-color-white) var(--am-alpha-glass-edge), transparent);
+  /* ---------- map: glass, the rim of a surface and the light gathering inside it ---------- */
+  --am-glass-edge-color: color-mix(in srgb, var(--am-color-text-base) var(--am-alpha-glass-edge), transparent);
+  --am-glass-highlight: color-mix(in srgb, var(--am-color-white) var(--am-alpha-glass-highlight), transparent);
+  /* the light rim of a lens (the dragged TabBar pill), with or without glass */
+  --am-glass-rim: color-mix(in srgb, var(--am-color-white) var(--am-alpha-glass-rim), transparent);
 
-  /* ---------- map: border ---------- */
-  --am-color-border: color-mix(in srgb, var(--am-color-text-base) var(--am-mix-border), var(--am-color-bg-base));
-  --am-color-border-secondary: color-mix(
-    in srgb,
-    var(--am-color-text-base) var(--am-mix-border-secondary),
-    var(--am-color-bg-base)
-  );
+  /* ---------- map: split (the borders follow the glass switch, above) ---------- */
   --am-color-split: color-mix(in srgb, var(--am-color-text-base) var(--am-alpha-split), transparent);
 }

@@ -232,6 +232,8 @@ const revert = applyTheme({
 <div class="am-glass am-glass-elevated" data-am-theme="glass" style="padding: 16px; border-radius: 16px">Sheet</div>
 ```
 
+透出的背景会给表面染上颜色，玻璃下的线与控件随之调整：分割线和边框变为半透明，与表面一起透出背景；按钮、选中的标签、危险项等彩色文字混入少量文字颜色，与同色调的背景区分开；线框按钮变为半透明的磨砂底色，彩色的浅底变为该颜色的半透明色调（此时由 `colorPrimary` 等基础色得出，不再使用 `colorPrimaryBg` 等浅底 Token）；`Card` 的操作按钮使用次要文字颜色。关闭玻璃时这些颜色与原来完全一致。
+
 使用时请注意：
 
 - 玻璃需要有内容可透。纯色页面上几乎看不出效果，建议搭配渐变或图片背景；导航栏、标签栏需要 `fixed`，让内容从它们背后滚过。
